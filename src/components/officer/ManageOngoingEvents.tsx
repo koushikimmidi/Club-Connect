@@ -1,11 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Box, Button, Chip, Typography } from '@mui/material';
-import { QrCodeScanner, FactCheck, Schedule, Quiz as QuizIcon } from '@mui/icons-material';
+import { QrCodeScanner, FactCheck, Schedule, Quiz as QuizIcon, People } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 import { Club, Event, User } from '../../types';
 import { clubRepository } from '../../repositories/clubRepository';
 import { isEventCompleted, isEventStarted, venueLabel } from '../../utils/eventUtils';
 import { AttendanceScannerDialog } from './AttendanceScannerDialog';
+import { EventRegistrationsDialog } from './EventRegistrationsDialog';
 
 const toDate = (t: any) => (t?.toDate ? t.toDate() : new Date(t));
 
@@ -17,6 +18,7 @@ export const ManageOngoingEvents: React.FC<{ user: User; isAdmin: boolean; event
     const navigate = useNavigate();
     const [clubs, setClubs] = useState<Club[]>([]);
     const [scanEvent, setScanEvent] = useState<Event | null>(null);
+    const [regsEvent, setRegsEvent] = useState<Event | null>(null);
 
     useEffect(() => {
         let cancelled = false;
@@ -63,10 +65,12 @@ export const ManageOngoingEvents: React.FC<{ user: User; isAdmin: boolean; event
                             <Button variant="contained" size="small" startIcon={<QrCodeScanner />} onClick={() => setScanEvent(e)}>Open scanner</Button>
                             <Button variant="outlined" size="small" startIcon={<FactCheck />} onClick={() => navigate(`/officer/attendance/${e.eventId}`)}>Manage attendance</Button>
                             <Button variant="outlined" size="small" startIcon={<QuizIcon />} onClick={() => navigate(`/officer/quiz/${e.eventId}`)}>Live quiz</Button>
+                            <Button variant="outlined" size="small" startIcon={<People />} onClick={() => setRegsEvent(e)}>Registrations</Button>
                         </Box>
                     ))}
                 </Box>
             ))}
+            <EventRegistrationsDialog event={regsEvent} onClose={() => setRegsEvent(null)} />
             <AttendanceScannerDialog event={scanEvent} officer={user} open={!!scanEvent} onClose={() => setScanEvent(null)} onSaved={onChanged} />
         </Box>
     );

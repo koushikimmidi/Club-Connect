@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { EventEditDialog } from '../events/EventEditDialog';
+import { EventRegistrationsDialog } from './EventRegistrationsDialog';
 import {
     Typography, Box, Grid, CircularProgress, IconButton, Stack,
     Dialog, DialogTitle, DialogContent, DialogActions, Button, Chip,
@@ -35,6 +36,7 @@ export const EventManagement: React.FC = () => {
     const [open, setOpen] = useState(false);
     const [editEvent, setEditEvent] = useState<Event | null>(null);
     const [deleteTarget, setDeleteTarget] = useState<Event | null>(null);
+    const [regsEvent, setRegsEvent] = useState<Event | null>(null);
     const [deleting, setDeleting] = useState(false);
     const [alertMsg, setAlertMsg] = useState<{ type: 'success' | 'error'; msg: string } | null>(null);
 
@@ -296,6 +298,16 @@ export const EventManagement: React.FC = () => {
                                                     }
                                                 }}
                                             />
+                                            <Button
+                                                fullWidth
+                                                size="small"
+                                                variant="contained"
+                                                startIcon={<People />}
+                                                onClick={() => setRegsEvent(event)}
+                                                sx={{ mt: 1.5, textTransform: 'none', fontWeight: 800, whiteSpace: 'nowrap' }}
+                                            >
+                                                View registered students
+                                            </Button>
                                         </Box>
                                     </Box>
 
@@ -354,6 +366,8 @@ export const EventManagement: React.FC = () => {
                     })}
                 </Grid>
             )}
+
+            <EventRegistrationsDialog event={regsEvent} onClose={() => setRegsEvent(null)} />
 
             {/* ── Create / Edit Dialog ──────────────────────────────────────── */}
             <EventEditDialog
