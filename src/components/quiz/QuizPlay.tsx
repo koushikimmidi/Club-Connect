@@ -48,7 +48,7 @@ export const QuizPlay: React.FC = () => {
     };
 
     if (quiz === undefined || joined === null) return <PageLoader label="Joining the quiz" />;
-    if (!quiz) return <Alert severity="error">This quiz doesn't exist any more.</Alert>;
+    if (!quiz) return <Alert severity="error">This quiz doesn’t exist any more.</Alert>;
 
     const elapsed = started ? (serverNow - started) / 1000 : 0;
     const myScore = scores.find((s) => s.uid === user?.userId);

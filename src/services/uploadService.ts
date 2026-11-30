@@ -192,9 +192,19 @@ export function fileKind(file: File): 'image' | 'video' | 'file' {
 /** Largest file accepted for each kind (photos are compressed; documents over 10 MB go up in parts). */
 export const maxBytesFor = (kind: 'image' | 'video' | 'file') => (kind === 'video' ? MAX_VIDEO_BYTES : kind === 'image' ? MAX_IMAGE_SOURCE_BYTES : MAX_DOCUMENT_BYTES);
 
+/** True only for real Cloudinary delivery URLs (checks the hostname, not just the text). */
+function isCloudinaryUrl(url: string): boolean {
+  try {
+    const u = new URL(url);
+    return u.protocol === 'https:' && u.hostname === 'res.cloudinary.com';
+  } catch {
+    return false;
+  }
+}
+
 /** Thumbnail URL helper: Cloudinary resizes on the fly from the CDN (no extra uploads). */
 export function cloudinaryThumb(url: string, width = 300): string {
-  if (!url || !url.includes('res.cloudinary.com') || !url.includes('/upload/')) return url;
+  if (!url || !isCloudinaryUrl(url) || !url.includes('/upload/')) return url;
   return url.replace('/upload/', `/upload/c_fill,w_${width},q_auto,f_auto/`);
 }
 
@@ -212,7 +222,9 @@ export async function uploadMedia(file: File, folder: string): Promise<UploadRes
 }
 
 /** Files Cloudinary may refuse to serve publicly (free accounts block PDF/ZIP delivery by default). */
-const needsSignedLink = (url: string) => url.endsWith(MANIFEST_SUFFIX) || /res\.cloudinary\.com\/[^/]+\/raw\/upload\//.test(url) || /res\.cloudinary\.com\/.+\.(pdf|zip)(\?|$)/i.test(url);
+const needsSignedLink = (url: string) => url.endsWith(MANIFEST_SUFFIX)
+  || /^https:\/\/res\.cloudinary\.com\/[^/]+\/raw\/upload\//.test(url)
+  || /^https:\/\/res\.cloudinary\.com\/[^?#]+\.(pdf|zip)(\?|$)/i.test(url);
 
 /**
  * Open an uploaded file in a new tab. PDFs and other documents go through a short-lived signed link from

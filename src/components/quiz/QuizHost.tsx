@@ -82,7 +82,7 @@ export const QuizHost: React.FC = () => {
     };
 
     if (quiz === undefined) return <PageLoader label="Opening the quiz" />;
-    if (!quiz) return <Alert severity="error">This quiz doesn't exist any more.</Alert>;
+    if (!quiz) return <Alert severity="error">This quiz doesn’t exist any more.</Alert>;
     const joinUrl = `${window.location.origin}/quiz/${quiz.quizId}`;
     const left = quiz.secondsPerQuestion - elapsed;
 

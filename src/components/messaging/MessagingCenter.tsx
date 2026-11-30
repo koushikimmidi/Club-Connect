@@ -608,7 +608,7 @@ export const MessagingCenter: React.FC = () => {
     useEffect(() => {
         if (!isAdminUser || subFilter !== 'students') return;
         const q = searchQuery.trim().toLowerCase();
-        if (q.length < 3 || !/^[a-z0-9._%+-@]+$/.test(q)) return;
+        if (q.length < 3 || !/^[a-z0-9._%+@-]+$/.test(q)) return;
         const t = setTimeout(async () => {
             const found = await userRepository.searchUsersByEmailPrefix(q, 15).catch(() => [] as User[]);
             if (found.length) setUsersMap(prev => { const map = { ...prev }; found.forEach(u => { map[u.userId] = u; }); return map; });

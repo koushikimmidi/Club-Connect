@@ -216,5 +216,6 @@ export const W = {
 
 /** Quote a single field name if it isn't a plain identifier (e.g. user IDs starting with a digit). */
 export function quotePath(segment: string): string {
-  return /^[A-Za-z_][A-Za-z_0-9]*$/.test(segment) ? segment : '`' + segment.replace(/`/g, '\`') + '`';
+  // Firestore field paths escape backslashes and backticks with a backslash inside `...`.
+  return /^[A-Za-z_][A-Za-z_0-9]*$/.test(segment) ? segment : '`' + segment.replace(/\\/g, '\\\\').replace(/`/g, '\\`') + '`';
 }

@@ -186,7 +186,7 @@ export const ClubCertificatesPage: React.FC<{ embedded?: boolean }> = ({ embedde
     };
 
     if (loading) return <CircularProgress />;
-    if (!club || !t) return <Alert severity="info">Your account isn't linked to a club yet.</Alert>;
+    if (!club || !t) return <Alert severity="info">Your account isn’t linked to a club yet.</Alert>;
 
     const card = { background: 'var(--bg-card)', border: '2px solid var(--ink)', borderRadius: '16px', boxShadow: 'var(--pop-shadow)', p: 2.5 };
     const label = { fontSize: '0.75rem', fontWeight: 800, letterSpacing: '0.05em', textTransform: 'uppercase' as const, color: 'var(--text-muted)', mb: 1 };

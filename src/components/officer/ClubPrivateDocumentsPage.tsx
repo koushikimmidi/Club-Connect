@@ -85,7 +85,7 @@ export const ClubPrivateDocumentsPage: React.FC = () => {
     };
 
     if (loading) return <PageLoader />;
-    if (!club) return <Alert severity="info">Your account isn't linked to a club yet.</Alert>;
+    if (!club) return <Alert severity="info">Your account isn’t linked to a club yet.</Alert>;
     const leader = isClubLeader(club, user?.userId, false);
 
     return (

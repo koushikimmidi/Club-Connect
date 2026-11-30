@@ -19,7 +19,7 @@
  */
 import { AuthError, requireUser, VerifiedUser } from './auth.ts';
 import { FirestoreRest, W, quotePath } from './firestore.ts';
-import { collectPushBatches, emailHtml, escapeHtml, issueCertificates, refreshEventCounts, runNightlyGamification, sendEmails, sendEventReminders, sendPushBatch } from './jobs.ts';
+import { collectPushBatches, emailHtml, escapeHtml, issueCertificates, refreshEventCounts, sendEmails, sendEventReminders, sendPushBatch } from './jobs.ts';
 import type { PushMessage } from './jobs.ts';
 import { runDailyGamification } from './incremental.ts';
 import { buildWeeklyDigest, runDailyAnalytics } from './analytics.ts';
@@ -33,7 +33,6 @@ import {
   parseCheckInToken,
   quotaDay,
   verifyCheckInToken,
-  rebuildLeaderboard,
   Role,
   roleLimit,
   signCloudinaryUpload,

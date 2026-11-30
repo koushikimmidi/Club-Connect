@@ -262,7 +262,8 @@ export interface CloudinaryAsset { cloud: string; resourceType: 'image' | 'raw' 
 
 /** Parse a Cloudinary delivery URL: https://res.cloudinary.com/{cloud}/{type}/upload/[v123/]{publicId}[.ext] */
 export function parseCloudinaryUrl(url: string): CloudinaryAsset | null {
-  const m = /^https:\/\/res\.cloudinary\.com\/([a-z0-9_-]+)\/(image|raw|video)\/upload\/(?:[^/]*,[^/]*\/)?(?:v\d+\/)?(.+)$/i.exec(url || '');
+  if (!url || url.length > 2048) return null;
+  const m = /^https:\/\/res\.cloudinary\.com\/([a-z0-9_-]+)\/(image|raw|video)\/upload\/(?:[^/,]*,[^/]*\/)?(?:v\d+\/)?([^?#]+)$/i.exec(url);
   if (!m) return null;
   const [, cloud, resourceType, rest] = m;
   const path = decodeURIComponent(rest);

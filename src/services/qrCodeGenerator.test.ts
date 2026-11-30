@@ -1,6 +1,7 @@
 import { Timestamp } from 'firebase/firestore';
 import { qrCodeGenerator, QRCodeGenerator } from './qrCodeGenerator';
 import { Event, EventType, EventStatus } from '../types';
+import { v4 } from 'uuid';
 
 // Mock uuid module
 jest.mock('uuid', () => ({
@@ -89,8 +90,7 @@ describe('QRCodeGenerator', () => {
 
     it('should generate unique QR codes for the same event', () => {
       // Reset the mock to return different values
-      const { v4 } = require('uuid');
-      (v4 as jest.Mock)
+      (v4 as unknown as jest.Mock)
         .mockReturnValueOnce('mock-uuid-first')
         .mockReturnValueOnce('mock-uuid-second');
 

@@ -163,6 +163,14 @@ export const GeminiAssistant: React.FC = () => {
         }
     };
 
+    /** **bold** and *italic* as React elements, so text from the AI is never treated as HTML. */
+    const renderInline = (line: string): React.ReactNode[] =>
+        line.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g).filter(Boolean).map((part, i) => {
+            if (part.length > 4 && part.startsWith('**') && part.endsWith('**')) return <strong key={i}>{part.slice(2, -2)}</strong>;
+            if (part.length > 2 && part.startsWith('*') && part.endsWith('*')) return <em key={i}>{part.slice(1, -1)}</em>;
+            return <React.Fragment key={i}>{part}</React.Fragment>;
+        });
+
     const renderMarkdown = (text: string) => {
         // Filter out json-action block from the visible chat bubble output
         let cleanText = text;
@@ -170,38 +178,30 @@ export const GeminiAssistant: React.FC = () => {
         cleanText = cleanText.replace(actionRegex, '').trim();
 
         return cleanText.split('\n').map((line, idx) => {
-            let processed = line;
-            
-            // Bold matching: **text**
-            const boldRegex = /\*\*(.*?)\*\*/g;
-            processed = processed.replace(boldRegex, '<strong>$1</strong>');
-            
-            // Italic matching: *text*
-            const italicRegex = /\*(.*?)\*/g;
-            processed = processed.replace(italicRegex, '<em>$1</em>');
+            const processed = line;
 
             if (processed.startsWith('> ')) {
                 return (
                     <blockquote key={idx} className="md-blockquote">
-                        {processed.substring(2)}
+                        {renderInline(processed.substring(2))}
                     </blockquote>
                 );
             }
 
             if (processed.startsWith('- ') || processed.startsWith('* ')) {
                 return (
-                    <li key={idx} className="md-li" dangerouslySetInnerHTML={{ __html: processed.substring(2) }} />
+                    <li key={idx} className="md-li">{renderInline(processed.substring(2))}</li>
                 );
             }
 
             if (processed.startsWith('### ')) {
                 return (
-                    <h4 key={idx} className="md-h4" dangerouslySetInnerHTML={{ __html: processed.substring(4) }} />
+                    <h4 key={idx} className="md-h4">{renderInline(processed.substring(4))}</h4>
                 );
             }
 
             return (
-                <p key={idx} className="md-p" dangerouslySetInnerHTML={{ __html: processed }} />
+                <p key={idx} className="md-p">{renderInline(processed)}</p>
             );
         });
     };

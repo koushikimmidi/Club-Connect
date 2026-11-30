@@ -72,7 +72,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
                     await userRepository.createUser(userData);
                 }
 
-                if (userData && (userData as any).disabled) {
+                if ((userData as any).disabled) {
                     // Disabled by an administrator
                     await auth.signOut();
                     dbConnectionManager.setActiveRole(null);
@@ -81,7 +81,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
                     return;
                 }
 
-                if (userData) {
+                {
                     // Update lastLogin timestamp
                     const currentNow = Timestamp.now();
                     userRepository.updateUser(userData.userId, { lastLogin: currentNow }).catch(e => {

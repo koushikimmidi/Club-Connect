@@ -248,7 +248,7 @@ export const OfficerDashboard: React.FC = () => {
             }
 
             // 5. Calculate Engagement Rate from completed events using Attendance records
-            let engRate = 78;
+            let engRate: number;
             if (completed.length > 0) {
                 try {
                     const completedWithAttendance = await Promise.all(completed.slice(0, 3).map(async e => {

@@ -53,9 +53,18 @@ async function main() {
 
   // Worker
   if (env.VITE_WORKER_URL) {
-    const url = env.VITE_WORKER_URL.replace(/\/$/, '');
+    // Only call the Worker's own origin (no paths or credentials from the file end up in the request).
+    let url;
     try {
-      const res = await fetch(`${url}/health`);
+      const u = new URL(env.VITE_WORKER_URL);
+      if (!/^https?:$/.test(u.protocol)) throw new Error('not http(s)');
+      url = u.origin;
+    } catch {
+      fail(`VITE_WORKER_URL is not a valid http(s) URL`);
+      url = null;
+    }
+    if (url) try {
+      const res = await fetch(new URL('/health', url));
       const body = await res.json().catch(() => ({}));
       res.ok && body.ok ? ok(`Worker reachable (${url})`) : fail(`Worker /health returned ${res.status}`);
     } catch (e) {

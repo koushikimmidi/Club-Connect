@@ -114,5 +114,8 @@ export const venueLabel = (event: Partial<Event> | null | undefined, fallback = 
 /** The club's logo URL, ignoring the old placeholder image. */
 export function clubLogo(club?: { logo?: string; photoUrl?: string } | null): string | undefined {
   const url = club?.logo || club?.photoUrl;
-  return url && !url.includes('via.placeholder.com') ? url : undefined;
+  if (!url) return undefined;
+  let host = '';
+  try { host = new URL(url).hostname; } catch { return url; } // relative or data URLs are fine as they are
+  return host === 'via.placeholder.com' ? undefined : url;
 }
