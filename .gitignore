@@ -1,0 +1,66 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Environment variables
+.env.local
+.env.*.local
+
+# Test coverage
+coverage
+
+# Worker secrets for local use (never commit)
+.dev.vars
+worker/.dev.vars
+worker/.secrets.json
+# Firebase service account keys (never commit)
+*firebase-adminsdk*.json
+worker/*serviceAccount*.json
+
+# Local environment files (use .env.example as the template; .env.e2e holds emulator-only values)
+.env
+.env.development
+.env.production
+
+# Tool caches
+.wrangler/
+worker/.wrangler/
+firebase-debug.log*
+firestore-debug.log*
+ui-debug.log*
+
+# Local scratch work and old one-off scripts (not part of the app)
+scratch/
+check_admins.js
+query_all_known_collections.js
+scripts/get_latest_users.js
+scripts/migrate_and_cleanup_db.js
+scripts/migrate_to_normalized_db.js
+
+# Old compiler/test output dumps
+*_tsc_output.txt
+tsc_*.txt
+typescript_errors.txt
+full_tsc_output.txt
+test_output.txt

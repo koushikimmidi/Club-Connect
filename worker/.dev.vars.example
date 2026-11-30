@@ -1,0 +1,10 @@
+# Copy to worker/.dev.vars for `npm run dev` in worker/. That file is git-ignored.
+# In production, set each of these with: npx wrangler secret put <NAME>
+GEMINI_API_KEY=
+CLOUDINARY_API_KEY=
+CLOUDINARY_API_SECRET=
+BREVO_API_KEY=
+# Any long random string; protects the Worker's internal endpoints
+INTERNAL_KEY=
+# The Firebase service-account JSON on one line (Project settings > Service accounts)
+FIREBASE_SERVICE_ACCOUNT=

@@ -1,0 +1,251 @@
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+/*
+ * "Campus Pop" design system
+ * Cream paper, ink outlines, solid offset shadows, and four loud accents used on purpose.
+ * Text is always ink (#141414) on light colours, or white on indigo.
+ */
+:root {
+  /* ── Core palette ── */
+  --ink: #141414;
+  --ink-soft: #3a3a3a;
+  --paper: #fbf7ee;
+  --paper-deep: #f3ecdc;
+  --indigo: #5b3fff;
+  --indigo-light: #7c66ff;
+  --indigo-soft: #ebe7ff;
+  --coral: #ff6b5c;
+  --coral-soft: #ffe3df;
+  --sun: #ffd966;
+  --sun-soft: #fff4cc;
+  --mint: #4ecdc4;
+  --mint-soft: #dcf7f5;
+  --lime: #b8f15a;
+
+  /* ── Shape & depth ── */
+  --outline: 2px solid var(--ink);
+  --pop-shadow: 4px 4px 0 var(--ink);
+  --pop-shadow-lg: 6px 6px 0 var(--ink);
+  --pop-shadow-sm: 2px 2px 0 var(--ink);
+  --radius: 14px;
+  --radius-sm: 10px;
+  --font-display: 'Bricolage Grotesque', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+
+  /* ── Sidebar ── */
+  --sidebar-bg: var(--ink);
+  --sidebar-hover: rgba(255, 255, 255, 0.08);
+  --sidebar-active: var(--sun);
+  --sidebar-active-bg: var(--sun);
+  --sidebar-text: rgba(255, 255, 255, 0.86);
+  --sidebar-text-dim: rgba(255, 255, 255, 0.55);
+
+  /* ── Content area ── */
+  --bg-page: var(--paper);
+  --bg-card: #ffffff;
+  --bg-card-hover: #fffdf8;
+
+  /* ── Brand (names kept for existing components) ── */
+  --primary: var(--indigo);
+  --primary-light: var(--indigo-light);
+  --primary-dark: #4027d9;
+  --accent-gold: #f5a524;
+  --accent-gold-light: var(--sun);
+
+  /* ── Text ── */
+  --text-main: var(--ink);
+  --text-secondary: #4a4740;
+  --text-muted: #6f6a5f;
+  --text-dim: #9a9488;
+
+  /* ── Borders & shadows ── */
+  --border-light: #e7e1d3;
+  --border-card: #ece6d8;
+  --shadow-sm: var(--pop-shadow-sm);
+  --shadow-md: var(--pop-shadow);
+  --shadow-lg: var(--pop-shadow-lg);
+  --shadow-card-hover: var(--pop-shadow-lg);
+
+  /* ── Stat accents ── */
+  --stat-points: var(--accent-gold);
+  --stat-events: var(--indigo);
+  --stat-badges: var(--coral);
+  --stat-rank: #1fa89f;
+
+  /* ── Backward-compatible aliases ── */
+  --bg-deep: var(--bg-page);
+  --bg-main: var(--paper);
+  --bg-surface: #ffffff;
+  --bg-surface-glass: #ffffff;
+  --secondary: var(--coral);
+  --secondary-glow: var(--coral-soft);
+  --accent: var(--accent-gold);
+  --accent-glow: var(--sun-soft);
+  --primary-glow: var(--indigo-soft);
+  --border-glass: var(--border-light);
+  --border-glow: var(--indigo-soft);
+  --dark-text: var(--ink);
+  --dark-border: var(--ink);
+  --dark-card: #ffffff;
+  --light-gray: var(--paper-deep);
+  --gray: var(--text-muted);
+  --card-shadow: var(--pop-shadow);
+  --border-radius-lg: var(--radius);
+
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  color-scheme: light;
+}
+
+:root { --border-strong: #d9d1bf; }
+
+/* ─── Dark mode (set by the theme switch: <html data-theme="dark">) ───
+   Light "ink" for text and outlines, deep surfaces, and darker accent fills so light text stays readable. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --ink: #f1ece2;
+  --ink-soft: #d8d2c6;
+  --paper: #121116;
+  --paper-deep: #1b1a21;
+  --indigo: #7c66ff;
+  --indigo-light: #9a8aff;
+  --indigo-soft: #2a2547;
+  --coral: #c2493d;
+  --coral-soft: #3a2321;
+  --sun: #8f6f0a;
+  --sun-soft: #2e2715;
+  --mint: #1f8f87;
+  --mint-soft: #16302e;
+  --lime: #5f8a1f;
+  --pop-shadow: 4px 4px 0 #000;
+  --pop-shadow-lg: 6px 6px 0 #000;
+  --pop-shadow-sm: 2px 2px 0 #000;
+  --sidebar-bg: #0b0b0e;
+  --bg-card: #1c1b22;
+  --bg-card-hover: #232229;
+  --primary-dark: #6a52ff;
+  --accent-gold: #d99a1e;
+  --text-secondary: #cfc8bb;
+  --text-muted: #a59f93;
+  --text-dim: #7d776c;
+  --border-light: #2e2c35;
+  --border-card: #34323b;
+  --border-strong: #4a4752;
+  --stat-rank: #3fb8ae;
+}
+:root[data-theme='dark'] body {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+}
+:root[data-theme='dark'] ::-webkit-scrollbar-thumb { background: #4a4752; border-color: var(--paper); }
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--paper);
+  /* subtle dotted paper texture (pure CSS, no image download) */
+  background-image: radial-gradient(rgba(20, 20, 20, 0.07) 1px, transparent 1px);
+  background-size: 22px 22px;
+  color: var(--text-main);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: var(--sun);
+  color: var(--ink);
+}
+
+/* ─── Motion ──────────────────────────────────────── */
+a,
+button,
+.MuiListItem-root {
+  transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+}
+
+@keyframes pop-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes wiggle {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-4deg); }
+  75% { transform: rotate(4deg); }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+/* Children of .stagger animate in one after another */
+.stagger > * {
+  animation: pop-in 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+.stagger > *:nth-child(2) { animation-delay: 0.05s; }
+.stagger > *:nth-child(3) { animation-delay: 0.1s; }
+.stagger > *:nth-child(4) { animation-delay: 0.15s; }
+.stagger > *:nth-child(5) { animation-delay: 0.2s; }
+.stagger > *:nth-child(6) { animation-delay: 0.25s; }
+.stagger > *:nth-child(n+7) { animation-delay: 0.3s; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* ─── Typography ──────────────────────────────────── */
+h1, h2, h3, h4, h5, h6,
+.MuiTypography-h1, .MuiTypography-h2, .MuiTypography-h3, .MuiTypography-h4, .MuiTypography-h5 {
+  font-family: var(--font-display) !important;
+  font-weight: 800;
+  color: var(--text-main);
+  letter-spacing: -0.02em;
+}
+
+a {
+  color: var(--primary);
+  text-decoration: none;
+}
+
+/* Highlighter-style underline for key words in headings */
+.marker {
+  background: linear-gradient(transparent 58%, var(--sun) 58%);
+  padding: 0 2px;
+}
+
+/* ─── Focus ───────────────────────────────────────── */
+:focus-visible {
+  outline: 3px solid var(--indigo);
+  outline-offset: 2px;
+}
+
+/* ─── Scrollbar ───────────────────────────────────── */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--paper); }
+::-webkit-scrollbar-thumb { background: var(--ink); border-radius: 10px; border: 3px solid var(--paper); }
+
+/* ─── Sidebar ─────────────────────────────────────── */
+.sidebar-logo-text {
+  color: white;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.3rem;
+  letter-spacing: -0.02em;
+}
+
+/* ─── Responsive ──────────────────────────────────── */
+@media (max-width: 900px) {
+  :root { font-size: 14px; }
+}
+
+@media (max-width: 600px) {
+  :root { font-size: 13.5px; }
+}

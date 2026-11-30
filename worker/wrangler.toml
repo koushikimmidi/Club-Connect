@@ -1,0 +1,53 @@
+# ClubConnect Worker — Cloudflare Workers FREE plan (no credit card needed).
+# Setup steps: see worker/README.md
+name = "clubconnect-api"
+main = "src/index.ts"
+compatibility_date = "2025-06-01"
+
+# Free plan: Cron Triggers are included.
+[triggers]
+crons = [
+  "*/10 * * * *",  # every 10 min: public catalog, event reminders, push delivery
+  "30 20 * * *",   # 20:30 UTC (02:00 IST): badges, challenges, leaderboard, analytics, certificates
+  "0 3 * * 1",     # Monday 03:00 UTC (08:30 IST): AI weekly digest for admins
+]
+
+# Lets the Worker start each scheduled job as its own run (free plan: 50 outgoing
+# requests and ~10 ms CPU per run). Must match `name` above.
+[[services]]
+binding = "SELF"
+service = "clubconnect-api"
+
+# Workers KV (free: 100k reads/day, 1k writes/day).
+# Create with:  npx wrangler kv namespace create CACHE   then paste the id below.
+[[kv_namespaces]]
+binding = "CACHE"
+id = "cd55a0d3d842477fb68d10cefb2bc51d"
+
+[vars]
+FIREBASE_PROJECT_ID = "club-connect-497d8"
+# Comma-separated list of sites allowed to call this Worker (your Cloudflare Pages URL + local dev)
+ALLOWED_ORIGINS = "https://clubconnect-aa7.pages.dev,http://localhost:5173,http://localhost:5174"
+GEMINI_MODEL = "gemini-3.1-flash-lite"
+# Per-person daily AI requests (free Gemini tier has a daily cap per project)
+AI_LIMIT_STUDENT = "5"
+AI_LIMIT_OFFICER = "40"
+AI_LIMIT_ADMIN = "100"
+# Stop non-admin AI use before the Gemini free daily cap is hit
+AI_GLOBAL_DAILY_LIMIT = "450"
+CLOUDINARY_CLOUD_NAME = "ncd6hlia"
+# Your Cloudflare Pages URL (used in email and push links), e.g. https://clubconnect.pages.dev
+APP_URL = "https://clubconnect-aa7.pages.dev"
+# Brevo sender (must be a verified sender in Brevo)
+EMAIL_FROM = "projectnxtgen841@gmail.com"
+EMAIL_FROM_NAME = "ClubConnect"
+# Stay under Brevo's free 300 emails/day
+EMAIL_DAILY_LIMIT = "280"
+
+# Secrets — set with `npx wrangler secret put NAME` (never commit these):
+#   FIREBASE_SERVICE_ACCOUNT   full JSON of a Firebase service account key
+#   GEMINI_API_KEY             new key from Google AI Studio
+#   CLOUDINARY_API_KEY
+#   CLOUDINARY_API_SECRET
+#   BREVO_API_KEY              from Brevo → SMTP & API → API keys
+#   INTERNAL_KEY               any long random string (protects scheduled-job routes)

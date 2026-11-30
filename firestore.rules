@@ -1,0 +1,796 @@
+rules_version = '2';
+
+// ClubConnect Firestore security rules.
+//
+// Principles:
+//  * Nothing is readable or writable without Firebase Auth.
+//  * A user's `role` can only be changed by an ADMINISTRATOR. New profiles are always STUDENT.
+//  * Club / event management is limited to that club's officers (or admins).
+//  * "Owned" records (RSVPs, responses, messages, ...) can only be created for yourself.
+//
+// The same rules are deployed to every Firestore database (see firebase.json); `database`
+// below resolves to whichever database is being evaluated.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ───────────────────────── helpers ─────────────────────────
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isSelf(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function userDoc() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function myRole() {
+      return exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        ? userDoc().data.get('role', 'STUDENT')
+        : 'STUDENT';
+    }
+
+    function isAdmin() {
+      return signedIn() && myRole() in ['ADMINISTRATOR', 'Admin', 'admin'];
+    }
+
+    function isOfficerRole() {
+      return signedIn() && (myRole() == 'CLUB_OFFICER' || isAdmin());
+    }
+
+    function clubData(clubId) {
+      return get(/databases/$(database)/documents/clubs/$(clubId)).data;
+    }
+
+    // Officer (or manager) of a specific club, or an admin. The club document is the source of truth:
+    // its officer list, its manager, or a committee role (President, VP, Secretary, Treasurer) there.
+    // Those fields can only be set by admins or the club's leaders (see /clubs below).
+    function isClubOfficer(clubId) {
+      return isAdmin() || (
+        signedIn()
+        && clubId is string
+        && clubId != ''
+        && exists(/databases/$(database)/documents/clubs/$(clubId))
+        && (request.auth.uid in clubData(clubId).get('officerIds', [])
+            || clubData(clubId).get('managerId', null) == request.auth.uid
+            || clubData(clubId).get('memberRoles', {}).get(request.auth.uid, '') in ['PRESIDENT', 'VICE_PRESIDENT', 'SECRETARY', 'TREASURER'])
+      );
+    }
+
+    // Campus sign-up restriction. If config/app.allowedEmailDomains is set (e.g. ["youruni.edu"]),
+    // new profiles must use one of those domains. One extra read, only when a profile is created.
+    function isCampusEmail() {
+      let cfgPath = /databases/$(database)/documents/config/app;
+      return !exists(cfgPath)
+        || get(cfgPath).data.get('allowedEmailDomains', []).size() == 0
+        || (request.auth.token.email is string
+            && request.auth.token.email.lower().split('@')[1] in get(cfgPath).data.allowedEmailDomains);
+    }
+
+    function canManageClubEvents(clubId) {
+      return isAdmin() || (
+        clubId is string
+        && exists(/databases/$(database)/documents/clubs/$(clubId))
+        && (clubData(clubId).get('managerId', null) == request.auth.uid
+            || clubData(clubId).get('memberRoles', {}).get(request.auth.uid, '') == 'PRESIDENT')
+      );
+    }
+
+    function changedKeys() {
+      return request.resource.data.diff(resource.data).affectedKeys();
+    }
+
+    function onlyChanges(keys) {
+      return changedKeys().hasOnly(keys);
+    }
+
+    function clubDoc(clubId) {
+      return get(/databases/$(database)/documents/clubs/$(clubId)).data;
+    }
+
+    // President (or club manager) of the club, or an admin.
+    function isClubLeader(clubId) {
+      return isAdmin() || (signedIn() && exists(/databases/$(database)/documents/clubs/$(clubId)) && (
+        clubDoc(clubId).get('managerId', '') == request.auth.uid
+        || clubDoc(clubId).get('memberRoles', {}).get(request.auth.uid, '') == 'PRESIDENT'
+      ));
+    }
+
+    function myClubRole(clubId) {
+      return clubDoc(clubId).get('memberRoles', {}).get(request.auth.uid, '');
+    }
+
+    function invitePath(clubId, uid) {
+      return /databases/$(database)/documents/clubInvites/$(clubId + '_' + uid);
+    }
+
+    // Creating a record that belongs to the caller (field `f` must be the caller's uid).
+    function createsOwn(f) {
+      return signedIn() && request.resource.data.get(f, null) == request.auth.uid;
+    }
+
+    function ownsExisting(f) {
+      return signedIn() && resource.data.get(f, null) == request.auth.uid;
+    }
+
+    // ───────────────────────── users ─────────────────────────
+    match /users/{userId} {
+      allow read: if signedIn();
+
+      // Self-registration only, always as STUDENT. Admins may create any profile (seeding).
+      allow create: if isAdmin() || (
+        isSelf(userId)
+        && isCampusEmail()
+        && request.resource.data.get('role', '') == 'STUDENT'
+        && request.resource.data.get('userId', userId) == userId
+      );
+
+      // Users edit their own profile but can never touch role / userId.
+      // Officers may update another user's joinedClubs list when adding/removing members.
+      // Name and college ID are fixed at sign-up (only admins can correct them).
+      allow update: if isAdmin() || (
+        isSelf(userId)
+        && !changedKeys().hasAny(['role', 'userId', 'disabled'])
+        && request.resource.data.get('profile', {}).get('firstName', '') == resource.data.get('profile', {}).get('firstName', '')
+        && request.resource.data.get('profile', {}).get('lastName', '') == resource.data.get('profile', {}).get('lastName', '')
+        && request.resource.data.get('profile', {}).get('collegeId', '') == resource.data.get('profile', {}).get('collegeId', '')
+      ) || (
+        isOfficerRole() && onlyChanges(['joinedClubs'])
+      ) || (
+        // Accepting an officer invitation (same batch marks the invite ACCEPTED).
+        isSelf(userId)
+        && onlyChanges(['role', 'joinedClubs', 'acceptedInviteClubId'])
+        && resource.data.get('role', '') == 'STUDENT'
+        && request.resource.data.role == 'CLUB_OFFICER'
+        && exists(invitePath(request.resource.data.acceptedInviteClubId, userId))
+        && get(invitePath(request.resource.data.acceptedInviteClubId, userId)).data.status == 'PENDING'
+        && getAfter(invitePath(request.resource.data.acceptedInviteClubId, userId)).data.status == 'ACCEPTED'
+        && get(invitePath(request.resource.data.acceptedInviteClubId, userId)).data.role in ['VICE_PRESIDENT', 'SECRETARY', 'TREASURER']
+      );
+
+      allow delete: if isAdmin();
+    }
+
+    // ─────────────────── club officer requests ───────────────────
+    // ───────────────────────── personal attendance QR ─────────────────────────
+    // users/{uid}/private/qr holds the student's own QR token (only they can read it).
+    match /users/{userId}/private/{docId} {
+      allow read: if isSelf(userId) || isAdmin();
+      allow create: if isSelf(userId) && docId == 'qr'
+        && request.resource.data.keys().hasOnly(['token', 'createdAt'])
+        && request.resource.data.token is string && request.resource.data.token.size() >= 16;
+      allow update, delete: if isAdmin();
+    }
+    // qrTokens/{token} -> { uid }: officers resolve a scanned QR to a student. Never listable.
+    match /qrTokens/{token} {
+      allow get: if isOfficerRole() || ownsExisting('uid');
+      allow list: if false;
+      allow create: if createsOwn('uid') && token.size() >= 16
+        && request.resource.data.keys().hasOnly(['uid', 'createdAt']);
+      allow update, delete: if isAdmin();
+    }
+
+    match /clubOfficerRequests/{requestId} {
+      allow read: if isAdmin() || ownsExisting('studentId');
+      allow create: if createsOwn('studentId')
+        && request.resource.data.get('status', '') == 'PENDING';
+      allow update, delete: if isAdmin();
+    }
+
+    // ───────────────────────── clubs ─────────────────────────
+    match /clubs/{clubId} {
+      allow read: if signedIn();
+      allow create: if isOfficerRole();
+      allow delete: if isAdmin();
+
+      // Officers of the club manage it. Any signed-in user may join/leave, which only
+      // touches membership fields, only their own memberRoles entry, and never as an officer.
+      // Leaders change anything. Other officers can't touch officer lists or anyone's officer role.
+      // A student accepting an invitation may add exactly the invited role for themselves.
+      allow update: if isClubLeader(clubId)
+        || (isClubOfficer(clubId) && officerSafeRoleEdit())
+        || acceptingClubInvite(clubId)
+        || (
+        signedIn()
+        && onlyChanges(['memberIds', 'memberRoles', 'membersCount', 'pendingMemberIds', 'joinRequests'])
+        && request.resource.data.get('memberRoles', {})
+             .diff(resource.data.get('memberRoles', {})).affectedKeys()
+             .hasOnly([request.auth.uid])
+        && (!(request.auth.uid in request.resource.data.get('memberRoles', {}))
+            || request.resource.data.memberRoles[request.auth.uid] == 'MEMBER')
+      );
+    }
+
+    function officerSafeRoleEdit() {
+      let before = resource.data.get('memberRoles', {});
+      let after = request.resource.data.get('memberRoles', {});
+      return !changedKeys().hasAny(['officerIds', 'managerId'])
+        && !after.diff(before).affectedKeys().hasAny(resource.data.get('officerIds', []))
+        && after.values().removeAll(['MEMBER']).size() == before.values().removeAll(['MEMBER']).size();
+    }
+
+    function acceptingClubInvite(clubId) {
+      let path = invitePath(clubId, request.auth.uid);
+      return signedIn() && exists(path)
+        && get(path).data.status == 'PENDING'
+        && getAfter(path).data.status == 'ACCEPTED'
+        && onlyChanges(['memberIds', 'memberRoles', 'officerIds', 'membersCount'])
+        && request.resource.data.get('memberRoles', {}).diff(resource.data.get('memberRoles', {})).affectedKeys().hasOnly([request.auth.uid])
+        && request.resource.data.memberRoles[request.auth.uid] == get(path).data.role
+        && request.resource.data.get('memberIds', []).toSet() == resource.data.get('memberIds', []).toSet().union([request.auth.uid].toSet())
+        && (get(path).data.role == 'MEMBER'
+            ? request.resource.data.get('officerIds', []).toSet() == resource.data.get('officerIds', []).toSet()
+            : request.resource.data.get('officerIds', []).toSet() == resource.data.get('officerIds', []).toSet().union([request.auth.uid].toSet()));
+    }
+
+    // ───────────────────────── role invitations ─────────────────────────
+    // clubInvites/{clubId}_{studentId}: one per student per club (no duplicates).
+    // President invites any role; Vice President invites Secretary / Treasurer / Member.
+    function canInviteRole(clubId, role) {
+      return isClubLeader(clubId) || (myClubRole(clubId) == 'VICE_PRESIDENT' && role in ['SECRETARY', 'TREASURER', 'MEMBER']);
+    }
+
+    function validNewInvite(inviteId) {
+      let d = request.resource.data;
+      let target = get(/databases/$(database)/documents/users/$(d.studentId)).data;
+      let club = clubDoc(d.clubId);
+      return inviteId == d.clubId + '_' + d.studentId
+        && d.status == 'PENDING'
+        && d.invitedBy == request.auth.uid
+        && d.studentId != request.auth.uid
+        && d.role in ['VICE_PRESIDENT', 'SECRETARY', 'TREASURER', 'MEMBER']
+        && canInviteRole(d.clubId, d.role)
+        && d.get('collegeId', '') == target.get('profile', {}).get('collegeId', '')
+        && (d.role == 'MEMBER'
+            ? !(d.studentId in club.get('memberIds', []))
+            : (target.get('role', '') == 'STUDENT' && !(d.studentId in club.get('officerIds', []))));
+    }
+
+    match /clubInvites/{inviteId} {
+      allow read: if ownsExisting('studentId') || isClubOfficer(resource.data.get('clubId', ''));
+      allow create: if validNewInvite(inviteId);
+      // Leaders re-issue a declined/cancelled invite (same checks as a new one) or cancel a pending one.
+      allow update: if (resource.data.status in ['DECLINED', 'CANCELLED', 'ACCEPTED'] && validNewInvite(inviteId))
+        || (canInviteRole(resource.data.clubId, resource.data.role)
+            && resource.data.status == 'PENDING' && request.resource.data.status == 'CANCELLED'
+            && onlyChanges(['status', 'respondedAt']))
+        // The invited student answers once.
+        || (ownsExisting('studentId') && resource.data.status == 'PENDING'
+            && request.resource.data.status in ['ACCEPTED', 'DECLINED']
+            && onlyChanges(['status', 'respondedAt']))
+        // The Worker records when the email went out (admin SDK bypasses rules; kept for completeness).
+        || (isAdmin() && onlyChanges(['emailSentAt']));
+      allow delete: if isAdmin();
+    }
+
+    // Strictly this club's officers (President, VP, Secretary, Treasurer): not admins, not students.
+    function isOfficerOfClubOnly(clubId) {
+      return signedIn() && exists(/databases/$(database)/documents/clubs/$(clubId))
+        && request.auth.uid in clubDoc(clubId).get('officerIds', []);
+    }
+
+    // ───────────────────────── President approvals ─────────────────────────
+    // VP / Secretary / Treasurer submit; only the President (or club manager / admin) decides.
+    match /clubApprovals/{approvalId} {
+      allow read: if ownsExisting('requestedBy') || isClubLeader(resource.data.get('clubId', ''));
+      allow create: if isOfficerOfClubOnly(request.resource.data.get('clubId', ''))
+        && createsOwn('requestedBy')
+        && request.resource.data.status == 'PENDING'
+        && request.resource.data.type in ['EVENT', 'ENGAGEMENT', 'VENUE'];
+      allow update: if isClubLeader(resource.data.get('clubId', ''))
+        && resource.data.status == 'PENDING'
+        && request.resource.data.status in ['APPROVED', 'REJECTED']
+        && onlyChanges(['status', 'decidedBy', 'decidedAt', 'note', 'resultId'])
+        && request.resource.data.decidedBy == request.auth.uid;
+      allow delete: if false;
+    }
+
+    // ───────────────────────── private club documents ─────────────────────────
+    match /clubPrivateDocs/{docId} {
+      allow read: if isOfficerOfClubOnly(resource.data.get('clubId', ''));
+      allow create: if isOfficerOfClubOnly(request.resource.data.get('clubId', ''))
+        && createsOwn('uploadedBy')
+        && request.resource.data.get('url', '') is string;
+      allow update: if false;
+      allow delete: if isOfficerOfClubOnly(resource.data.get('clubId', ''))
+        && (ownsExisting('uploadedBy') || clubDoc(resource.data.clubId).get('memberRoles', {}).get(request.auth.uid, '') == 'PRESIDENT'
+            || clubDoc(resource.data.clubId).get('managerId', '') == request.auth.uid);
+    }
+
+    // ───────────────────────── Live event quizzes ─────────────────────────
+    // The club's officers build and host quizzes. The right answers live in quizKeys (officers only) and are
+    // copied into the quiz's `revealed` map only when a question closes. Students answer once per question,
+    // only while it is open (server time), and only if they joined (club members or event registrants).
+    function quizDoc(quizId) {
+      return get(/databases/$(database)/documents/quizzes/$(quizId)).data;
+    }
+    match /quizzes/{quizId} {
+      allow read: if signedIn();
+      allow create: if isClubOfficer(request.resource.data.get('clubId', ''))
+        && request.resource.data.get('status', '') == 'DRAFT';
+      allow update: if isClubOfficer(resource.data.get('clubId', ''))
+        && request.resource.data.get('clubId', '') == resource.data.get('clubId', '');
+      allow delete: if isClubOfficer(resource.data.get('clubId', ''));
+
+      match /participants/{uid} {
+        allow read: if signedIn();
+        allow create: if signedIn() && uid == request.auth.uid
+          && quizDoc(quizId).status == 'LIVE'
+          && request.resource.data.keys().hasOnly(['name', 'joinedAt'])
+          && (request.auth.uid in get(/databases/$(database)/documents/clubs/$(quizDoc(quizId).clubId)).data.get('memberIds', [])
+              || exists(/databases/$(database)/documents/eventRegistrations/$(quizDoc(quizId).eventId + '_' + request.auth.uid))
+              || isClubOfficer(quizDoc(quizId).clubId));
+        allow update: if false;
+        allow delete: if isClubOfficer(quizDoc(quizId).clubId);
+      }
+      match /answers/{answerId} {
+        allow read: if ownsExisting('uid') || isClubOfficer(quizDoc(quizId).clubId);
+        allow create: if createsOwn('uid')
+          && answerId == request.auth.uid + '_' + string(request.resource.data.qIndex)
+          && request.resource.data.keys().hasOnly(['uid', 'name', 'qIndex', 'choice', 'answeredAt'])
+          && request.resource.data.choice is int && request.resource.data.choice >= 0 && request.resource.data.choice <= 3
+          && request.resource.data.answeredAt == request.time
+          && exists(/databases/$(database)/documents/quizzes/$(quizId)/participants/$(request.auth.uid))
+          && quizDoc(quizId).status == 'LIVE'
+          && quizDoc(quizId).phase == 'question'
+          && quizDoc(quizId).currentIndex == request.resource.data.qIndex
+          && request.time < quizDoc(quizId).phaseStartedAt + duration.value(quizDoc(quizId).secondsPerQuestion + 2, 's');
+        allow update: if false;
+        allow delete: if isClubOfficer(quizDoc(quizId).clubId);
+      }
+      match /scores/{uid} {
+        allow read: if signedIn();
+        allow write: if isClubOfficer(quizDoc(quizId).clubId);
+      }
+    }
+    match /quizKeys/{quizId} {
+      allow read, delete: if isClubOfficer(resource.data.get('clubId', ''));
+      allow create, update: if isClubOfficer(request.resource.data.get('clubId', ''));
+    }
+
+    // Admin → Documents: an admin's own files about a club. Only admins can see or change them.
+    match /adminClubDocs/{docId} {
+      allow read, delete: if isAdmin();
+      allow create: if isAdmin()
+        && request.resource.data.clubId is string
+        && request.resource.data.uploadedBy == request.auth.uid
+        && request.resource.data.url is string
+        && request.resource.data.url.matches('https://res[.]cloudinary[.]com/.*');
+      allow update: if isAdmin() && !changedKeys().hasAny(['clubId', 'url', 'uploadedBy']);
+    }
+
+    match /clubDocuments/{docId} {
+      allow read: if signedIn();
+      allow create: if isClubOfficer(request.resource.data.get('clubId', ''));
+      allow update, delete: if isClubOfficer(resource.data.get('clubId', ''));
+    }
+
+    // ───────────────────────── events ─────────────────────────
+    match /events/{eventId} {
+      allow read: if signedIn();
+      // Only the club's President / Vice President (or manager, or an admin) create and delete
+      // events; any officer of the club can edit them. Students never write events: seats are
+      // separate documents (eventSeats) so hot events don't contend on one counter.
+      allow create: if canManageClubEvents(request.resource.data.get('clubId', ''))
+        && request.resource.data.get('venueStatus', 'NONE') in ['NONE', 'PENDING'];
+      allow delete: if canManageClubEvents(resource.data.get('clubId', ''));
+      // Officers edit events but can't approve their own venue (only admins set APPROVED/REJECTED).
+      // An approved venue can't be swapped while staying "approved": a new venue goes back to PENDING (or NONE).
+      allow update: if isAdmin() || (
+        isClubOfficer(resource.data.get('clubId', ''))
+        && (!changedKeys().hasAny(['venueStatus']) || request.resource.data.venueStatus in ['NONE', 'PENDING'])
+        && (resource.data.get('venueStatus', '') != 'APPROVED'
+            || request.resource.data.get('venueStatus', '') != 'APPROVED'
+            || !changedKeys().hasAny(['location', 'venueId']))
+      );
+    }
+
+    function eventPath(eid) {
+      return /databases/$(database)/documents/events/$(eid);
+    }
+
+    function rsvpPath(eid, uid) {
+      return /databases/$(database)/documents/eventRegistrations/$(eid + '_' + uid);
+    }
+
+    function seatPath(eid, n) {
+      return /databases/$(database)/documents/eventSeats/$(eid + '_' + string(n));
+    }
+
+    // After this write, seat n of event eid belongs to uid.
+    function seatHeldAfter(eid, n, uid) {
+      return n is int && existsAfter(seatPath(eid, n)) && getAfter(seatPath(eid, n)).data.studentId == uid;
+    }
+
+    // Self-registration: one document per student per event ({eventId}_{uid}).
+    // CONFIRMED needs the matching seat claimed in the same write (or an unlimited event);
+    // WAITLISTED needs nothing else (position = join time).
+    function validSelfRegistration(rsvpId) {
+      let d = request.resource.data;
+      return d.studentId == request.auth.uid
+        && rsvpId == d.eventId + '_' + d.studentId
+        && (d.status == 'WAITLISTED'
+            || (d.status == 'CONFIRMED'
+                && (seatHeldAfter(d.eventId, d.get('seatNo', null), request.auth.uid)
+                    || get(eventPath(d.eventId)).data.get('capacity', 0) <= 0)));
+    }
+
+    // Seats: eventSeats/{eventId}_{seatNo}, seatNo in [0, capacity). Creating a seat that
+    // already exists is an update, which only the holder may do, so a seat can't be taken twice.
+    match /eventSeats/{seatId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.studentId == request.auth.uid
+        && request.resource.data.seatNo is int
+        && request.resource.data.seatNo >= 0
+        && request.resource.data.seatNo < get(eventPath(request.resource.data.eventId)).data.get('capacity', 0)
+        && seatId == request.resource.data.eventId + '_' + string(request.resource.data.seatNo)
+        && getAfter(rsvpPath(request.resource.data.eventId, request.auth.uid)).data.status == 'CONFIRMED'
+        && getAfter(rsvpPath(request.resource.data.eventId, request.auth.uid)).data.seatNo == request.resource.data.seatNo;
+      // Hand your seat to the next waitlisted student when you cancel (waitlist promotion).
+      allow update: if isOfficerRole() || (signedIn()
+        && resource.data.studentId == request.auth.uid
+        && onlyChanges(['studentId', 'claimedAt'])
+        && getAfter(rsvpPath(resource.data.eventId, request.auth.uid)).data.status == 'CANCELLED'
+        && get(rsvpPath(resource.data.eventId, request.resource.data.studentId)).data.status == 'WAITLISTED'
+        && getAfter(rsvpPath(resource.data.eventId, request.resource.data.studentId)).data.status == 'CONFIRMED'
+        && getAfter(rsvpPath(resource.data.eventId, request.resource.data.studentId)).data.seatNo == resource.data.seatNo);
+      // Release your seat only together with cancelling your registration.
+      allow delete: if isOfficerRole() || (signedIn()
+        && resource.data.studentId == request.auth.uid
+        && getAfter(rsvpPath(resource.data.eventId, request.auth.uid)).data.status == 'CANCELLED');
+    }
+
+    match /eventRegistrations/{rsvpId} {
+      allow read: if signedIn();
+
+      allow create: if isOfficerRole() || (signedIn() && validSelfRegistration(rsvpId));
+
+      allow update: if isOfficerRole()
+        // the student cancels (their seat must be released or handed on in the same write),
+        // or re-registers after cancelling
+        || (ownsExisting('studentId')
+            && request.resource.data.studentId == resource.data.studentId
+            && request.resource.data.eventId == resource.data.eventId
+            && ((request.resource.data.status == 'CANCELLED'
+                 && (resource.data.get('seatNo', null) == null
+                     || !seatHeldAfter(resource.data.eventId, resource.data.seatNo, request.auth.uid)))
+                || (resource.data.status == 'CANCELLED' && validSelfRegistration(rsvpId))))
+        // waitlist promotion: the canceller hands their seat to this student in the same write
+        || (signedIn()
+            && resource.data.status == 'WAITLISTED'
+            && request.resource.data.status == 'CONFIRMED'
+            && onlyChanges(['status', 'seatNo', 'promotedAt', 'waitlistPosition'])
+            && seatHeldAfter(resource.data.eventId, request.resource.data.get('seatNo', null), resource.data.studentId)
+            && getAfter(rsvpPath(resource.data.eventId, request.auth.uid)).data.status == 'CANCELLED');
+
+      allow delete: if isOfficerRole();
+    }
+
+    // Attendance is recorded only by officers (scan / manual) or by the Worker after it has
+    // verified a rotating QR code (service account). Students can never mark themselves present.
+    // Only officers of the event's own club record attendance; one record per student per event
+    // (document ID = eventId_studentId, so a second scan can't create a duplicate).
+    match /attendance/{attendanceId} {
+      allow read: if signedIn();
+      allow create: if request.resource.data.get('recordedBy', '') == request.auth.uid
+        && attendanceId == request.resource.data.get('eventId', '') + '_' + request.resource.data.get('studentId', '')
+        && isClubOfficer(eventClub(request.resource.data.get('eventId', '')));
+      allow update, delete: if isClubOfficer(eventClub(resource.data.get('eventId', '')));
+    }
+
+    function eventClub(eid) {
+      return get(/databases/$(database)/documents/events/$(eid)).data.get('clubId', '');
+    }
+
+    // Per-event secret that signs the rotating check-in QR. Only that club's officers.
+    match /eventSecrets/{eventId} {
+      allow read, write: if isClubOfficer(eventClub(eventId));
+    }
+
+    match /memberships/{membershipId} {
+      allow read: if signedIn();
+      allow create: if createsOwn('studentId') || isOfficerRole();
+      allow update, delete: if ownsExisting('studentId') || isOfficerRole();
+    }
+
+    // ───────────────────── venues & bookings ─────────────────────
+    match /venues/{venueId} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
+    // Venue bookings: officers request (PENDING), only admins approve/reject,
+    // requesters may withdraw their own request.
+    // ───────────────────────── venue slot locks ─────────────────────────
+    // venueLocks/{venueId}_{slot}: one document per 30-minute slot. Created in the same transaction as the
+    // booking, so two overlapping requests can never both succeed (the second create is rejected).
+    match /venueLocks/{lockId} {
+      allow read: if signedIn();
+      allow create: if (isOfficerRole() || isAdmin())
+        && request.resource.data.keys().hasOnly(['venueId', 'slot', 'bookingId', 'createdAt'])
+        && lockId == request.resource.data.venueId + '_' + string(request.resource.data.slot)
+        && getAfter(/databases/$(database)/documents/bookings/$(request.resource.data.bookingId)).data.get('status', '') in ['PENDING', 'CONFIRMED'];
+      allow update: if false;
+      allow delete: if isAdmin()
+        || get(/databases/$(database)/documents/bookings/$(resource.data.bookingId)).data.get('requestedBy', '') == request.auth.uid;
+    }
+
+    match /bookings/{bookingId} {
+      allow read: if signedIn();
+      allow create: if isAdmin()
+        || (isClubLeader(request.resource.data.get('clubId', ''))
+            && request.resource.data.get('requestedBy', '') == request.auth.uid
+            && request.resource.data.get('status', '') == 'PENDING');
+      allow update: if isAdmin()
+        || (ownsExisting('requestedBy')
+            && onlyChanges(['status'])
+            && request.resource.data.status == 'CANCELLED');
+      allow delete: if isAdmin();
+    }
+
+    // ─────────────────── certificates & gamification ───────────────────
+    // Certificates are issued by officers or the Worker, never by students.
+    // Anyone with the link can open one certificate (public verification page),
+    // but only officers can list them broadly; students list their own.
+    match /certificates/{certificateId} {
+      allow get: if true;
+      allow list: if isOfficerRole() || ownsExisting('studentId');
+      allow create, update, delete: if isOfficerRole();
+    }
+
+    // `default` is the campus template (admins). `club_{clubId}` is a club's own design (that club's officers).
+    match /certificateTemplates/{templateId} {
+      allow read: if signedIn();
+      allow write: if isAdmin()
+        || (request.resource.data.get('clubId', '') is string
+            && templateId == 'club_' + request.resource.data.get('clubId', '')
+            && isClubOfficer(request.resource.data.get('clubId', '')));
+    }
+
+    match /badges/{badgeId} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
+    // Club badges: each club's officers design them (name, task, artwork or uploaded image).
+    match /clubBadges/{badgeId} {
+      allow read: if signedIn();
+      allow create: if isClubOfficer(request.resource.data.get('clubId', ''));
+      allow update: if isClubOfficer(resource.data.get('clubId', ''))
+        && request.resource.data.get('clubId', '') == resource.data.get('clubId', '');
+      allow delete: if isClubOfficer(resource.data.get('clubId', ''));
+    }
+
+    // Badge awards. Club managers award their club's badges by hand (nothing automatic); admins can tidy up.
+    match /userBadges/{userBadgeId} {
+      allow read: if signedIn();
+      allow create: if isAdmin() || (
+        isClubOfficer(request.resource.data.get('clubId', ''))
+        && exists(/databases/$(database)/documents/clubBadges/$(request.resource.data.get('badgeId', '')))
+        && get(/databases/$(database)/documents/clubBadges/$(request.resource.data.get('badgeId', ''))).data.clubId == request.resource.data.clubId
+        && userBadgeId.matches(request.resource.data.badgeId + '_' + request.resource.data.userId + '(_[0-9]{4}-[0-9]{2})?'));
+      allow update: if false;
+      allow delete: if isAdmin() || isClubOfficer(resource.data.get('clubId', ''));
+    }
+
+    // Written only by the Worker (service account).
+    match /challengeCompletions/{completionId} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+
+    // Push notification device tokens: each user manages their own.
+    match /pushTokens/{userId} {
+      allow read, write: if isSelf(userId);
+    }
+
+    // ───────────────────── engagement & feedback ─────────────────────
+    match /engagements/{engagementId} {
+      allow read: if signedIn();
+      // Only the club President (or admin) publishes; other officers send an approval request first.
+      allow create: if isClubLeader(request.resource.data.get('clubId', ''));
+      // Voting updates tallies on the engagement document.
+      allow update: if isOfficerRole() || (signedIn() && !changedKeys().hasAny(['clubId', 'createdBy', 'type', 'title']));
+      allow delete: if isOfficerRole();
+    }
+
+    match /engagementResponses/{responseId} {
+      allow read: if signedIn();
+      allow create: if createsOwn('userId') || createsOwn('studentId');
+      allow update, delete: if ownsExisting('userId') || ownsExisting('studentId') || isOfficerRole();
+    }
+
+    match /feedbackForms/{formId} {
+      allow read: if signedIn();
+      // Any signed-in attendee may create an event's DEFAULT form (doc ID = event ID, no extra fields),
+      // so the first student to give feedback isn't blocked. Everything else is for officers.
+      allow create: if isOfficerRole() || (
+        signedIn()
+        && request.resource.data.eventId == formId
+        && exists(/databases/$(database)/documents/events/$(formId))
+        && request.resource.data.keys().hasOnly(['eventId', 'questions', 'createdAt'])
+      );
+      allow update, delete: if isOfficerRole();
+    }
+
+    match /feedbackResponses/{responseId} {
+      allow read: if signedIn();
+      allow create: if createsOwn('studentId');
+      allow update, delete: if ownsExisting('studentId') || isAdmin();
+    }
+
+    // ───────────────────── communication ─────────────────────
+    match /notifications/{notificationId} {
+      allow read: if ownsExisting('userId') || isAdmin();
+      // Notifications are created for other users (announcements, approvals, ...).
+      allow create: if signedIn();
+      allow update, delete: if ownsExisting('userId') || isAdmin();
+    }
+
+    match /directMessages/{messageId} {
+      allow read: if ownsExisting('senderId') || ownsExisting('recipientId') || isAdmin();
+      // Can't message someone who has blocked you.
+      // Officers/admins can message anyone (e.g. a club member); students can only message officers/admins.
+      // Student-to-student private chat is not allowed (they talk in club community chats).
+      allow create: if createsOwn('senderId')
+        && (isOfficerRole()
+            || get(/databases/$(database)/documents/users/$(request.resource.data.get('recipientId', ''))).data.get('role', '') in ['CLUB_OFFICER', 'ADMINISTRATOR'])
+        && !exists(/databases/$(database)/documents/blockedUsers/$(request.resource.data.get('recipientId', '') + '_' + request.auth.uid));
+      // Either participant can mark read / react / pin; neither can rewrite who sent it.
+      allow update: if (ownsExisting('senderId') || ownsExisting('recipientId'))
+        && !changedKeys().hasAny(['senderId', 'recipientId']);
+      allow delete: if ownsExisting('senderId') || isAdmin();
+    }
+
+    // Block records use the ID `{blockerId}_{blockedUserId}` (older ones are random).
+    match /blockedUsers/{blockId} {
+      allow get: if signedIn() && (request.auth.uid in blockId.split('_')
+        || (resource != null && (resource.data.blockerId == request.auth.uid || resource.data.blockedUserId == request.auth.uid)));
+      allow list: if ownsExisting('blockerId') || ownsExisting('blockedUserId');
+      allow create: if createsOwn('blockerId')
+        && blockId == request.auth.uid + '_' + request.resource.data.get('blockedUserId', '');
+      allow delete: if ownsExisting('blockerId');
+    }
+
+    // Reports for the admin moderation queue.
+    match /reports/{reportId} {
+      allow create: if createsOwn('reporterId') && request.resource.data.get('status', '') == 'OPEN';
+      allow read: if isAdmin() || ownsExisting('reporterId');
+      allow update, delete: if isAdmin();
+    }
+
+    // ───────────────────────── club community chat ─────────────────────────
+    // One group chat per club. Only that club's members (plus its officers and admins) can read or post.
+    match /clubChats/{clubId}/messages/{messageId} {
+      function inThisClub() {
+        return signedIn() && exists(/databases/$(database)/documents/clubs/$(clubId)) && (
+          request.auth.uid in clubData(clubId).get('memberIds', [])
+          || request.auth.uid in clubData(clubId).get('memberRoles', {})
+          || clubId in userDoc().data.get('joinedClubs', [])
+          || isClubOfficer(clubId)
+        );
+      }
+      allow read: if inThisClub();
+      // Messages may carry a reply preview; only the club's officers (and admins) may attach files
+      // (photos, videos, documents). Text may be empty only when there is an attachment.
+      allow create: if inThisClub()
+        && createsOwn('senderId')
+        && request.resource.data.keys().hasOnly(['senderId', 'senderName', 'senderRole', 'text', 'kind', 'createdAt', 'attachment', 'replyTo'])
+        && request.resource.data.text is string
+        && request.resource.data.text.size() <= 2000
+        && (request.resource.data.text.size() > 0 || 'attachment' in request.resource.data)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.senderRole is string
+        && request.resource.data.senderRole in ['STUDENT', userDoc().data.get('role', 'STUDENT')]
+        && (request.resource.data.kind == 'message'
+            || (request.resource.data.kind == 'announcement' && isClubOfficer(clubId)))
+        && (!('attachment' in request.resource.data) || (
+            isClubOfficer(clubId)
+            && request.resource.data.attachment is map
+            && request.resource.data.attachment.keys().hasOnly(['url', 'name', 'type', 'size'])
+            && request.resource.data.attachment.url is string
+            && request.resource.data.attachment.url.matches('https://res[.]cloudinary[.]com/.*')
+            && request.resource.data.attachment.type in ['image', 'video', 'file']))
+        && (!('replyTo' in request.resource.data) || (
+            request.resource.data.replyTo is map
+            && request.resource.data.replyTo.keys().hasOnly(['id', 'senderName', 'text'])
+            && request.resource.data.replyTo.text is string
+            && request.resource.data.replyTo.text.size() <= 200));
+      // Anyone in the club can set/clear only their own emoji reaction; only officers can pin/unpin.
+      allow update: if inThisClub() && (
+        (changedKeys().hasOnly(['reactions'])
+          && request.resource.data.reactions is map
+          && request.resource.data.reactions.diff(resource.data.get('reactions', {})).affectedKeys().hasOnly([request.auth.uid])
+          && (!(request.auth.uid in request.resource.data.reactions)
+              || (request.resource.data.reactions[request.auth.uid] is string
+                  && request.resource.data.reactions[request.auth.uid].size() <= 16)))
+        || (isClubOfficer(clubId) && changedKeys().hasOnly(['pinned', 'pinnedBy', 'pinnedAt'])));
+      allow delete: if ownsExisting('senderId') || isClubOfficer(clubId);
+    }
+
+    match /forumThreads/{threadId} {
+      allow read: if signedIn();
+      allow create: if createsOwn('authorId')
+        && request.resource.data.get('isPinned', false) == false;
+      // Anyone signed in may bump reply list / activity time (posting a reply).
+      // Authors edit their own text; only that club's officers pin or moderate.
+      allow update: if isClubOfficer(resource.data.get('clubId', ''))
+        || (signedIn() && onlyChanges(['replyIds', 'lastActivityAt']))
+        || (ownsExisting('authorId') && !changedKeys().hasAny(['authorId', 'clubId', 'isPinned']));
+      allow delete: if ownsExisting('authorId') || isClubOfficer(resource.data.get('clubId', ''));
+    }
+
+    function threadClub(threadId) {
+      return get(/databases/$(database)/documents/forumThreads/$(threadId)).data.get('clubId', '');
+    }
+
+    match /forumReplies/{replyId} {
+      allow read: if signedIn();
+      allow create: if createsOwn('authorId');
+      allow update: if ownsExisting('authorId') && !changedKeys().hasAny(['authorId', 'threadId']);
+      allow delete: if ownsExisting('authorId') || isClubOfficer(threadClub(resource.data.get('threadId', '')));
+    }
+
+    // ───────────────────────── audit ─────────────────────────
+    match /auditLogs/{logId} {
+      allow read: if isAdmin();
+      allow create: if createsOwn('userId');
+      allow update, delete: if false;
+    }
+
+    // Precomputed public data (leaderboard shards). Written by the Worker (service account,
+    // bypasses rules) or by an admin pressing "Rebuild" in the app.
+    match /publicStats/{docId} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
+    // App settings (allowed email domains, AI quotas, feature switches). Admin-managed.
+    match /config/{docId} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
+    // Nightly analytics summary + weekly digest (written by the Worker). Admins only.
+    match /analytics/{docId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    // Campus-wide announcements. Everyone signed in sees sent ones; admins manage them.
+    match /announcements/{announcementId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.status in ['SENT', 'SENDING']);
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Pilot feedback from the Help page. Signed-in users file their own; admins review.
+    match /appFeedback/{feedbackId} {
+      allow create: if createsOwn('userId')
+        && request.resource.data.get('status', '') == 'NEW'
+        && request.resource.data.kind in ['BUG', 'IDEA', 'QUESTION']
+        && request.resource.data.message is string && request.resource.data.message.size() <= 1500;
+      allow read, update, delete: if isAdmin();
+    }
+
+    // App crash reports (free error monitoring). Anyone can file a small report; admins read.
+    match /clientErrors/{errorId} {
+      allow create: if request.resource.data.keys().hasOnly(['message', 'stack', 'context', 'url', 'userAgent', 'uid', 'createdAt'])
+        && request.resource.data.message is string && request.resource.data.message.size() <= 500
+        && request.resource.data.get('stack', '') is string && request.resource.data.get('stack', '').size() <= 1500
+        && (request.resource.data.get('uid', null) == null || isSelf(request.resource.data.uid));
+      allow read, delete: if isAdmin();
+      allow update: if false;
+    }
+
+    // Connectivity probe used by services/firebase.ts
+    match /_health_check/{docId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Everything else is denied by default.
+  }
+}
