@@ -15,6 +15,8 @@ A campus platform where students discover clubs, register for events, check in w
 [![Vite](https://img.shields.io/badge/Vite-5-646cff?logo=vite&logoColor=white)](https://vitejs.dev)
 [![Firebase](https://img.shields.io/badge/Firebase-Spark%20(free)-ffca28?logo=firebase&logoColor=black)](https://firebase.google.com)
 [![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers%20%2B%20Pages-f38020?logo=cloudflare&logoColor=white)](https://workers.cloudflare.com)
+[![CI](https://github.com/koushikimmidi/Club-Connect/actions/workflows/ci.yml/badge.svg)](https://github.com/koushikimmidi/Club-Connect/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/koushikimmidi/Club-Connect/actions/workflows/codeql.yml/badge.svg)](https://github.com/koushikimmidi/Club-Connect/actions/workflows/codeql.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 </div>
@@ -407,7 +409,7 @@ Have an idea? [Open a feature request](../../issues/new/choose).
 
 ## Contributing
 
-Contributions are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow, coding style and how to run the checks before opening a pull request.
+Contributions are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow, coding style and how to run the checks before opening a pull request, and follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Security
 

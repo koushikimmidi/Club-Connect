@@ -41,4 +41,4 @@ Thanks for helping make campus club life better! This guide explains how to prop
 
 ## Code of conduct
 
-Be respectful and constructive. Harassment or discrimination of any kind is not tolerated. Maintainers may remove comments, commits or contributors that break this rule.
+Everyone taking part is expected to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
