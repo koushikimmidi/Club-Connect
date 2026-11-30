@@ -11,18 +11,13 @@ updates:
       minor-and-patch:
         update-types: [minor, patch]
     labels: [dependencies]
-    # These major upgrades need code migrations, so propose them only when we plan one.
+    # Major upgrades need code migrations, so they are done deliberately, not by bot.
+    # Security fixes still arrive through Dependabot alerts.
     ignore:
-      - dependency-name: "@mui/*"
-        update-types: ["version-update:semver-major"]
-      - dependency-name: "vite"
-        update-types: ["version-update:semver-major"]
-      - dependency-name: "@typescript-eslint/*"
-        update-types: ["version-update:semver-major"]
-      - dependency-name: "eslint"
+      - dependency-name: "*"
         update-types: ["version-update:semver-major"]
       - dependency-name: "eslint-plugin-react-refresh"
-        update-types: ["version-update:semver-minor", "version-update:semver-major"]
+        update-types: ["version-update:semver-minor"]
 
   # Cloudflare Worker
   - package-ecosystem: npm
@@ -36,7 +31,7 @@ updates:
         update-types: [minor, patch]
     labels: [dependencies, worker]
     ignore:
-      - dependency-name: "typescript"
+      - dependency-name: "*"
         update-types: ["version-update:semver-major"]
 
   # GitHub Actions used by the workflows
