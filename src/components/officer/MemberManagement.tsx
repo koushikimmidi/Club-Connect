@@ -506,7 +506,7 @@ export const MemberManagement: React.FC = () => {
                     justifyContent: 'center', alignItems: 'center', zIndex: 10000, gap: 2,
                     backdropFilter: 'blur(3px)'
                 }}>
-                    <CircularProgress size={50} sx={{ color: 'var(--primary)' }} />
+                    <CircularProgress size={50} sx={{ color: 'var(--accent-text)' }} />
                     <Typography sx={{ fontWeight: 600, color: 'var(--text-main)' }}>
                         Applying filters and updating data...
                     </Typography>
@@ -515,8 +515,8 @@ export const MemberManagement: React.FC = () => {
 
             {/* Header */}
             <Box sx={{ mb: 4 }}>
-                <Typography variant="h4" sx={{ fontWeight: 800, mb: 0.5, display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                    <Groups sx={{ color: 'var(--primary)', fontSize: '2.5rem' }} /> Club Analytics & Members
+                <Typography variant="h4" sx={{ fontWeight: 600, mb: 0.5, display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                    <Groups sx={{ color: 'var(--accent-text)', fontSize: '2.5rem' }} /> Club Analytics & Members
                 </Typography>
                 <Typography variant="body2" sx={{ color: 'var(--text-muted)' }}>
                     Review, filter, and analyze club membership data in real-time for <strong>{activeClub.name}</strong>.
@@ -531,7 +531,7 @@ export const MemberManagement: React.FC = () => {
             }}>
                 <EmojiEvents sx={{ fontSize: '2rem', color: 'var(--accent-gold)' }} />
                 <Box>
-                    <Typography variant="subtitle2" sx={{ fontWeight: 700, color: 'var(--accent-gold)' }}>
+                    <Typography variant="subtitle2" sx={{ fontWeight: 600, color: 'var(--accent-gold)' }}>
                         President Access Privileges
                     </Typography>
                     <Typography variant="caption" sx={{ color: 'rgba(255, 255, 255, 0.9)', display: 'block' }}>
@@ -665,10 +665,10 @@ export const MemberManagement: React.FC = () => {
                         <Typography variant="caption" sx={{ color: 'var(--text-muted)', fontWeight: 600 }}>
                             TOTAL MEMBERS
                         </Typography>
-                        <Typography variant="h4" sx={{ fontWeight: 800, my: 1, color: 'var(--primary)' }}>
+                        <Typography variant="h4" sx={{ fontWeight: 600, my: 1, color: 'var(--accent-text)' }}>
                             {stats.total.toLocaleString()}
                         </Typography>
-                        <Typography variant="caption" sx={{ color: '#16a34a', display: 'flex', alignItems: 'center', gap: 0.5, fontWeight: 600 }}>
+                        <Typography variant="caption" sx={{ color: '#2F7A52', display: 'flex', alignItems: 'center', gap: 0.5, fontWeight: 600 }}>
                             <TrendingUp fontSize="small" /> Dynamic update
                         </Typography>
                     </GlassCard>
@@ -679,35 +679,35 @@ export const MemberManagement: React.FC = () => {
                         <Typography variant="caption" sx={{ color: 'var(--text-muted)', fontWeight: 600 }}>
                             NEW MEMBERS
                         </Typography>
-                        <Typography variant="h4" sx={{ fontWeight: 800, my: 1, color: 'var(--accent-gold)' }}>
+                        <Typography variant="h4" sx={{ fontWeight: 600, my: 1, color: 'var(--accent-gold)' }}>
                             {stats.new}
                         </Typography>
-                        <Typography variant="caption" sx={{ color: '#16a34a', display: 'flex', alignItems: 'center', gap: 0.5, fontWeight: 600 }}>
+                        <Typography variant="caption" sx={{ color: '#2F7A52', display: 'flex', alignItems: 'center', gap: 0.5, fontWeight: 600 }}>
                             <TrendingUp fontSize="small" /> Joined in last 30d
                         </Typography>
                     </GlassCard>
                 </Grid>
 
                 <Grid item xs={12} sm={6} lg={3}>
-                    <GlassCard sx={{ borderLeft: '4px solid #7c3aed' }}>
+                    <GlassCard sx={{ borderLeft: '4px solid #A3133F' }}>
                         <Typography variant="caption" sx={{ color: 'var(--text-muted)', fontWeight: 600 }}>
                             ACTIVITY RATE
                         </Typography>
-                        <Typography variant="h4" sx={{ fontWeight: 800, my: 1, color: '#7c3aed' }}>
+                        <Typography variant="h4" sx={{ fontWeight: 600, my: 1, color: '#A3133F' }}>
                             {stats.rate}%
                         </Typography>
-                        <Typography variant="caption" sx={{ color: '#16a34a', display: 'flex', alignItems: 'center', gap: 0.5, fontWeight: 600 }}>
+                        <Typography variant="caption" sx={{ color: '#2F7A52', display: 'flex', alignItems: 'center', gap: 0.5, fontWeight: 600 }}>
                             <TrendingUp fontSize="small" /> Logged in last 30d
                         </Typography>
                     </GlassCard>
                 </Grid>
 
                 <Grid item xs={12} sm={6} lg={3}>
-                    <GlassCard sx={{ borderLeft: '4px solid #ef4444' }}>
+                    <GlassCard sx={{ borderLeft: '4px solid #B42318' }}>
                         <Typography variant="caption" sx={{ color: 'var(--text-muted)', fontWeight: 600 }}>
                             EVENT PARTICIPATION
                         </Typography>
-                        <Typography variant="h4" sx={{ fontWeight: 800, my: 1, color: '#ef4444' }}>
+                        <Typography variant="h4" sx={{ fontWeight: 600, my: 1, color: '#B42318' }}>
                             {stats.participation}%
                         </Typography>
                         <Typography variant="caption" sx={{ color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: 0.5, fontWeight: 600 }}>
@@ -722,7 +722,7 @@ export const MemberManagement: React.FC = () => {
                 {/* Growth Chart */}
                 <Grid item xs={12} lg={8}>
                     <GlassCard sx={{ minHeight: 330 }}>
-                        <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
+                        <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
                             📈 Membership Growth Over Time
                         </Typography>
                         
@@ -786,7 +786,7 @@ export const MemberManagement: React.FC = () => {
                                         {idx === growthChartData.points.length - 1 && (
                                             <text 
                                                 x={p.x - 10} y={p.y - 12} fill="var(--primary)" fontSize="11" 
-                                                fontWeight="700"
+                                                fontWeight="600"
                                             >
                                                 {p.val}
                                             </text>
@@ -877,7 +877,7 @@ export const MemberManagement: React.FC = () => {
                                             borderRadius: '2px',
                                             backgroundColor: hoveredPoint.x === growthChartData.points[growthChartData.points.length - 1].x ? 'var(--accent-gold)' : 'var(--primary)',
                                         }} />
-                                        <Typography variant="body2" sx={{ fontWeight: 700, fontSize: '0.8rem' }}>
+                                        <Typography variant="body2" sx={{ fontWeight: 600, fontSize: '0.8rem' }}>
                                             Total Members: {hoveredPoint.val.toLocaleString()}
                                         </Typography>
                                     </Box>
@@ -890,7 +890,7 @@ export const MemberManagement: React.FC = () => {
                 {/* Distribution Chart */}
                 <Grid item xs={12} lg={4}>
                     <GlassCard sx={{ minHeight: 330, display: 'flex', flexDirection: 'column' }}>
-                        <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
+                        <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
                             📊 Member Distribution
                         </Typography>
                         
@@ -915,7 +915,7 @@ export const MemberManagement: React.FC = () => {
                                 />
                                 {/* Inactive Segment */}
                                 <circle 
-                                    cx="50" cy="50" r="35" fill="none" stroke="#ef4444" strokeWidth="12" 
+                                    cx="50" cy="50" r="35" fill="none" stroke="#B42318" strokeWidth="12" 
                                     strokeDasharray={`${donutData.inactiveDash} ${donutCircumference}`}
                                     strokeDashoffset={donutData.inactiveOffset}
                                 />
@@ -925,7 +925,7 @@ export const MemberManagement: React.FC = () => {
                                 position: 'absolute', display: 'flex', flexDirection: 'column',
                                 alignItems: 'center', justifyContent: 'center'
                             }}>
-                                <Typography variant="h5" sx={{ fontWeight: 800, color: 'var(--text-main)', lineHeight: 1 }}>
+                                <Typography variant="h5" sx={{ fontWeight: 600, color: 'var(--text-main)', lineHeight: 1 }}>
                                     {stats.total}
                                 </Typography>
                                 <Typography variant="caption" sx={{ color: 'var(--text-muted)', fontSize: '0.68rem', fontWeight: 600 }}>
@@ -943,7 +943,7 @@ export const MemberManagement: React.FC = () => {
                                 <Badge color="accent">New ({donutData.new}%)</Badge>
                             </Box>
                             <Box sx={{ textAlign: 'center' }}>
-                                <Badge color="secondary" sx={{ bgcolor: 'rgba(239,68,68,0.1)', color: '#ef4444' }}>
+                                <Badge color="secondary" sx={{ bgcolor: 'rgba(239,68,68,0.1)', color: '#B42318' }}>
                                     Inactive ({donutData.inactive}%)
                                 </Badge>
                             </Box>
@@ -955,17 +955,17 @@ export const MemberManagement: React.FC = () => {
             {/* Membership Table */}
             <GlassCard sx={{ p: 0, overflow: 'hidden', mb: 4 }}>
                 <Box sx={{ px: 3, py: 2.5, borderBottom: '1px solid var(--border-light)', display: 'flex', alignItems: 'center', gap: 1 }}>
-                    <Typography variant="h6" sx={{ fontWeight: 800 }}>📋 Club Members List</Typography>
+                    <Typography variant="h6" sx={{ fontWeight: 600 }}>📋 Club Members List</Typography>
                 </Box>
                 <TableContainer>
                     <Table>
                         <TableHead sx={{ bgcolor: 'var(--bg-page)' }}>
                             <TableRow>
-                                <TableCell sx={{ fontWeight: 700, color: 'var(--text-main)' }}>Name</TableCell>
-                                <TableCell sx={{ fontWeight: 700, color: 'var(--text-main)' }}>Join Date</TableCell>
-                                <TableCell sx={{ fontWeight: 700, color: 'var(--text-main)' }}>Status</TableCell>
-                                <TableCell sx={{ fontWeight: 700, color: 'var(--text-main)' }}>Participation Score</TableCell>
-                                <TableCell sx={{ fontWeight: 700, color: 'var(--text-main)', textAlign: 'right' }}>Actions</TableCell>
+                                <TableCell sx={{ fontWeight: 600, color: 'var(--text-main)' }}>Name</TableCell>
+                                <TableCell sx={{ fontWeight: 600, color: 'var(--text-main)' }}>Join Date</TableCell>
+                                <TableCell sx={{ fontWeight: 600, color: 'var(--text-main)' }}>Status</TableCell>
+                                <TableCell sx={{ fontWeight: 600, color: 'var(--text-main)' }}>Participation Score</TableCell>
+                                <TableCell sx={{ fontWeight: 600, color: 'var(--text-main)', textAlign: 'right' }}>Actions</TableCell>
                             </TableRow>
                         </TableHead>
                         <TableBody>
@@ -982,7 +982,7 @@ export const MemberManagement: React.FC = () => {
                                             {member.status}
                                         </Badge>
                                     </TableCell>
-                                    <TableCell sx={{ fontWeight: 700, color: 'var(--primary)' }}>{member.score}</TableCell>
+                                    <TableCell sx={{ fontWeight: 600, color: 'var(--accent-text)' }}>{member.score}</TableCell>
                                     <TableCell sx={{ textAlign: 'right' }}>
                                         <Stack direction="row" spacing={1} justifyContent="flex-end">
                                             <Button
@@ -1049,13 +1049,13 @@ export const MemberManagement: React.FC = () => {
                             
                             <Box sx={{
                                 width: 80, height: 80, borderRadius: '50%', border: '3px solid white',
-                                bgcolor: 'var(--bg-card)', color: 'var(--primary)', display: 'flex',
+                                bgcolor: 'var(--bg-card)', color: 'var(--accent-text)', display: 'flex',
                                 alignItems: 'center', justifyContent: 'center', fontSize: '1.8rem',
-                                fontWeight: 800, mx: 'auto', mb: 1.5, boxShadow: 'var(--shadow-sm)'
+                                fontWeight: 600, mx: 'auto', mb: 1.5, boxShadow: 'var(--shadow-sm)'
                             }}>
                                 {selectedMember.avatar}
                             </Box>
-                            <Typography variant="h5" sx={{ fontWeight: 800, mb: 0.5 }}>
+                            <Typography variant="h5" sx={{ fontWeight: 600, mb: 0.5 }}>
                                 {selectedMember.name}
                             </Typography>
                             <Typography variant="body2" sx={{ opacity: 0.9, fontWeight: 500, letterSpacing: '0.5px', textTransform: 'uppercase', fontSize: '0.75rem' }}>
@@ -1080,7 +1080,7 @@ export const MemberManagement: React.FC = () => {
                                     borderBottom: idx === 7 ? 'none' : '1px solid var(--border-card)',
                                     alignItems: 'center'
                                 }}>
-                                    <Typography variant="body2" sx={{ fontWeight: 700, width: 140, color: 'var(--text-main)' }}>
+                                    <Typography variant="body2" sx={{ fontWeight: 600, width: 140, color: 'var(--text-main)' }}>
                                         {item.label}:
                                     </Typography>
                                     <Typography variant="body2" sx={{ color: 'var(--text-secondary)', flex: 1 }}>
@@ -1102,7 +1102,7 @@ export const MemberManagement: React.FC = () => {
                                     setIsBadgeDialogOpen(true);
                                 }}
                                 variant="outlined"
-                                sx={{ textTransform: 'none', borderColor: 'var(--primary)', color: 'var(--primary)', '&:hover': { borderColor: 'var(--primary-dark)', bgcolor: 'rgba(139, 21, 37, 0.04)' }, fontWeight: 600 }}
+                                sx={{ textTransform: 'none', borderColor: 'var(--primary)', color: 'var(--accent-text)', '&:hover': { borderColor: 'var(--primary-dark)', bgcolor: 'rgba(139, 21, 37, 0.04)' }, fontWeight: 600 }}
                             >
                                 Award Badge
                             </Button>
@@ -1129,7 +1129,7 @@ export const MemberManagement: React.FC = () => {
                     sx: { borderRadius: '12px' }
                 }}
             >
-                <DialogTitle sx={{ fontWeight: 800 }}>Award Badge</DialogTitle>
+                <DialogTitle sx={{ fontWeight: 600 }}>Award Badge</DialogTitle>
                 <DialogContent>
                     <Typography variant="body2" sx={{ color: 'var(--text-secondary)', mb: 3 }}>
                         Select a badge to issue to **{selectedMember?.name}** on behalf of **{activeClub?.name}**.

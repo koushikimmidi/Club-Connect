@@ -56,7 +56,7 @@ const GuideList: React.FC<{ items: Guide[] }> = ({ items }) => (
     <Box>
         {items.map((g) => (
             <Accordion key={g.q} disableGutters sx={{ mb: 1, borderRadius: '10px !important', '&:before': { display: 'none' }, boxShadow: 'none', border: '1px solid var(--border-light)' }}>
-                <AccordionSummary expandIcon={<ExpandMore />}><Typography sx={{ fontWeight: 700 }}>{g.q}</Typography></AccordionSummary>
+                <AccordionSummary expandIcon={<ExpandMore />}><Typography sx={{ fontWeight: 600 }}>{g.q}</Typography></AccordionSummary>
                 <AccordionDetails>
                     <Box component="ul" sx={{ m: 0, pl: 2.5 }}>
                         {g.a.map((line) => <li key={line}><Typography sx={{ fontSize: '0.9rem', mb: 0.5 }}>{line}</Typography></li>)}
@@ -101,15 +101,15 @@ export const HelpPage: React.FC = () => {
 
     return (
         <Box sx={{ maxWidth: isAdmin ? 1100 : 900, mx: 'auto' }}>
-            <Typography variant="h4" sx={{ fontWeight: 800, mb: 0.5, display: 'flex', alignItems: 'center', gap: 1 }}>
-                <HelpOutline sx={{ color: 'var(--primary)', fontSize: '2rem' }} /> Help
+            <Typography variant="h4" sx={{ fontWeight: 600, mb: 0.5, display: 'flex', alignItems: 'center', gap: 1 }}>
+                <HelpOutline sx={{ color: 'var(--accent-text)', fontSize: '2rem' }} /> Help
             </Typography>
             <Typography sx={{ color: 'var(--text-muted)', mb: 3 }}>{isAdmin ? 'Problems students reported, reported messages, and guides.' : 'Quick guides for everything in ClubConnect.'}</Typography>
 
             {isAdmin && (
                 <ToggleButtonGroup exclusive value={adminSection} onChange={(_, v) => v && setParams(v === 'reports' ? {} : { tab: 'guides' }, { replace: true })} sx={{ mb: 3, flexWrap: 'wrap' }}>
-                    <ToggleButton value="reports" sx={{ textTransform: 'none', fontWeight: 700, gap: 0.8 }}><BugReport fontSize="small" /> Reports &amp; feedback</ToggleButton>
-                    <ToggleButton value="guides" sx={{ textTransform: 'none', fontWeight: 700, gap: 0.8 }}><HelpOutline fontSize="small" /> Guides</ToggleButton>
+                    <ToggleButton value="reports" sx={{ textTransform: 'none', fontWeight: 600, gap: 0.8 }}><BugReport fontSize="small" /> Reports &amp; feedback</ToggleButton>
+                    <ToggleButton value="guides" sx={{ textTransform: 'none', fontWeight: 600, gap: 0.8 }}><HelpOutline fontSize="small" /> Guides</ToggleButton>
                 </ToggleButtonGroup>
             )}
 
@@ -122,13 +122,13 @@ export const HelpPage: React.FC = () => {
                 </React.Suspense>
             ) : (<>
             <Tabs value={Math.min(tab, tabs.length - 1)} onChange={(_, v) => setTab(v)} variant="scrollable" sx={{ mb: 2 }}>
-                {tabs.map((t) => <Tab key={t.key} label={t.label} sx={{ textTransform: 'none', fontWeight: 700 }} />)}
+                {tabs.map((t) => <Tab key={t.key} label={t.label} sx={{ textTransform: 'none', fontWeight: 600 }} />)}
             </Tabs>
             <GuideList items={tabs[Math.min(tab, tabs.length - 1)].items} />
             </>)}
 
             {!isAdmin && <GlassCard sx={{ p: 3, mt: 4 }}>
-                <Typography sx={{ fontWeight: 800, mb: 0.5 }}>Report a problem or suggest an idea</Typography>
+                <Typography sx={{ fontWeight: 600, mb: 0.5 }}>Report a problem or suggest an idea</Typography>
                 <Typography sx={{ fontSize: '0.85rem', color: 'var(--text-muted)', mb: 2 }}>
                     During the pilot every message is read. Mention the page and what you expected to happen.
                 </Typography>

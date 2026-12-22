@@ -23,7 +23,7 @@ export const VenueAvailabilityDialog: React.FC<{
 
     return (
         <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm">
-            <DialogTitle sx={{ fontWeight: 800, display: 'flex', alignItems: 'center', gap: 1 }}>
+            <DialogTitle sx={{ fontWeight: 600, display: 'flex', alignItems: 'center', gap: 1 }}>
                 {available ? <CheckCircle color="success" /> : <Warning color="warning" />}
                 {available ? `${venue?.name || 'Venue'} is free` : `${venue?.name || 'Venue'} isn't available`}
             </DialogTitle>
@@ -37,7 +37,7 @@ export const VenueAvailabilityDialog: React.FC<{
                     <>
                         {conflicts.length > 0 && (
                             <Box sx={{ mb: 2 }}>
-                                <Typography sx={{ fontWeight: 700, mb: 1 }}>Already booked</Typography>
+                                <Typography sx={{ fontWeight: 600, mb: 1 }}>Already booked</Typography>
                                 {conflicts.slice(0, 3).map((c) => (
                                     <Box key={c.bookingId} sx={{ display: 'flex', gap: 1, alignItems: 'center', mb: 0.5, flexWrap: 'wrap' }}>
                                         <Chip size="small" label={c.status === 'PENDING' ? 'Pending approval' : 'Approved'} color={c.status === 'PENDING' ? 'default' : 'error'} />
@@ -49,7 +49,7 @@ export const VenueAvailabilityDialog: React.FC<{
                             </Box>
                         )}
 
-                        <Typography sx={{ fontWeight: 700, mb: 0.5, display: 'flex', alignItems: 'center', gap: 1 }}>
+                        <Typography sx={{ fontWeight: 600, mb: 0.5, display: 'flex', alignItems: 'center', gap: 1 }}>
                             <MeetingRoom fontSize="small" /> Free venues at the same time
                         </Typography>
                         {alternatives.venues.length === 0 ? (
@@ -65,7 +65,7 @@ export const VenueAvailabilityDialog: React.FC<{
                             </List>
                         )}
 
-                        <Typography sx={{ fontWeight: 700, mb: 0.5, display: 'flex', alignItems: 'center', gap: 1 }}>
+                        <Typography sx={{ fontWeight: 600, mb: 0.5, display: 'flex', alignItems: 'center', gap: 1 }}>
                             <Schedule fontSize="small" /> Other free times at {venue?.name || 'this venue'}
                         </Typography>
                         {alternatives.slots.length === 0 ? (

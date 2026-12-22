@@ -90,22 +90,22 @@ export const LoginPage: React.FC<{ mode?: 'student' | 'officer' }> = ({ mode = '
 
                         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', my: 1 }}>
                             <FormControlLabel
-                                control={<Checkbox size="small" sx={{ color: 'var(--ink)', '&.Mui-checked': { color: 'var(--primary)' } }} />}
+                                control={<Checkbox size="small" sx={{ color: 'var(--ink)', '&.Mui-checked': { color: 'var(--accent-text)' } }} />}
                                 label={<Typography variant="body2" sx={{ color: 'var(--text-muted)', fontSize: '0.82rem' }}>Remember me</Typography>}
                             />
-                            <Link component="button" type="button" onClick={handleForgotPassword} sx={{ color: 'var(--primary)', fontSize: '0.82rem', fontWeight: 500 }}>
+                            <Link component="button" type="button" onClick={handleForgotPassword} sx={{ color: 'var(--accent-text)', fontSize: '0.82rem', fontWeight: 500 }}>
                                 Forgot Password?
                             </Link>
                         </Box>
 
                         {info && (
-                            <Box sx={{ background: 'var(--mint-soft)', border: '2px solid var(--ink)', borderRadius: '12px', px: 2, py: 1.5, mb: 2 }}>
+                            <Box sx={{ background: 'var(--mint-soft)', border: '1px solid var(--line-strong)', borderRadius: '12px', px: 2, py: 1.5, mb: 2 }}>
                                 <Typography sx={{ color: 'var(--ink)', fontSize: '0.82rem' }}>{info}</Typography>
                             </Box>
                         )}
 
                         {error && (
-                            <Box sx={{ background: 'var(--coral-soft)', border: '2px solid var(--ink)', borderRadius: '12px', px: 2, py: 1.5, mb: 2 }}>
+                            <Box sx={{ background: 'var(--coral-soft)', border: '1px solid var(--line-strong)', borderRadius: '12px', px: 2, py: 1.5, mb: 2 }}>
                                 <Typography sx={{ color: 'var(--ink)', fontWeight: 600, fontSize: '0.82rem' }}>{error}</Typography>
                             </Box>
                         )}
@@ -122,7 +122,7 @@ export const LoginPage: React.FC<{ mode?: 'student' | 'officer' }> = ({ mode = '
 
                     <Typography sx={{ textAlign: 'center', fontSize: '0.85rem', color: 'var(--text-muted)' }}>
                         {isOfficer ? 'Want to run a club?' : "Don't have an account?"}{' '}
-                        <Link href={isOfficer ? '/register/clubofficer' : '/register'} sx={{ color: 'var(--indigo)', fontWeight: 800, textDecorationColor: 'var(--sun)', textDecorationThickness: 3 }}>
+                        <Link href={isOfficer ? '/register/clubofficer' : '/register'} sx={{ color: 'var(--accent-text)', fontWeight: 600, textDecorationColor: 'var(--sun)', textDecorationThickness: 3 }}>
                             {isOfficer ? 'Apply as club officer' : 'Create Account'}
                         </Link>
                     </Typography>

@@ -74,7 +74,7 @@ const defaultClubSettings: ClubSettingsData = {
     category: "Technology",
     visibility: "public",
     logo: "https://via.placeholder.com/300",
-    primaryColor: "#5b3fff",
+    primaryColor: "#A3133F",
     darkMode: false,
     notifications: {
         email: true,
@@ -220,7 +220,7 @@ export const ClubSettings: React.FC = () => {
                         category: activeClub.category || '',
                         visibility: activeClub.visibility || 'public',
                         logo: activeClub.logo || activeClub.photoUrl || "https://via.placeholder.com/300",
-                        primaryColor: activeClub.primaryColor || "#5b3fff",
+                        primaryColor: activeClub.primaryColor || "#A3133F",
                         darkMode: activeClub.darkMode || false,
                         notifications: {
                             email: activeClub.notifications?.email ?? true,
@@ -697,7 +697,7 @@ export const ClubSettings: React.FC = () => {
 
     if (loadingClub) {
         return (
-            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '60vh', color: 'var(--primary)' }}>
+            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '60vh', color: 'var(--accent-text)' }}>
                 <h3>Loading settings from Firebase...</h3>
             </div>
         );
@@ -728,7 +728,7 @@ export const ClubSettings: React.FC = () => {
 
             {/* Header Area */}
             <div className="section-title" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '25px' }}>
-                <h2 style={{ display: 'flex', alignItems: 'center', gap: '10px', margin: 0, color: 'var(--primary)', fontSize: '22px' }}>
+                <h2 style={{ display: 'flex', alignItems: 'center', gap: '10px', margin: 0, color: 'var(--accent-text)', fontSize: '22px' }}>
                     <Settings /> Club Settings — {club.name}
                 </h2>
                 <div className="btn-group">
@@ -748,10 +748,10 @@ export const ClubSettings: React.FC = () => {
                     style={{
                         display: 'flex', alignItems: 'center', gap: '8px',
                         padding: '10px 20px', borderRadius: '8px', border: 'none',
-                        fontWeight: 700, fontSize: '0.88rem', cursor: 'pointer',
+                        fontWeight: 600, fontSize: '0.88rem', cursor: 'pointer',
                         backgroundColor: activeTab === 'showcase' ? 'var(--primary)' : 'var(--paper-deep)',
                         color: activeTab === 'showcase' ? '#ffffff' : 'var(--text-secondary)',
-                        boxShadow: activeTab === 'showcase' ? '0 4px 12px rgba(91,63,255,0.25)' : 'none',
+                        boxShadow: activeTab === 'showcase' ? '0 4px 12px rgba(163, 19, 63,0.25)' : 'none',
                         transition: 'all 0.2s ease'
                     }}
                 >
@@ -763,7 +763,7 @@ export const ClubSettings: React.FC = () => {
                     style={{
                         display: 'flex', alignItems: 'center', gap: '8px',
                         padding: '10px 20px', borderRadius: '8px', border: 'none',
-                        fontWeight: 700, fontSize: '0.88rem', cursor: 'pointer',
+                        fontWeight: 600, fontSize: '0.88rem', cursor: 'pointer',
                         backgroundColor: activeTab === 'general' ? 'var(--primary)' : 'var(--paper-deep)',
                         color: activeTab === 'general' ? '#ffffff' : 'var(--text-secondary)',
                         transition: 'all 0.2s ease'
@@ -777,8 +777,8 @@ export const ClubSettings: React.FC = () => {
                     style={{
                         display: 'flex', alignItems: 'center', gap: '8px',
                         padding: '10px 20px', borderRadius: '8px', border: 'none',
-                        fontWeight: 700, fontSize: '0.88rem', cursor: 'pointer',
-                        backgroundColor: activeTab === 'danger' ? '#dc2626' : 'var(--paper-deep)',
+                        fontWeight: 600, fontSize: '0.88rem', cursor: 'pointer',
+                        backgroundColor: activeTab === 'danger' ? '#B42318' : 'var(--paper-deep)',
                         color: activeTab === 'danger' ? '#ffffff' : 'var(--text-secondary)',
                         transition: 'all 0.2s ease'
                     }}
@@ -792,8 +792,8 @@ export const ClubSettings: React.FC = () => {
                         style={{
                             display: 'flex', alignItems: 'center', gap: '6px',
                             padding: '10px 18px', borderRadius: '8px', border: '1px solid var(--primary)',
-                            fontWeight: 700, fontSize: '0.85rem', cursor: 'pointer',
-                            backgroundColor: 'var(--bg-card)', color: 'var(--primary)',
+                            fontWeight: 600, fontSize: '0.85rem', cursor: 'pointer',
+                            backgroundColor: 'var(--bg-card)', color: 'var(--accent-text)',
                             transition: 'all 0.2s ease'
                         }}
                     >
@@ -865,7 +865,7 @@ export const ClubSettings: React.FC = () => {
 
                             {/* Add Event Photo Form */}
                             <div style={{ backgroundColor: 'var(--paper)', padding: '16px', borderRadius: '12px', border: '1px dashed var(--border-strong)', marginBottom: '20px' }}>
-                                <h4 style={{ margin: '0 0 12px', fontSize: '0.92rem', color: 'var(--ink)', fontWeight: 700 }}>Add an event to the gallery</h4>
+                                <h4 style={{ margin: '0 0 12px', fontSize: '0.92rem', color: 'var(--ink)', fontWeight: 600 }}>Add an event to the gallery</h4>
 
                                 {pastEvents.length === 0 ? (
                                     <div style={{ padding: '12px', backgroundColor: 'var(--sun-soft)', borderRadius: '8px', border: '1px solid var(--border-light)', textAlign: 'center', fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-secondary)' }}>
@@ -948,7 +948,7 @@ export const ClubSettings: React.FC = () => {
                                         <img src={item.imageUrl} alt={item.title} style={{ width: '100%', height: '140px', objectFit: 'cover' }} />
                                         <div style={{ padding: '12px' }}>
                                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
-                                                <h5 style={{ margin: 0, fontWeight: 700, fontSize: '0.88rem', color: 'var(--ink)' }}>{item.title}</h5>
+                                                <h5 style={{ margin: 0, fontWeight: 600, fontSize: '0.88rem', color: 'var(--ink)' }}>{item.title}</h5>
                                                 {item.date && <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 600 }}>{item.date}</span>}
                                             </div>
                                             {item.description && <p style={{ margin: '6px 0 0', fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.3 }}>{item.description}</p>}
@@ -959,7 +959,7 @@ export const ClubSettings: React.FC = () => {
                                                         <div key={url} style={{ position: 'relative', width: 56, height: 42 }}>
                                                             <img src={url} alt="" title="Click to make this the cover" onClick={() => handleMakeCover(item.id, url)} style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 6, cursor: 'pointer' }} />
                                                             <button type="button" aria-label="Remove photo" onClick={() => handleRemoveGalleryPhoto(item.id, url)}
-                                                                style={{ position: 'absolute', top: -6, right: -6, width: 18, height: 18, borderRadius: '50%', border: '1.5px solid var(--ink)', background: 'var(--bg-card)', color: 'var(--ink)', fontSize: 11, lineHeight: '14px', padding: 0, cursor: 'pointer' }}>×</button>
+                                                                style={{ position: 'absolute', top: -6, right: -6, width: 18, height: 18, borderRadius: '50%', border: '1px solid var(--line-strong)', background: 'var(--bg-card)', color: 'var(--ink)', fontSize: 11, lineHeight: '14px', padding: 0, cursor: 'pointer' }}>×</button>
                                                         </div>
                                                     ))}
                                                 </div>
@@ -967,27 +967,27 @@ export const ClubSettings: React.FC = () => {
                                             <input id={`gallery-add-${item.id}`} type="file" accept="image/*" multiple hidden
                                                 onChange={(e) => { handleAddPhotosToItem(item.id, e.target.files); e.target.value = ''; }} />
                                             {cardBusy?.id === item.id ? (
-                                                <div style={{ marginTop: 10, fontSize: '0.75rem', fontWeight: 700, color: 'var(--indigo)' }}>{cardBusy.text}</div>
+                                                <div style={{ marginTop: 10, fontSize: '0.75rem', fontWeight: 600, color: 'var(--accent-text)' }}>{cardBusy.text}</div>
                                             ) : confirmDeleteId === item.id ? (
                                                 <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 10, flexWrap: 'wrap' }}>
-                                                    <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--ink)' }}>Delete this event and all its photos?</span>
+                                                    <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--ink)' }}>Delete this event and all its photos?</span>
                                                     <button type="button" onClick={() => handleRemoveGalleryItem(item.id)}
-                                                        style={{ backgroundColor: '#dc2626', color: '#fff', border: 'none', borderRadius: '6px', padding: '4px 10px', fontSize: '0.72rem', fontWeight: 700, cursor: 'pointer' }}>
+                                                        style={{ backgroundColor: '#B42318', color: '#fff', border: 'none', borderRadius: '6px', padding: '4px 10px', fontSize: '0.72rem', fontWeight: 600, cursor: 'pointer' }}>
                                                         Yes, delete
                                                     </button>
                                                     <button type="button" onClick={() => setConfirmDeleteId(null)}
-                                                        style={{ backgroundColor: 'var(--bg-secondary, #eee)', color: 'var(--ink)', border: '1px solid var(--border-light)', borderRadius: '6px', padding: '4px 10px', fontSize: '0.72rem', fontWeight: 700, cursor: 'pointer' }}>
+                                                        style={{ backgroundColor: 'var(--bg-secondary, #eee)', color: 'var(--ink)', border: '1px solid var(--border-light)', borderRadius: '6px', padding: '4px 10px', fontSize: '0.72rem', fontWeight: 600, cursor: 'pointer' }}>
                                                         Cancel
                                                     </button>
                                                 </div>
                                             ) : (
                                                 <div style={{ display: 'flex', gap: 8, marginTop: '10px' }}>
                                                     <button type="button" onClick={() => document.getElementById(`gallery-add-${item.id}`)?.click()}
-                                                        style={{ backgroundColor: 'var(--indigo-soft)', color: 'var(--ink)', border: 'none', borderRadius: '6px', padding: '4px 10px', fontSize: '0.72rem', fontWeight: 700, cursor: 'pointer' }}>
+                                                        style={{ backgroundColor: 'var(--indigo-soft)', color: 'var(--ink)', border: 'none', borderRadius: '6px', padding: '4px 10px', fontSize: '0.72rem', fontWeight: 600, cursor: 'pointer' }}>
                                                         Add photos
                                                     </button>
                                                     <button type="button" onClick={() => setConfirmDeleteId(item.id)}
-                                                        style={{ backgroundColor: 'var(--coral-soft)', color: 'var(--ink)', border: 'none', borderRadius: '6px', padding: '4px 10px', fontSize: '0.72rem', fontWeight: 700, cursor: 'pointer' }}>
+                                                        style={{ backgroundColor: 'var(--coral-soft)', color: 'var(--ink)', border: 'none', borderRadius: '6px', padding: '4px 10px', fontSize: '0.72rem', fontWeight: 600, cursor: 'pointer' }}>
                                                         Delete
                                                     </button>
                                                 </div>
@@ -1031,7 +1031,7 @@ export const ClubSettings: React.FC = () => {
                                 {(tempShowcase.highlights || []).map((h) => (
                                     <div key={h.id} style={{ display: 'flex', alignItems: 'center', gap: '10px', backgroundColor: 'var(--paper-deep)', padding: '10px 16px', borderRadius: '10px', border: '1px solid var(--border-strong)' }}>
                                         <div>
-                                            <div style={{ fontWeight: 800, fontSize: '1rem', color: 'var(--primary)' }}>{h.value}</div>
+                                            <div style={{ fontWeight: 600, fontSize: '1rem', color: 'var(--accent-text)' }}>{h.value}</div>
                                             <div style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-secondary)' }}>{h.label}</div>
                                         </div>
                                         <button onClick={() => handleRemoveHighlight(h.id)} style={{ background: 'none', border: 'none', color: 'var(--text-dim)', cursor: 'pointer', fontSize: '1.2rem', marginLeft: '6px' }}>&times;</button>
@@ -1059,8 +1059,8 @@ export const ClubSettings: React.FC = () => {
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                                 {(tempShowcase.whyJoinUs || []).map((benefit, idx) => (
                                     <div key={idx} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', backgroundColor: '#ecfdf5', padding: '10px 16px', borderRadius: '8px', border: '1px solid #a7f3d0' }}>
-                                        <span style={{ fontSize: '0.85rem', fontWeight: 600, color: '#047857' }}>✓ {benefit}</span>
-                                        <button onClick={() => handleRemoveBenefit(idx)} style={{ background: 'none', border: 'none', color: '#059669', cursor: 'pointer', fontWeight: 700 }}>&times;</button>
+                                        <span style={{ fontSize: '0.85rem', fontWeight: 600, color: '#2F7A52' }}>✓ {benefit}</span>
+                                        <button onClick={() => handleRemoveBenefit(idx)} style={{ background: 'none', border: 'none', color: '#2F7A52', cursor: 'pointer', fontWeight: 600 }}>&times;</button>
                                     </div>
                                 ))}
                             </div>
@@ -1126,8 +1126,8 @@ export const ClubSettings: React.FC = () => {
                                 {(tempShowcase.faqs || []).map((faq) => (
                                     <div key={faq.id} style={{ border: '1px solid var(--border-light)', padding: '12px 16px', borderRadius: '10px', backgroundColor: 'var(--bg-card)' }}>
                                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                            <h5 style={{ margin: 0, fontWeight: 700, fontSize: '0.88rem', color: 'var(--ink)' }}>Q: {faq.question}</h5>
-                                            <button onClick={() => handleRemoveFaq(faq.id)} style={{ background: 'none', border: 'none', color: '#dc2626', cursor: 'pointer', fontWeight: 700 }}>Delete</button>
+                                            <h5 style={{ margin: 0, fontWeight: 600, fontSize: '0.88rem', color: 'var(--ink)' }}>Q: {faq.question}</h5>
+                                            <button onClick={() => handleRemoveFaq(faq.id)} style={{ background: 'none', border: 'none', color: '#B42318', cursor: 'pointer', fontWeight: 600 }}>Delete</button>
                                         </div>
                                         <p style={{ margin: '6px 0 0', fontSize: '0.82rem', color: 'var(--text-secondary)' }}>A: {faq.answer}</p>
                                     </div>
@@ -1300,9 +1300,9 @@ export const ClubSettings: React.FC = () => {
                             <div className="setting-description">Choose your club's primary color theme</div>
                             <div className="color-picker">
                                 {[
-                                    { hex: '#5b3fff', name: 'Maroon' },
-                                    { hex: '#f5a524', name: 'Gold' },
-                                    { hex: '#5b3fff', name: 'Blue' },
+                                    { hex: '#A3133F', name: 'Maroon' },
+                                    { hex: '#B07A12', name: 'Gold' },
+                                    { hex: '#A3133F', name: 'Blue' },
                                     { hex: '#4CAF50', name: 'Green' },
                                     { hex: '#2196F3', name: 'Light Blue' },
                                     { hex: '#9C27B0', name: 'Purple' },
@@ -1510,7 +1510,7 @@ export const ClubSettings: React.FC = () => {
                 }}>
                     {/* Header */}
                     <Box sx={{ p: 2, px: 3, borderBottom: '1px solid var(--border-light)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', bgcolor: 'var(--paper)' }}>
-                        <Typography variant="h6" sx={{ fontWeight: 800, color: 'var(--primary)', display: 'flex', alignItems: 'center', gap: 1 }}>
+                        <Typography variant="h6" sx={{ fontWeight: 600, color: 'var(--accent-text)', display: 'flex', alignItems: 'center', gap: 1 }}>
                             <Visibility fontSize="small" /> Student View Live Preview
                         </Typography>
                         <IconButton onClick={() => setPreviewOpen(false)}><Close /></IconButton>
@@ -1521,14 +1521,14 @@ export const ClubSettings: React.FC = () => {
                         {/* Cover Banner */}
                         <Box sx={{
                             height: 200, borderRadius: '14px', overflow: 'hidden', position: 'relative',
-                            background: tempShowcase.bannerUrl ? `url(${tempShowcase.bannerUrl}) center/cover` : 'linear-gradient(135deg, #5b3fff 0%, #5b3fff 100%)',
+                            background: tempShowcase.bannerUrl ? `url(${tempShowcase.bannerUrl}) center/cover` : 'linear-gradient(135deg, #A3133F 0%, #A3133F 100%)',
                             display: 'flex', alignItems: 'flex-end', p: 3, color: '#fff'
                         }}>
                             <Box sx={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(0,0,0,0.8), transparent)' }} />
                             <Box sx={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'center', gap: 2 }}>
                                 <img src={tempSettings.logo} alt="Logo" style={{ width: 64, height: 64, borderRadius: '50%', border: '3px solid #fff', objectFit: 'cover' }} />
                                 <Box>
-                                    <Typography variant="h5" sx={{ fontWeight: 800, textShadow: '0 2px 4px rgba(0,0,0,0.4)' }}>
+                                    <Typography variant="h5" sx={{ fontWeight: 600, textShadow: '0 2px 4px rgba(0,0,0,0.4)' }}>
                                         {tempSettings.name}
                                     </Typography>
                                     <Typography variant="body2" sx={{ opacity: 0.9, fontStyle: 'italic' }}>
@@ -1543,8 +1543,8 @@ export const ClubSettings: React.FC = () => {
                             <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 2, my: 3 }}>
                                 {tempShowcase.highlights.map(h => (
                                     <Box key={h.id} sx={{ p: 2, bgcolor: 'var(--paper)', borderRadius: '12px', textAlign: 'center', border: '1px solid var(--border-light)' }}>
-                                        <Typography variant="h4" sx={{ fontWeight: 800, color: 'var(--primary)' }}>{h.value}</Typography>
-                                        <Typography variant="caption" sx={{ color: 'var(--text-muted)', fontWeight: 700 }}>{h.label}</Typography>
+                                        <Typography variant="h4" sx={{ fontWeight: 600, color: 'var(--accent-text)' }}>{h.value}</Typography>
+                                        <Typography variant="caption" sx={{ color: 'var(--text-muted)', fontWeight: 600 }}>{h.label}</Typography>
                                     </Box>
                                 ))}
                             </Box>
@@ -1552,7 +1552,7 @@ export const ClubSettings: React.FC = () => {
 
                         {/* About */}
                         <Box sx={{ mb: 3 }}>
-                            <Typography variant="subtitle1" sx={{ fontWeight: 800, color: 'var(--ink)', mb: 1 }}>About the Club</Typography>
+                            <Typography variant="subtitle1" sx={{ fontWeight: 600, color: 'var(--ink)', mb: 1 }}>About the Club</Typography>
                             <Typography variant="body2" sx={{ color: 'var(--text-secondary)', lineHeight: 1.6, whiteSpace: 'pre-wrap' }}>
                                 {tempShowcase.aboutRichText}
                             </Typography>
@@ -1561,13 +1561,13 @@ export const ClubSettings: React.FC = () => {
                         {/* Past Events Gallery */}
                         {tempShowcase.pastEventsGallery && tempShowcase.pastEventsGallery.length > 0 && (
                             <Box sx={{ mb: 3 }}>
-                                <Typography variant="subtitle1" sx={{ fontWeight: 800, color: 'var(--ink)', mb: 1.5 }}>Past Events Photo Gallery</Typography>
+                                <Typography variant="subtitle1" sx={{ fontWeight: 600, color: 'var(--ink)', mb: 1.5 }}>Past Events Photo Gallery</Typography>
                                 <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 2 }}>
                                     {tempShowcase.pastEventsGallery.map(img => (
                                         <Box key={img.id} sx={{ borderRadius: '12px', overflow: 'hidden', border: '1px solid var(--border-light)' }}>
                                             <img src={img.imageUrl} alt={img.title} style={{ width: '100%', height: 130, objectFit: 'cover' }} />
                                             <Box sx={{ p: 1.2 }}>
-                                                <Typography variant="subtitle2" sx={{ fontWeight: 700, fontSize: '0.82rem' }}>{img.title}</Typography>
+                                                <Typography variant="subtitle2" sx={{ fontWeight: 600, fontSize: '0.82rem' }}>{img.title}</Typography>
                                                 {img.description && <Typography variant="caption" sx={{ color: 'var(--text-muted)' }}>{img.description}</Typography>}
                                             </Box>
                                         </Box>
@@ -1644,7 +1644,7 @@ export const ClubSettings: React.FC = () => {
                             </div>
                             <div className="setting-item" style={{ marginBottom: '15px' }}>
                                 <label htmlFor="confirm-delete">To confirm, type the club name exactly as shown:</label>
-                                <p style={{ fontWeight: 700, margin: '5px 0 10px', fontSize: '0.95rem' }}>"{settings.name}"</p>
+                                <p style={{ fontWeight: 600, margin: '5px 0 10px', fontSize: '0.95rem' }}>"{settings.name}"</p>
                                 <input 
                                     type="text" 
                                     id="confirm-delete" 

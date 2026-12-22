@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Box, Typography, IconButton, Button, Tooltip, Zoom, LinearProgress, useMediaQuery, useTheme } from '@mui/material';
-import { ChevronLeft, ChevronRight, Schedule, LocationOn, ArrowForward, Groups, EventBusy, PlayArrow, Stop, OpenInNew, EventAvailable } from '@mui/icons-material';
+import { ChevronLeft, ChevronRight, Schedule, LocationOn, ArrowForward, Groups, EventBusy, PlayArrow, Stop, OpenInNew, EventAvailable, Edit } from '@mui/icons-material';
 import { Event, EventType } from '../../types';
 import { useNavigate } from 'react-router-dom';
 import { isVenueUnconfirmed, venueLabel } from '../../utils/eventUtils';
@@ -8,18 +8,20 @@ import { usePendingVenues } from '../../hooks/usePendingVenues';
 
 interface EventCalendarProps {
     events: Event[];
+    /** When given (admins), each event's card shows a pencil that opens the edit form. */
+    onEdit?: (e: Event) => void;
 }
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 /** One colour per event type (fill + readable text), from the Campus Pop palette. */
 const TYPE_COLORS: Record<string, { bg: string; fg: string; label: string }> = {
-    [EventType.WORKSHOP]: { bg: '#5b3fff', fg: '#fff', label: 'Workshop' },
-    [EventType.HACKATHON]: { bg: '#ff6b5c', fg: 'var(--ink)', label: 'Hackathon' },
-    [EventType.SEMINAR]: { bg: '#4ecdc4', fg: 'var(--ink)', label: 'Seminar' },
-    [EventType.SOCIAL_GATHERING]: { bg: '#ffd966', fg: 'var(--ink)', label: 'Social' },
-    [EventType.MEETING]: { bg: '#b8f15a', fg: 'var(--ink)', label: 'Meeting' },
-    [EventType.COMPETITION]: { bg: '#f5a524', fg: 'var(--ink)', label: 'Competition' },
+    [EventType.WORKSHOP]: { bg: '#A3133F', fg: '#fff', label: 'Workshop' },
+    [EventType.HACKATHON]: { bg: '#E891A8', fg: 'var(--ink)', label: 'Hackathon' },
+    [EventType.SEMINAR]: { bg: '#D3EADC', fg: 'var(--ink)', label: 'Seminar' },
+    [EventType.SOCIAL_GATHERING]: { bg: '#F9DEE5', fg: 'var(--ink)', label: 'Social' },
+    [EventType.MEETING]: { bg: '#F2BCCB', fg: 'var(--ink)', label: 'Meeting' },
+    [EventType.COMPETITION]: { bg: '#B07A12', fg: 'var(--ink)', label: 'Competition' },
 };
 const colorFor = (t?: string) => TYPE_COLORS[t || ''] || { bg: 'var(--ink)', fg: '#fff', label: 'Event' };
 
@@ -52,7 +54,7 @@ const relTime = (ms: number): string => {
 const gcalDate = (d: Date) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
 
 /** The small interactive card shown when hovering an event in the calendar. */
-const EventHoverCard: React.FC<{ e: Event; onOpen: () => void }> = ({ e, onOpen }) => {
+const EventHoverCard: React.FC<{ e: Event; onOpen: () => void; onEdit?: (e: Event) => void }> = ({ e, onOpen, onEdit }) => {
     const c = colorFor(e.type);
     const start = toDate(e.startTime);
     const end = e.endTime ? toDate(e.endTime) : start;
@@ -62,7 +64,7 @@ const EventHoverCard: React.FC<{ e: Event; onOpen: () => void }> = ({ e, onOpen 
     const status = e.status === 'CANCELLED'
         ? { text: 'Cancelled', bg: '#6b7280' }
         : now < start.getTime() ? { text: `Starts in ${relTime(start.getTime() - now)}`, bg: 'var(--indigo)' }
-        : now < end.getTime() ? { text: 'Happening now', bg: '#dc2626' }
+        : now < end.getTime() ? { text: 'Happening now', bg: '#B42318' }
         : { text: `Ended ${relTime(now - end.getTime())} ago`, bg: '#6b7280' };
     const regOpen = now < (deadline ? deadline.getTime() : start.getTime()) && e.status !== 'CANCELLED';
     const cap = Number(e.capacity || 0), taken = Number(e.registeredCount || 0);
@@ -72,42 +74,50 @@ const EventHoverCard: React.FC<{ e: Event; onOpen: () => void }> = ({ e, onOpen 
         <Box sx={{ display: 'flex', gap: 1, alignItems: 'flex-start' }}>
             <Box sx={{ color: 'var(--text-muted)', display: 'flex', mt: '1px', '& svg': { fontSize: '1rem' } }}>{icon}</Box>
             <Box sx={{ minWidth: 0 }}>
-                <Typography sx={{ fontSize: '0.64rem', fontWeight: 800, letterSpacing: '0.05em', textTransform: 'uppercase', color: 'var(--text-muted)', lineHeight: 1.3 }}>{label}</Typography>
+                <Typography sx={{ fontSize: '0.64rem', fontWeight: 600, letterSpacing: '0.05em', textTransform: 'uppercase', color: 'var(--text-muted)', lineHeight: 1.3 }}>{label}</Typography>
                 <Typography sx={{ fontSize: '0.8rem', fontWeight: 600, color: muted ? 'var(--text-muted)' : 'var(--ink)', fontStyle: muted ? 'italic' : 'normal', lineHeight: 1.35 }}>{value}</Typography>
             </Box>
         </Box>
     );
     return (
         <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-            <Box sx={{ background: c.bg, color: c.fg, px: 1.6, pt: 1.3, pb: 1.1, borderBottom: '2px solid var(--ink)' }}>
+            <Box sx={{ background: c.bg, color: c.fg, px: 1.6, pt: 1.3, pb: 1.1, borderBottom: '1px solid var(--line-strong)' }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1 }}>
-                    <Typography sx={{ fontSize: '0.66rem', fontWeight: 800, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'inherit', opacity: 0.85 }}>{c.label}</Typography>
-                    <Box component="span" sx={{ fontSize: '0.66rem', fontWeight: 800, color: '#fff', background: status.bg, border: '1.5px solid var(--ink)', borderRadius: '999px', px: 0.9, py: 0.15, whiteSpace: 'nowrap' }}>{status.text}</Box>
+                    <Typography sx={{ fontSize: '0.66rem', fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'inherit', opacity: 0.85 }}>{c.label}</Typography>
+                    <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 0.5 }}>
+                        <Box component="span" sx={{ fontSize: '0.66rem', fontWeight: 600, color: '#fff', background: status.bg, border: '1px solid var(--line-strong)', borderRadius: '999px', px: 0.9, py: 0.15, whiteSpace: 'nowrap' }}>{status.text}</Box>
+                        {onEdit && (
+                            <IconButton size="small" aria-label={`Edit ${e.name}`} title="Edit event details" onClick={() => onEdit(e)}
+                                sx={{ width: 26, height: 26, color: 'inherit', background: 'rgba(255,255,255,0.22)', border: '1px solid rgba(255,255,255,0.45)', '&:hover': { background: 'rgba(255,255,255,0.38)' } }}>
+                                <Edit sx={{ fontSize: '0.95rem' }} />
+                            </IconButton>
+                        )}
+                    </Box>
                 </Box>
-                <Typography sx={{ fontWeight: 800, fontSize: '1.02rem', color: 'inherit', lineHeight: 1.25, mt: 0.4 }}>{e.name}</Typography>
+                <Typography sx={{ fontWeight: 600, fontSize: '1.02rem', color: 'inherit', lineHeight: 1.25, mt: 0.4 }}>{e.name}</Typography>
             </Box>
             <Box sx={{ p: 1.6, display: 'flex', flexDirection: 'column', gap: 1 }}>
                 {row(<Groups />, 'Conducted by', (e.clubName || '').trim() || 'Club')}
                 {row(<PlayArrow />, 'Starts', fullDateTime(start))}
                 {e.endTime && row(<Stop />, 'Ends', fullDateTime(end))}
-                {row(<EventBusy />, 'Registration deadline', deadline ? `${fullDateTime(deadline)}${regOpen ? '' : ' (closed)'}` : regOpen ? 'Open until the event starts' : 'Closed', !deadline)}
+                {row(<EventBusy />, 'Registration deadline', deadline ? `${fullDateTime(deadline)}${regOpen ? '' : ' (closed)'}` : e.scheduleSource === 'CALENDAR_PDF' && regOpen ? 'To be decided' : regOpen ? 'Open until the event starts' : 'Closed', !deadline)}
                 {row(<LocationOn />, 'Venue', venue || 'Not yet decided', !venue)}
                 {cap > 0 && (
                     <Box>
-                        <Box sx={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.7rem', fontWeight: 700, color: 'var(--text-muted)', mb: 0.4 }}>
+                        <Box sx={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.7rem', fontWeight: 600, color: 'var(--text-muted)', mb: 0.4 }}>
                             <span>Seats</span><span>{taken} / {cap}{pct >= 100 ? ' · full' : ''}</span>
                         </Box>
-                        <LinearProgress variant="determinate" value={pct} sx={{ height: 7, borderRadius: 999, background: 'var(--paper-deep, #eee)', '& .MuiLinearProgress-bar': { background: pct >= 90 ? '#dc2626' : 'var(--indigo)', borderRadius: 999 } }} />
+                        <LinearProgress variant="determinate" value={pct} sx={{ height: 7, borderRadius: 999, background: 'var(--paper-deep, #eee)', '& .MuiLinearProgress-bar': { background: pct >= 90 ? '#B42318' : 'var(--indigo)', borderRadius: 999 } }} />
                     </Box>
                 )}
                 <Box sx={{ display: 'flex', gap: 0.8, mt: 0.4 }}>
                     <Button size="small" variant="contained" startIcon={<OpenInNew sx={{ fontSize: '0.9rem !important' }} />} onClick={onOpen}
-                        sx={{ flex: 1, textTransform: 'none', fontWeight: 700, fontSize: '0.75rem', borderRadius: '10px', boxShadow: 'none', py: 0.5 }}>
+                        sx={{ flex: 1, textTransform: 'none', fontWeight: 600, fontSize: '0.75rem', borderRadius: '10px', boxShadow: 'none', py: 0.5 }}>
                         Open event
                     </Button>
                     {now < end.getTime() && e.status !== 'CANCELLED' && (
                         <Button size="small" variant="outlined" component="a" href={gcal} target="_blank" rel="noopener noreferrer" startIcon={<EventAvailable sx={{ fontSize: '0.9rem !important' }} />}
-                            sx={{ flex: 1, textTransform: 'none', fontWeight: 700, fontSize: '0.75rem', borderRadius: '10px', py: 0.5, whiteSpace: 'nowrap' }}>
+                            sx={{ flex: 1, textTransform: 'none', fontWeight: 600, fontSize: '0.75rem', borderRadius: '10px', py: 0.5, whiteSpace: 'nowrap' }}>
                             Google Calendar
                         </Button>
                     )}
@@ -120,16 +130,16 @@ const EventHoverCard: React.FC<{ e: Event; onOpen: () => void }> = ({ e, onOpen 
 const hoverCardSx = {
     tooltip: {
         sx: {
-            background: 'var(--bg-card)', color: 'var(--ink)', border: '2px solid var(--ink)', borderRadius: '16px',
-            boxShadow: 'var(--pop-shadow)', p: 0, overflow: 'hidden', maxWidth: 290, width: 290,
+            background: 'var(--bg-dialog)', color: 'var(--ink)', border: '1px solid var(--line)', borderRadius: '16px',
+            boxShadow: '0 18px 40px -18px rgba(20,10,14,0.45)', p: 0, overflow: 'hidden', maxWidth: 290, width: 290,
         },
     },
-    arrow: { sx: { color: 'var(--ink)' } },
+    arrow: { sx: { color: 'var(--bg-dialog)', '&::before': { border: '1px solid var(--line)' } } },
 };
 const hoverProps = { arrow: true, enterDelay: 120, enterNextDelay: 80, leaveDelay: 120, TransitionComponent: Zoom, componentsProps: hoverCardSx } as const;
 
 /** Month calendar: pick a day to see its events in the side panel (below on phones). */
-export const EventCalendar: React.FC<EventCalendarProps> = ({ events }) => {
+export const EventCalendar: React.FC<EventCalendarProps> = ({ events, onEdit }) => {
     const navigate = useNavigate();
     usePendingVenues();
     const theme = useTheme();
@@ -213,29 +223,29 @@ export const EventCalendar: React.FC<EventCalendarProps> = ({ events }) => {
     return (
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: 'minmax(0, 1fr) 300px' }, gap: 2.5, alignItems: 'start' }}>
             {/* Month grid */}
-            <Box sx={{ background: 'var(--bg-card)', border: '2px solid var(--ink)', borderRadius: '18px', boxShadow: 'var(--pop-shadow)', overflow: 'hidden' }}>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, px: { xs: 2, sm: 3 }, py: 2, borderBottom: '2px solid var(--ink)', background: 'var(--sun-soft)' }}>
+            <Box sx={{ background: 'var(--bg-card)', border: '1px solid var(--line-strong)', borderRadius: '18px', boxShadow: 'var(--pop-shadow)', overflow: 'hidden' }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, px: { xs: 2, sm: 3 }, py: 2, borderBottom: '1px solid var(--line-strong)', background: 'var(--sun-soft)' }}>
                     <Box sx={{ flex: 1, minWidth: 0 }}>
-                        <Typography sx={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: { xs: '1.35rem', sm: '1.7rem' }, lineHeight: 1.1 }}>
+                        <Typography sx={{ fontFamily: 'var(--font-display)', fontWeight: 600, fontSize: { xs: '1.35rem', sm: '1.7rem' }, lineHeight: 1.1 }}>
                             {month.toLocaleString(undefined, { month: 'long' })}{' '}
-                            <Box component="span" sx={{ color: 'var(--text-muted)', fontWeight: 700 }}>{month.getFullYear()}</Box>
+                            <Box component="span" sx={{ color: 'var(--text-muted)', fontWeight: 600 }}>{month.getFullYear()}</Box>
                         </Typography>
                         <Typography sx={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 600 }}>
                             {monthCount === 0 ? 'No events this month' : `${monthCount} event${monthCount === 1 ? '' : 's'} this month`}
                         </Typography>
                     </Box>
                     <Button size="small" variant="outlined" onClick={goToday} sx={{ minWidth: 0, px: 1.5 }}>Today</Button>
-                    <IconButton aria-label="Previous month" onClick={() => shift(-1)} sx={{ border: '2px solid var(--ink)', background: 'var(--bg-card)', width: 36, height: 36 }}>
+                    <IconButton aria-label="Previous month" onClick={() => shift(-1)} sx={{ border: '1px solid var(--line-strong)', background: 'var(--bg-card)', width: 36, height: 36 }}>
                         <ChevronLeft />
                     </IconButton>
-                    <IconButton aria-label="Next month" onClick={() => shift(1)} sx={{ border: '2px solid var(--ink)', background: 'var(--bg-card)', width: 36, height: 36 }}>
+                    <IconButton aria-label="Next month" onClick={() => shift(1)} sx={{ border: '1px solid var(--line-strong)', background: 'var(--bg-card)', width: 36, height: 36 }}>
                         <ChevronRight />
                     </IconButton>
                 </Box>
 
                 <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', borderBottom: '2px solid var(--border-light)' }}>
                     {WEEKDAYS.map((d, i) => (
-                        <Typography key={d} sx={{ textAlign: 'center', py: 1, fontSize: '0.72rem', fontWeight: 800, letterSpacing: '0.06em', textTransform: 'uppercase', color: i >= 5 ? 'var(--coral)' : 'var(--text-muted)' }}>
+                        <Typography key={d} sx={{ textAlign: 'center', py: 1, fontSize: '0.72rem', fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: i >= 5 ? 'var(--coral)' : 'var(--text-muted)' }}>
                             {compact ? d[0] : d}
                         </Typography>
                     ))}
@@ -276,19 +286,19 @@ export const EventCalendar: React.FC<EventCalendarProps> = ({ events }) => {
                                             fontSize: { xs: '0.78rem', sm: '0.85rem' }, fontWeight: isToday ? 800 : 600,
                                             color: !inMonth ? 'var(--text-dim)' : 'var(--ink)',
                                             background: isToday ? 'var(--sun)' : 'transparent',
-                                            border: isToday ? '2px solid var(--ink)' : '2px solid transparent',
+                                            border: isToday ? '1px solid var(--line-strong)' : '2px solid transparent',
                                         }}>
                                             {d.getDate()}
                                         </Box>
                                         {compact && list.length > 0 && (
                                             <Box sx={{ display: 'flex', justifyContent: 'center', gap: 0.4, mt: 0.5 }}>
                                                 {list.slice(0, 3).map((e) => (
-                                                    <Box key={e.eventId} sx={{ width: 7, height: 7, borderRadius: '50%', background: colorFor(e.type).bg, border: '1px solid var(--ink)' }} />
+                                                    <Box key={e.eventId} sx={{ width: 7, height: 7, borderRadius: '50%', background: colorFor(e.type).bg, border: '1px solid var(--line-strong)' }} />
                                                 ))}
                                             </Box>
                                         )}
                                         {!compact && week.hidden[i] > 0 && (
-                                            <Typography sx={{ mt: 'auto', fontSize: '0.66rem', fontWeight: 800, color: 'var(--text-muted)', pl: 0.3 }}>+{week.hidden[i]} more</Typography>
+                                            <Typography sx={{ mt: 'auto', fontSize: '0.66rem', fontWeight: 600, color: 'var(--text-muted)', pl: 0.3 }}>+{week.hidden[i]} more</Typography>
                                         )}
                                     </Box>
                                 );
@@ -302,7 +312,7 @@ export const EventCalendar: React.FC<EventCalendarProps> = ({ events }) => {
                                     const multi = !sameDay(sp.first, sp.last);
                                     const label = b.startsHere ? `${timeOf(toDate(b.e.startTime))} ${b.e.name}` : `${b.e.name} (continued)`;
                                     return (
-                                        <Tooltip key={`${b.e.eventId}-${w}`} title={<EventHoverCard e={b.e} onOpen={() => navigate(`/events/${b.e.eventId}`)} />} placement="top" {...hoverProps}>
+                                        <Tooltip key={`${b.e.eventId}-${w}`} title={<EventHoverCard e={b.e} onOpen={() => navigate(`/events/${b.e.eventId}`)} onEdit={onEdit} />} placement="top" {...hoverProps}>
                                         <Box
                                             role="link"
                                             tabIndex={0}
@@ -317,7 +327,7 @@ export const EventCalendar: React.FC<EventCalendarProps> = ({ events }) => {
                                                 borderStyle: 'solid', borderColor: 'var(--ink)',
                                                 borderWidth: `1.5px ${b.endsHere ? 1.5 : 0}px 1.5px ${b.startsHere ? 1.5 : 0}px`,
                                                 borderRadius: `${b.startsHere ? 6 : 0}px ${b.endsHere ? 6 : 0}px ${b.endsHere ? 6 : 0}px ${b.startsHere ? 6 : 0}px`,
-                                                px: 0.7, fontSize: '0.68rem', fontWeight: 700, lineHeight: '19px',
+                                                px: 0.7, fontSize: '0.68rem', fontWeight: 600, lineHeight: '19px',
                                                 whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
                                                 opacity: b.e.status === 'CANCELLED' ? 0.5 : 1,
                                                 transition: 'filter .15s ease', '&:hover': { filter: 'brightness(1.08)' },
@@ -335,11 +345,11 @@ export const EventCalendar: React.FC<EventCalendarProps> = ({ events }) => {
             </Box>
 
             {/* Selected day */}
-            <Box sx={{ background: 'var(--bg-card)', border: '2px solid var(--ink)', borderRadius: '18px', boxShadow: 'var(--pop-shadow)', p: 2.5, position: { lg: 'sticky' }, top: { lg: 90 } }}>
-                <Typography sx={{ fontSize: '0.75rem', fontWeight: 800, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--text-muted)' }}>
+            <Box sx={{ background: 'var(--bg-card)', border: '1px solid var(--line-strong)', borderRadius: '18px', boxShadow: 'var(--pop-shadow)', p: 2.5, position: { lg: 'sticky' }, top: { lg: 90 } }}>
+                <Typography sx={{ fontSize: '0.75rem', fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--text-muted)' }}>
                     {sameDay(selected, today) ? 'Today' : selected.toLocaleDateString(undefined, { weekday: 'long' })}
                 </Typography>
-                <Typography sx={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: '1.4rem', mb: 1.5 }}>
+                <Typography sx={{ fontFamily: 'var(--font-display)', fontWeight: 600, fontSize: '1.4rem', mb: 1.5 }}>
                     {selected.toLocaleDateString(undefined, { day: 'numeric', month: 'long' })}
                 </Typography>
                 {selectedEvents.length === 0 ? (
@@ -349,22 +359,22 @@ export const EventCalendar: React.FC<EventCalendarProps> = ({ events }) => {
                         {selectedEvents.map((e) => {
                             const c = colorFor(e.type);
                             return (
-                                <Tooltip key={e.eventId} title={<EventHoverCard e={e} onOpen={() => navigate(`/events/${e.eventId}`)} />} placement="left" {...hoverProps} enterDelay={300}>
+                                <Tooltip key={e.eventId} title={<EventHoverCard e={e} onOpen={() => navigate(`/events/${e.eventId}`)} onEdit={onEdit} />} placement="left" {...hoverProps} enterDelay={300}>
                                 <Box
                                     role="button"
                                     tabIndex={0}
                                     onClick={() => navigate(`/events/${e.eventId}`)}
                                     onKeyDown={(ev) => { if (ev.key === 'Enter') navigate(`/events/${e.eventId}`); }}
                                     sx={{
-                                        display: 'flex', gap: 1.2, p: 1.2, borderRadius: '12px', border: '2px solid var(--ink)', cursor: 'pointer',
+                                        display: 'flex', gap: 1.2, p: 1.2, borderRadius: '12px', border: '1px solid var(--line-strong)', cursor: 'pointer',
                                         transition: 'transform 0.15s ease, box-shadow 0.15s ease',
                                         '&:hover': { transform: 'translate(-1px,-1px)', boxShadow: 'var(--pop-shadow-sm)' },
                                     }}
                                 >
-                                    <Box sx={{ width: 6, borderRadius: 4, background: c.bg, border: '1px solid var(--ink)', flexShrink: 0 }} />
+                                    <Box sx={{ width: 6, borderRadius: 4, background: c.bg, border: '1px solid var(--line-strong)', flexShrink: 0 }} />
                                     <Box sx={{ minWidth: 0, flex: 1 }}>
-                                        <Typography sx={{ fontWeight: 800, fontSize: '0.9rem', lineHeight: 1.25 }}>{e.name}</Typography>
-                                        {e.clubName && <Typography sx={{ fontSize: '0.75rem', color: 'var(--indigo)', fontWeight: 700 }}>{e.clubName}</Typography>}
+                                        <Typography sx={{ fontWeight: 600, fontSize: '0.9rem', lineHeight: 1.25 }}>{e.name}</Typography>
+                                        {e.clubName && <Typography sx={{ fontSize: '0.75rem', color: 'var(--accent-text)', fontWeight: 600 }}>{e.clubName}</Typography>}
                                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mt: 0.4, color: 'var(--text-muted)', fontSize: '0.75rem' }}>
                                             <Schedule sx={{ fontSize: '0.9rem' }} />
                                             {(() => {
@@ -388,8 +398,8 @@ export const EventCalendar: React.FC<EventCalendarProps> = ({ events }) => {
                 )}
                 <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.8, mt: 2.5, pt: 2, borderTop: '2px solid var(--border-light)' }}>
                     {Object.values(TYPE_COLORS).map((c) => (
-                        <Box key={c.label} sx={{ display: 'flex', alignItems: 'center', gap: 0.5, fontSize: '0.7rem', fontWeight: 700, color: 'var(--text-secondary)' }}>
-                            <Box sx={{ width: 10, height: 10, borderRadius: '3px', background: c.bg, border: '1px solid var(--ink)' }} />
+                        <Box key={c.label} sx={{ display: 'flex', alignItems: 'center', gap: 0.5, fontSize: '0.7rem', fontWeight: 600, color: 'var(--text-secondary)' }}>
+                            <Box sx={{ width: 10, height: 10, borderRadius: '3px', background: c.bg, border: '1px solid var(--line-strong)' }} />
                             {c.label}
                         </Box>
                     ))}

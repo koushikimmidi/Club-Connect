@@ -163,7 +163,7 @@ export const ClubDiscussionTab: React.FC<Props> = ({ club, userId, canPost, canM
                         All topics
                     </Button>
                     <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
-                        <Typography variant="h6" sx={{ fontWeight: 800 }}>{openThread.title}</Typography>
+                        <Typography variant="h6" sx={{ fontWeight: 600 }}>{openThread.title}</Typography>
                         <Box>
                             {openThread.authorId !== userId && (
                                 <Tooltip title="Report">
@@ -195,7 +195,7 @@ export const ClubDiscussionTab: React.FC<Props> = ({ club, userId, canPost, canM
                             {replies.map((r) => (
                                 <Box key={r.replyId} sx={{ p: 1.6, borderRadius: '12px', bgcolor: r.authorId === userId ? `${color}08` : 'var(--bg-subtle, rgba(0,0,0,0.02))' }}>
                                     <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                                        <Typography sx={{ fontSize: '0.78rem', fontWeight: 700 }}>
+                                        <Typography sx={{ fontSize: '0.78rem', fontWeight: 600 }}>
                                             {nameOf(r.authorId)} <span style={{ fontWeight: 400, color: 'var(--text-muted)' }}>· {timeAgo(r.createdAt)}</span>
                                         </Typography>
                                         <Box>
@@ -276,7 +276,7 @@ export const ClubDiscussionTab: React.FC<Props> = ({ club, userId, canPost, canM
                                 >
                                     {t.isPinned && <PushPin sx={{ color, fontSize: '1.1rem' }} />}
                                     <Box sx={{ flex: 1, minWidth: 0 }}>
-                                        <Typography sx={{ fontWeight: 700, fontSize: '0.92rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t.title}</Typography>
+                                        <Typography sx={{ fontWeight: 600, fontSize: '0.92rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t.title}</Typography>
                                         <Typography sx={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
                                             {nameOf(t.authorId)} · active {timeAgo(t.lastActivityAt)}
                                         </Typography>

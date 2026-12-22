@@ -10,10 +10,10 @@ import { GlassCard } from '../shared/DesignSystem';
 
 import { PageLoader } from '../shared/PageLoader';
 const resourceColors: Record<string, { bg: string; color: string }> = {
-    USER: { bg: 'rgba(91,63,255,0.08)', color: 'var(--primary)' },
-    CLUB: { bg: 'rgba(245,165,36,0.10)', color: '#f5a524' },
-    EVENT: { bg: 'rgba(91,63,255,0.10)', color: '#5b3fff' },
-    SYSTEM: { bg: 'rgba(124,58,237,0.10)', color: '#7c3aed' },
+    USER: { bg: 'rgba(163, 19, 63,0.08)', color: 'var(--accent-text)' },
+    CLUB: { bg: 'rgba(245,165,36,0.10)', color: '#B07A12' },
+    EVENT: { bg: 'rgba(163, 19, 63,0.10)', color: '#A3133F' },
+    SYSTEM: { bg: 'rgba(163, 19, 63,0.10)', color: '#A3133F' },
 };
 
 export const ActivityLogPanel: React.FC = () => {
@@ -67,7 +67,7 @@ export const ActivityLogPanel: React.FC = () => {
         <Box>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
                 <Box>
-                    <Typography variant="h5" sx={{ fontWeight: 700, color: 'var(--text-main)' }}>
+                    <Typography variant="h5" sx={{ fontWeight: 600, color: 'var(--text-main)' }}>
                         System Activity Log
                     </Typography>
                     <Typography variant="body2" sx={{ color: 'var(--text-muted)', mt: 0.3 }}>
@@ -75,7 +75,7 @@ export const ActivityLogPanel: React.FC = () => {
                     </Typography>
                 </Box>
                 <Tooltip title="Refresh">
-                    <IconButton onClick={fetchLogs} sx={{ color: 'var(--primary)' }}>
+                    <IconButton onClick={fetchLogs} sx={{ color: 'var(--accent-text)' }}>
                         <Refresh />
                     </IconButton>
                 </Tooltip>
@@ -110,10 +110,10 @@ export const ActivityLogPanel: React.FC = () => {
                     <TableContainer>
                         <Table size="small">
                             <TableHead>
-                                <TableRow sx={{ background: 'rgba(91,63,255,0.04)' }}>
+                                <TableRow sx={{ background: 'rgba(163, 19, 63,0.04)' }}>
                                     {['Timestamp', 'Action', 'Resource Type', 'Resource ID', 'Details'].map(h => (
                                         <TableCell key={h} sx={{
-                                            fontWeight: 700, fontSize: '0.76rem', color: 'var(--text-muted)',
+                                            fontWeight: 600, fontSize: '0.76rem', color: 'var(--text-muted)',
                                             textTransform: 'uppercase', letterSpacing: '0.5px',
                                             borderBottom: '2px solid var(--border-light)', py: 1.5,
                                         }}>
@@ -128,7 +128,7 @@ export const ActivityLogPanel: React.FC = () => {
                                     return (
                                         <TableRow
                                             key={log.logId}
-                                            sx={{ '&:hover': { background: 'rgba(91,63,255,0.03)' }, transition: 'background 0.15s' }}
+                                            sx={{ '&:hover': { background: 'rgba(163, 19, 63,0.03)' }, transition: 'background 0.15s' }}
                                         >
                                             <TableCell>
                                                 <Typography sx={{ fontSize: '0.78rem', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>

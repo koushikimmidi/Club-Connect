@@ -66,8 +66,8 @@ export const BookingRequestsPanel: React.FC<{ venues: Venue[]; onChanged?: () =>
     return (
         <GlassCard sx={{ p: 3, mb: 3 }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-                <Typography variant="h6" sx={{ fontWeight: 800, display: 'flex', alignItems: 'center', gap: 1 }}>
-                    <EventAvailable sx={{ color: 'var(--primary)' }} /> Venue requests
+                <Typography variant="h6" sx={{ fontWeight: 600, display: 'flex', alignItems: 'center', gap: 1 }}>
+                    <EventAvailable sx={{ color: 'var(--accent-text)' }} /> Venue requests
                     {requests.length > 0 && <Chip size="small" color="warning" label={requests.length} />}
                 </Typography>
                 <Button size="small" startIcon={<Refresh />} onClick={load} sx={{ textTransform: 'none' }}>Refresh</Button>
@@ -85,7 +85,7 @@ export const BookingRequestsPanel: React.FC<{ venues: Venue[]; onChanged?: () =>
                                 <Box>
                                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
                                         <Typography sx={{ fontWeight: 750 }}>{b.title || 'Untitled event'}</Typography>
-                                        <Chip size="small" label={b.kind === 'CLUB' || !b.eventId ? 'Club meeting' : 'Event'} sx={{ height: 20, fontSize: '0.7rem', fontWeight: 800, bgcolor: b.kind === 'CLUB' || !b.eventId ? 'var(--mint-soft)' : 'var(--indigo-soft)', border: '1.5px solid var(--ink)' }} />
+                                        <Chip size="small" label={b.kind === 'CLUB' || !b.eventId ? 'Club meeting' : 'Event'} sx={{ height: 20, fontSize: '0.7rem', fontWeight: 600, bgcolor: b.kind === 'CLUB' || !b.eventId ? 'var(--mint-soft)' : 'var(--indigo-soft)', border: '1px solid var(--line-strong)' }} />
                                     </Box>
                                     <Typography sx={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
                                         {venueName(b.venueId)} · {fmt(b.startTime.toDate())} – {b.endTime.toDate().toLocaleTimeString([], { timeStyle: 'short' })}

@@ -125,7 +125,7 @@ export const SubClubsTab: React.FC<Props> = ({ club, userId, canManage, color })
                         return (
                             <Grid item xs={12} sm={6} key={sub.clubId}>
                                 <Box sx={{ p: 2.2, borderRadius: '14px', border: '1px solid var(--border-light)', height: '100%', display: 'flex', flexDirection: 'column', gap: 1 }}>
-                                    <Typography sx={{ fontWeight: 800 }}>{sub.name}</Typography>
+                                    <Typography sx={{ fontWeight: 600 }}>{sub.name}</Typography>
                                     <Typography sx={{ fontSize: '0.84rem', color: 'var(--text-secondary)', flex: 1 }}>{sub.description}</Typography>
                                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, justifyContent: 'space-between' }}>
                                         <Chip size="small" icon={<Groups sx={{ fontSize: '1rem' }} />} label={`${(sub.memberIds || []).length} members`} />

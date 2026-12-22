@@ -30,7 +30,7 @@ export const EmojiPicker: React.FC<{ onPick: (emoji: string) => void; size?: 'sm
                 onClose={() => setAnchor(null)}
                 anchorOrigin={{ vertical: 'top', horizontal: 'left' }}
                 transformOrigin={{ vertical: 'bottom', horizontal: 'left' }}
-                slotProps={{ paper: { sx: { border: '2px solid var(--ink)', borderRadius: '14px', boxShadow: 'var(--pop-shadow)', background: 'var(--bg-card)', width: 300 } } }}
+                slotProps={{ paper: { sx: { border: '1px solid var(--line-strong)', borderRadius: '14px', boxShadow: 'var(--pop-shadow)', background: 'var(--bg-card)', width: 300 } } }}
             >
                 <Box sx={{ display: 'flex', borderBottom: '1.5px solid var(--border-light)' }}>
                     {GROUPS.map((g, i) => (

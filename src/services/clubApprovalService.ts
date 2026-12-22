@@ -11,6 +11,8 @@ import { venueBookingService } from './venueBookingService';
 import { catalogService } from './catalogService';
 import { ROLE_LABELS, clubRoleOf } from '../utils/clubPermissions';
 import { audit } from '../repositories/auditRepository';
+import { createAnnouncement } from './adminConsoleService';
+import { CAMPUS_CLUB_ID } from '../utils/calendarImportHelpers';
 
 /**
  * President approval for actions by other officers (Vice President, Secretary, Treasurer):
@@ -52,9 +54,26 @@ export function presidentOf(club: Club): string | null {
 
 // ─────────────── publishing (used directly by Presidents and on approval) ───────────────
 
-/** Create an event; if it has a venue, the venue request goes to the admin. Returns the event ID and a status message. */
+/** One campus announcement (a single write shown on every student's dashboard), not thousands of notifications. */
+async function announceCampusEvent(name: string, start: Date, venue: string, actorId: string): Promise<void> {
+  const when = start.toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+  await createAnnouncement({
+    title: `New event: ${name}`.slice(0, 100),
+    body: `${when}${venue ? `, ${venue}` : ''}. Open to all students. Register from the Events page.`,
+    audience: { type: 'role', value: 'STUDENT' },
+    push: true,
+    sendAt: Timestamp.now(),
+    createdBy: actorId,
+  }, true);
+}
+
+/**
+ * Create an event; if it has a venue, the venue request goes to the admin. Returns the event ID and a status message.
+ * Campus events (Student Affairs) are created by an admin, so their venue is confirmed straight away.
+ */
 export async function publishEvent(eventData: Record<string, any>, actorId: string, opts: { notifyMembers?: boolean; venueName?: string } = {}): Promise<{ eventId: string; message: string; venueOk: boolean }> {
   const venueId: string = eventData.venueId && eventData.venueId !== 'default-venue' ? eventData.venueId : '';
+  const campus = eventData.clubId === CAMPUS_CLUB_ID;
   const data: Record<string, any> = {
     ...eventData,
     location: venueId ? '' : eventData.location || '',
@@ -63,18 +82,39 @@ export async function publishEvent(eventData: Record<string, any>, actorId: stri
     createdAt: Timestamp.now(),
   };
   const created = await eventRepository.createEvent(data as any);
-  catalogService.invalidate();
-  if (opts.notifyMembers) eventNotificationService.notifyEventCreated(created).catch((e) => console.error('Event notifications failed:', e));
+  // Rebuild the shared list now so every student and manager sees the new event straight away.
+  // (A campus event with a venue is refreshed below instead, once the venue is confirmed.)
+  if (!campus || !venueId) catalogService.refreshShared().catch(() => undefined);
+  const announce = async (venue: string) => {
+    if (!campus || !opts.notifyMembers) return '';
+    try {
+      await announceCampusEvent(data.name, (data.startTime as Timestamp).toDate(), venue, actorId);
+      return ' Students were told in a campus announcement.';
+    } catch (e) {
+      console.error('Campus announcement failed:', e);
+      return ' The announcement could not be sent; you can post it from Messages.';
+    }
+  };
+  if (campus && !venueId) return { eventId: created.eventId, message: `Event published for all students.${await announce(data.location)}`, venueOk: true };
+  if (opts.notifyMembers && !campus) eventNotificationService.notifyEventCreated(created).catch((e) => console.error('Event notifications failed:', e));
   if (!venueId) return { eventId: created.eventId, message: 'Event published.', venueOk: true };
   try {
     await venueBookingService.requestBooking({
       venueId, eventId: created.eventId, clubId: data.clubId, title: data.name,
       start: (data.startTime as Timestamp).toDate(), end: (data.endTime as Timestamp).toDate(),
-      requestedBy: actorId, expectedAttendees: Number(data.capacity) || 0, kind: 'EVENT',
+      requestedBy: actorId, expectedAttendees: Number(data.capacity) || 0, kind: 'EVENT', confirmed: campus,
     });
+    if (campus) {
+      catalogService.refreshShared().catch(() => undefined);
+      return { eventId: created.eventId, message: `Event published for all students and the venue is booked.${await announce(opts.venueName || '')}`, venueOk: true };
+    }
     return { eventId: created.eventId, message: 'Event published. The venue request was sent to an admin for approval.', venueOk: true };
   } catch (e: any) {
     await eventRepository.updateEvent(created.eventId, { venueStatus: 'NONE', location: '' } as any).catch(() => undefined);
+    if (campus) {
+      catalogService.refreshShared().catch(() => undefined);
+      await announce('');
+    }
     return { eventId: created.eventId, message: `Event published, but the venue request failed: ${e?.message || e}. Request another venue or time.`, venueOk: false };
   }
 }

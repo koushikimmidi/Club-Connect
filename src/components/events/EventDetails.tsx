@@ -17,7 +17,7 @@ import { PageLoader } from '../shared/PageLoader';
 import { useToast } from '../../context/ToastContext';
 import { Event, Club, RSVP, RSVPStatus, ClubRole, UserRole } from '../../types';
 import { clubService } from '../../services/clubService';
-import { clubLogo, isRegistrationClosed, venueLabel } from '../../utils/eventUtils';
+import { clubLogo, isCampusEvent, isRegistrationClosed, venueLabel } from '../../utils/eventUtils';
 
 export const EventDetails: React.FC = () => {
     const { eventId } = useParams<{ eventId: string }>();
@@ -166,9 +166,9 @@ export const EventDetails: React.FC = () => {
                             const mins = st && en ? Math.max(0, Math.round((en.getTime() - st.getTime()) / 60000)) : 0;
                             const duration = !mins ? '' : mins < 60 ? `${mins} min` : mins % 60 === 0 ? `${mins / 60} hr${mins >= 120 ? 's' : ''}` : `${Math.floor(mins / 60)} hr ${mins % 60} min`;
                             const cell = (label: string, main: string, sub?: string) => (
-                                <Box sx={{ p: 2, border: '2px solid var(--ink)', borderRadius: '14px', background: 'var(--bg-card)', height: '100%' }}>
-                                    <Typography sx={{ fontSize: '0.72rem', fontWeight: 800, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--text-muted)', mb: 0.5 }}>{label}</Typography>
-                                    <Typography sx={{ fontWeight: 800, fontSize: '1.05rem' }}>{main}</Typography>
+                                <Box sx={{ p: 2, border: '1px solid var(--line-strong)', borderRadius: '14px', background: 'var(--bg-card)', height: '100%' }}>
+                                    <Typography sx={{ fontSize: '0.72rem', fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--text-muted)', mb: 0.5 }}>{label}</Typography>
+                                    <Typography sx={{ fontWeight: 600, fontSize: '1.05rem' }}>{main}</Typography>
                                     {sub && <Typography sx={{ fontSize: '0.9rem', color: 'var(--text-secondary)', fontWeight: 600 }}>{sub}</Typography>}
                                 </Box>
                             );
@@ -176,14 +176,14 @@ export const EventDetails: React.FC = () => {
                                 <>
                                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2, flexWrap: 'wrap' }}>
                                         <Badge color="secondary">{event.type}</Badge>
-                                        {status && <Chip size="small" label={status.label} sx={{ fontWeight: 800, bgcolor: status.bg, border: '1.5px solid var(--ink)', color: 'var(--ink)' }} />}
+                                        {status && <Chip size="small" label={status.label} sx={{ fontWeight: 600, bgcolor: status.bg, border: '1px solid var(--line-strong)', color: 'var(--ink)' }} />}
                                     </Box>
-                                    <Typography variant="h2" sx={{ fontWeight: 800, mb: 3, wordBreak: 'break-word' }}>{event.name}</Typography>
+                                    <Typography variant="h2" sx={{ fontWeight: 600, mb: 3, wordBreak: 'break-word' }}>{event.name}</Typography>
                                     <Grid container spacing={2} sx={{ mb: 4 }}>
                                         <Grid item xs={12} sm={6}>{cell('Starts', dateStr(st), timeStr(st))}</Grid>
                                         <Grid item xs={12} sm={6}>{cell('Ends', dateStr(en), timeStr(en) + (duration ? ` · ${duration}` : ''))}</Grid>
                                         <Grid item xs={12} sm={6}>{cell('Venue', venueLabel(event, 'Not yet decided', { staff: !!user && user.role !== UserRole.STUDENT }))}</Grid>
-                                        <Grid item xs={12} sm={6}>{cell('Organised by', club?.name || event.clubName || '-', cr ? `Posted ${dateStr(cr)}, ${timeStr(cr)}` : undefined)}</Grid>
+                                        <Grid item xs={12} sm={6}>{cell('Organised by', (event.scheduleSource === 'CALENDAR_PDF' && event.clubName) || club?.name || event.clubName || '-', cr ? `Posted ${dateStr(cr)}, ${timeStr(cr)}` : undefined)}</Grid>
                                     </Grid>
                                 </>
                             );
@@ -191,41 +191,41 @@ export const EventDetails: React.FC = () => {
                     </Box>
 
                     <GlassCard sx={{ p: 4, mb: 4 }}>
-                        <Typography variant="h5" sx={{ fontWeight: 700, mb: 3 }}>About this Event</Typography>
+                        <Typography variant="h5" sx={{ fontWeight: 600, mb: 3 }}>About this Event</Typography>
                         <Typography variant="body1" sx={{ color: 'var(--text-muted)', lineHeight: 1.8, mb: 4 }}>
                             {event.description}
                         </Typography>
                         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-                            {event.tags.map(tag => (
+                            {(event.tags || []).map(tag => (
                                 <Chip
                                     key={tag}
                                     label={`#${tag}`}
-                                    sx={{ background: 'var(--primary-glow)', color: 'var(--primary)', fontWeight: 600, border: '1px solid var(--primary)' }}
+                                    sx={{ background: 'var(--primary-glow)', color: 'var(--accent-text)', fontWeight: 600, border: '1px solid var(--primary)' }}
                                 />
                             ))}
                         </Box>
                     </GlassCard>
 
                     <GlassCard sx={{ p: 4 }}>
-                        <Typography variant="h5" sx={{ fontWeight: 700, mb: 3 }}>Organizer</Typography>
+                        <Typography variant="h5" sx={{ fontWeight: 600, mb: 3 }}>Organizer</Typography>
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 3 }}>
                             <Avatar
                                 src={clubLogo(club)}
                                 alt={club?.name}
                                 onClick={() => club && navigate(`/clubs/${club.clubId}`)}
-                                sx={{ width: 80, height: 80, fontSize: '2rem', bgcolor: 'var(--primary)', cursor: 'pointer', border: '2px solid var(--ink)' }}
+                                sx={{ width: 80, height: 80, fontSize: '2rem', bgcolor: 'var(--primary)', color: '#fff', cursor: club ? 'pointer' : 'default', border: '1px solid var(--line-strong)' }}
                             >
-                                {club?.name[0]}
+                                {(club?.name || event.clubName || '?')[0]}
                             </Avatar>
                             <Box>
                                 <Typography
                                     variant="h5"
                                     onClick={() => club && navigate(`/clubs/${club.clubId}`)}
-                                    sx={{ fontWeight: 700, cursor: 'pointer', '&:hover': { color: 'var(--primary)' } }}
+                                    sx={{ fontWeight: 600, cursor: 'pointer', '&:hover': { color: 'var(--accent-text)' } }}
                                 >
-                                    {club?.name}
+                                    {club?.name || event.clubName}
                                 </Typography>
-                                <Typography variant="body2" color="var(--text-muted)">Official University Club</Typography>
+                                <Typography variant="body2" color="var(--text-muted)">{isCampusEvent(event) ? 'Campus event, open to all students' : 'Official University Club'}</Typography>
                             </Box>
                         </Box>
                     </GlassCard>
@@ -235,7 +235,7 @@ export const EventDetails: React.FC = () => {
                     <GlassCard sx={{ p: 4, position: 'sticky', top: 24 }}>
                         <Box sx={{ mb: 4 }}>
                             <Typography variant="subtitle2" color="var(--text-dim)" sx={{ mb: 1 }}>ENTRY</Typography>
-                            <Typography variant="h3" sx={{ fontWeight: 800, color: 'var(--primary)' }}>
+                            <Typography variant="h3" sx={{ fontWeight: 600, color: 'var(--accent-text)' }}>
                                 FREE
                             </Typography>
                         </Box>
@@ -272,12 +272,28 @@ export const EventDetails: React.FC = () => {
                         </Box>
 
                         {user?.role === UserRole.ADMINISTRATOR ? (
-                            <Box sx={{ p: 2.5, borderRadius: '14px', border: '2px solid var(--ink)', background: 'var(--indigo-soft)' }}>
-                                <Typography sx={{ fontWeight: 800, mb: 0.5 }}>Admin view</Typography>
+                            <Box sx={{ p: 2.5, borderRadius: '14px', border: '1px solid var(--line-strong)', background: 'var(--indigo-soft)' }}>
+                                <Typography sx={{ fontWeight: 600, mb: 0.5 }}>Admin view</Typography>
                                 <Typography variant="body2" sx={{ color: 'var(--text-secondary)', mb: 2 }}>
-                                    Admins don't RSVP to club events. You can follow registrations here and edit or remove the event from Events monitoring.
+                                    {isCampusEvent(event)
+                                        ? 'This is a Student Affairs event. See who registered, take attendance or edit it from Events monitoring.'
+                                        : "Admins don't RSVP to club events. You can follow registrations here and edit or remove the event from Events monitoring."}
                                 </Typography>
                                 <GradientButton fullWidth onClick={() => navigate('/admin/events')}>Open Events monitoring</GradientButton>
+                            </Box>
+                        ) : user?.role === UserRole.CLUB_OFFICER ? (
+                            /* Club managers run events; they don't register for them (same as admins). */
+                            <Box sx={{ p: 2.5, borderRadius: '14px', border: '1px solid var(--line-strong)', background: 'var(--indigo-soft)' }}>
+                                <Typography sx={{ fontWeight: 600, mb: 0.5 }}>Club manager view</Typography>
+                                <Typography variant="body2" sx={{ color: 'var(--text-secondary)', mb: rsvp ? 1.5 : 2 }}>
+                                    Club managers don't register for events. You can follow registrations and attendance from your Events page.
+                                </Typography>
+                                {rsvp && (
+                                    <Link component="button" variant="body2" sx={{ display: 'block', mb: 2, color: 'var(--text-dim)' }} onClick={handleCancelRSVP} disabled={actionLoading}>
+                                        Remove my earlier registration
+                                    </Link>
+                                )}
+                                <GradientButton fullWidth onClick={() => navigate('/events')}>Open Events</GradientButton>
                             </Box>
                         ) : !rsvp ? (
                             <>
@@ -287,11 +303,11 @@ export const EventDetails: React.FC = () => {
                                         variant="outlined"
                                         size="large"
                                         disabled
-                                        sx={{ textTransform: 'none', fontWeight: 700, borderColor: 'var(--border-glass)', color: 'var(--text-muted)' }}
+                                        sx={{ textTransform: 'none', fontWeight: 600, borderColor: 'var(--border-glass)', color: 'var(--text-muted)' }}
                                     >
                                         Registration Closed (Event Started)
                                     </Button>
-                                ) : (!user || user.role !== UserRole.STUDENT || user.joinedClubs?.includes(event.clubId)) ? (
+                                ) : (!user || !club || user.role !== UserRole.STUDENT || user.joinedClubs?.includes(event.clubId)) ? (
                                     <GradientButton
                                         fullWidth
                                         size="large"
@@ -315,7 +331,7 @@ export const EventDetails: React.FC = () => {
                                             variant="outlined"
                                             size="large"
                                             disabled
-                                            sx={{ textTransform: 'none', fontWeight: 700 }}
+                                            sx={{ textTransform: 'none', fontWeight: 600 }}
                                         >
                                             RSVP (Join club first)
                                         </Button>
@@ -335,7 +351,7 @@ export const EventDetails: React.FC = () => {
                                     }}
                                 >
                                     <EmojiEvents sx={{ fontSize: 40, mb: 1 }} />
-                                    <Typography variant="h6" sx={{ fontWeight: 700 }}>
+                                    <Typography variant="h6" sx={{ fontWeight: 600 }}>
                                         {rsvp.status === RSVPStatus.CONFIRMED ? 'Spot Confirmed!' : 'Waitlisted'}
                                     </Typography>
                                     <Typography variant="body2">
@@ -353,16 +369,16 @@ export const EventDetails: React.FC = () => {
                                 </Link>
                                 {rsvp.status === RSVPStatus.CONFIRMED && user && (
                                     <Typography sx={{ mt: 2, fontSize: '0.85rem', color: 'var(--text-muted)' }}>
-                                        At the event, show <strong>My attendance QR</strong> from your dashboard to the club officer to get checked in.
+                                        At the event, show <strong>My attendance QR</strong> from your dashboard {isCampusEvent(event) ? 'to the organisers' : 'to the club officer'} to get checked in.
                                     </Typography>
                                 )}
                             </Box>
                         )}
 
                         <Box sx={{ mt: 4, p: 2, borderRadius: 2, background: 'rgba(255,255,255,0.02)', display: 'flex', alignItems: 'center', gap: 2 }}>
-                            <Info fontSize="small" sx={{ color: 'var(--primary)' }} />
+                            <Info fontSize="small" sx={{ color: 'var(--accent-text)' }} />
                             <Typography variant="caption" color="var(--text-dim)">
-                                {user?.role === UserRole.ADMINISTRATOR
+                                {user?.role === UserRole.ADMINISTRATOR || user?.role === UserRole.CLUB_OFFICER
                                     ? `${live ? live.confirmed : event.registeredCount} of ${event.capacity} seats taken${isRegistrationClosed(event) ? ' · registrations closed' : ''}.`
                                     : isRegistrationClosed(event) ? 'Registrations for this event are officially closed.' : 'RSVP closing soon. Early bird benefits may apply.'}
                             </Typography>

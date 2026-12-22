@@ -37,10 +37,10 @@ export const ManageOngoingEvents: React.FC<{ user: User; isAdmin: boolean; event
     }, [clubs, events]);
 
     return (
-        <Box sx={{ mb: 3, background: 'var(--bg-card)', border: '2px solid var(--ink)', borderRadius: '18px', boxShadow: 'var(--pop-shadow)', p: { xs: 2, sm: 2.5 } }}>
+        <Box sx={{ mb: 3, background: 'var(--bg-card)', border: '1px solid var(--line-strong)', borderRadius: '18px', boxShadow: 'var(--pop-shadow)', p: { xs: 2, sm: 2.5 } }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
-                <Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: groups.length ? 'var(--coral)' : 'var(--text-dim)', border: '1.5px solid var(--ink)' }} />
-                <Typography sx={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: '1.15rem' }}>Manage my ongoing events</Typography>
+                <Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: groups.length ? 'var(--coral)' : 'var(--text-dim)', border: '1px solid var(--line-strong)' }} />
+                <Typography sx={{ fontFamily: 'var(--font-display)', fontWeight: 600, fontSize: '1.15rem' }}>Manage my ongoing events</Typography>
             </Box>
             {groups.length === 0 ? (
                 <Typography sx={{ fontSize: '0.88rem', color: 'var(--text-muted)' }}>
@@ -48,14 +48,14 @@ export const ManageOngoingEvents: React.FC<{ user: User; isAdmin: boolean; event
                 </Typography>
             ) : groups.map(({ club, events: list }) => (
                 <Box key={club.clubId} sx={{ mt: 1.5 }}>
-                    <Typography sx={{ fontSize: '0.75rem', fontWeight: 800, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--text-muted)', mb: 0.8 }}>{club.name}</Typography>
+                    <Typography sx={{ fontSize: '0.75rem', fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--text-muted)', mb: 0.8 }}>{club.name}</Typography>
                     {list.map((e) => (
-                        <Box key={e.eventId} sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap', p: 1.5, mb: 1, border: '2px solid var(--ink)', borderRadius: '14px', background: 'var(--coral-soft)' }}>
+                        <Box key={e.eventId} sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap', p: 1.5, mb: 1, border: '1px solid var(--line-strong)', borderRadius: '14px', background: 'var(--coral-soft)' }}>
                             <Box sx={{ flex: 1, minWidth: 200 }}>
                                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
-                                    <Typography sx={{ fontWeight: 800 }}>{e.name}</Typography>
-                                    <Chip size="small" label="Happening now" sx={{ height: 20, fontSize: '0.68rem', fontWeight: 800, bgcolor: 'var(--coral)', border: '1.5px solid var(--ink)' }} />
-                                    {e.attendanceSavedAt && <Chip size="small" label="Attendance saved" sx={{ height: 20, fontSize: '0.68rem', fontWeight: 800, bgcolor: 'var(--mint)', border: '1.5px solid var(--ink)' }} />}
+                                    <Typography sx={{ fontWeight: 600 }}>{e.name}</Typography>
+                                    <Chip size="small" label="Happening now" sx={{ height: 20, fontSize: '0.68rem', fontWeight: 600, bgcolor: 'var(--coral)', border: '1px solid var(--line-strong)' }} />
+                                    {e.attendanceSavedAt && <Chip size="small" label="Attendance saved" sx={{ height: 20, fontSize: '0.68rem', fontWeight: 600, bgcolor: 'var(--mint)', border: '1px solid var(--line-strong)' }} />}
                                 </Box>
                                 <Typography sx={{ fontSize: '0.78rem', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: 0.5, mt: 0.3 }}>
                                     <Schedule sx={{ fontSize: '0.9rem' }} />

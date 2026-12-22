@@ -170,7 +170,7 @@ export const EventEditDialog: React.FC<Props> = ({ open, event, onClose, onSaved
                 await Promise.all(old.filter((b: any) => ['PENDING', 'CONFIRMED'].includes(b.status)).map((b: any) => venueBookingService.cancel(b.bookingId).catch(() => undefined)));
             }
 
-            catalogService.invalidate();
+            catalogService.refreshShared().catch(() => undefined);
             const told = changes.length ? await notifyStudents({ ...event, name: f.name.trim() }, changes) : 0;
             onSaved(`Event updated.${venueNote}${told ? ` ${told} student${told === 1 ? '' : 's'} notified.` : ''}`);
             onClose();
@@ -183,7 +183,7 @@ export const EventEditDialog: React.FC<Props> = ({ open, event, onClose, onSaved
     };
 
     const section = (icon: React.ReactNode, title: string) => (
-        <Typography sx={{ display: 'flex', alignItems: 'center', gap: 0.8, fontWeight: 800, fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)', mb: 1.5 }}>
+        <Typography sx={{ display: 'flex', alignItems: 'center', gap: 0.8, fontWeight: 600, fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)', mb: 1.5 }}>
             {icon}{title}
         </Typography>
     );
@@ -195,11 +195,11 @@ export const EventEditDialog: React.FC<Props> = ({ open, event, onClose, onSaved
 
     return (
         <Dialog open={open} onClose={() => !saving && onClose()} maxWidth="md" fullWidth fullScreen={phone} scroll="paper"
-            PaperProps={{ sx: { borderRadius: phone ? 0 : '20px', border: phone ? 'none' : '2px solid var(--ink)', boxShadow: 'var(--pop-shadow)' } }}>
+            PaperProps={{ sx: { borderRadius: phone ? 0 : '20px', border: phone ? 'none' : '1px solid var(--line-strong)', boxShadow: 'var(--pop-shadow)' } }}>
             <DialogTitle sx={{ display: 'flex', alignItems: 'center', gap: 1.5, pr: 7 }}>
-                <Box sx={{ width: 42, height: 42, borderRadius: '12px', display: 'grid', placeItems: 'center', background: 'var(--sun-soft)', border: '2px solid var(--ink)', flexShrink: 0 }}><Edit /></Box>
+                <Box sx={{ width: 42, height: 42, borderRadius: '12px', display: 'grid', placeItems: 'center', background: 'var(--sun-soft)', border: '1px solid var(--line-strong)', flexShrink: 0 }}><Edit /></Box>
                 <Box sx={{ minWidth: 0 }}>
-                    <Typography sx={{ fontWeight: 800, fontSize: '1.2rem', lineHeight: 1.2 }}>Edit event</Typography>
+                    <Typography sx={{ fontWeight: 600, fontSize: '1.2rem', lineHeight: 1.2 }}>Edit event</Typography>
                     <Typography noWrap sx={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{event?.clubName || ''}{event ? ` · ${event.name}` : ''}</Typography>
                 </Box>
                 <IconButton aria-label="Close" onClick={onClose} disabled={saving} sx={{ position: 'absolute', right: 14, top: 14 }}><Close /></IconButton>
@@ -266,7 +266,7 @@ export const EventEditDialog: React.FC<Props> = ({ open, event, onClose, onSaved
                 </Typography>
                 <Button onClick={onClose} disabled={saving} sx={{ textTransform: 'none' }}>Cancel</Button>
                 <Button variant="contained" onClick={save} disabled={saving || changes.length === 0} startIcon={saving ? <CircularProgress size={16} color="inherit" /> : undefined}
-                    sx={{ textTransform: 'none', fontWeight: 800, borderRadius: '12px', px: 3 }}>
+                    sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '12px', px: 3 }}>
                     {saving ? 'Saving…' : 'Save changes'}
                 </Button>
             </DialogActions>

@@ -81,8 +81,8 @@ export const ClubDocumentsTab: React.FC<Props> = ({ club, canManage, color }) =>
                 <Box key={g.name + g.date} sx={{ mb: 3 }}>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.2, flexWrap: 'wrap' }}>
                         <EventIcon sx={{ color, fontSize: 20 }} />
-                        <Typography sx={{ fontWeight: 800 }}>{g.name}</Typography>
-                        {g.date > 0 && <Chip size="small" label={new Date(g.date).toLocaleDateString([], { dateStyle: 'medium' })} sx={{ height: 22, fontWeight: 700 }} />}
+                        <Typography sx={{ fontWeight: 600 }}>{g.name}</Typography>
+                        {g.date > 0 && <Chip size="small" label={new Date(g.date).toLocaleDateString([], { dateStyle: 'medium' })} sx={{ height: 22, fontWeight: 600 }} />}
                         <Typography sx={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{g.items.length} file{g.items.length === 1 ? '' : 's'}</Typography>
                     </Box>
                     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
@@ -91,7 +91,7 @@ export const ClubDocumentsTab: React.FC<Props> = ({ club, canManage, color }) =>
                                 sx={{ display: 'flex', alignItems: 'center', gap: 1.5, p: 1.5, borderRadius: '12px', border: '1px solid var(--border-light)', textDecoration: 'none', color: 'inherit', '&:hover': { bgcolor: 'var(--paper)', borderColor: color } }}>
                                 <Box sx={{ color, display: 'flex' }}>{iconFor(d.fileType)}</Box>
                                 <Box sx={{ flex: 1, minWidth: 0 }}>
-                                    <Typography noWrap sx={{ fontWeight: 700, fontSize: '0.92rem' }}>{d.title}</Typography>
+                                    <Typography noWrap sx={{ fontWeight: 600, fontSize: '0.92rem' }}>{d.title}</Typography>
                                     <Typography sx={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
                                         {d.note ? `${d.note} · ` : ''}{[d.fileName, formatSize(d.fileSize), new Date(ms(d.uploadedAt)).toLocaleDateString()].filter(Boolean).join(' · ')}
                                     </Typography>

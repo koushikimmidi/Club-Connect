@@ -182,7 +182,7 @@ export async function saveAttendance(event: { eventId: string; name: string }, o
         title: ok ? `Attendance recorded: ${event.name}` : `Marked absent: ${event.name}`,
         message: ok
           ? `Thanks for attending ${event.name}! Your attendance is saved. Share your feedback in the Feedback section.`
-          : `You registered for ${event.name} but weren't checked in, so you were marked absent. Talk to the club if this is wrong.`,
+          : `You registered for ${event.name} but weren't checked in, so you were marked absent. Talk to the organisers if this is wrong.`,
         data: { link: ok ? '/feedback' : `/events/${event.eventId}`, eventId: event.eventId },
         isRead: false,
         createdAt: Timestamp.now(),

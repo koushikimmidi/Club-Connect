@@ -37,7 +37,7 @@ export const BadgeArt: React.FC<{ design: BadgeDesign; size?: number; title?: st
             {label && (
                 <g>
                     <rect x="14" y="70" width="72" height="16" rx="4" fill="#141414" />
-                    <text x="50" y="79" textAnchor="middle" dominantBaseline="middle" fontSize={label.length > 12 ? 7 : 9} fontWeight="800" fill="#ffffff" fontFamily="system-ui, sans-serif" letterSpacing="0.5">{label}</text>
+                    <text x="50" y="79" textAnchor="middle" dominantBaseline="middle" fontSize={label.length > 12 ? 7 : 9} fontWeight="600" fill="#ffffff" fontFamily="system-ui, sans-serif" letterSpacing="0.5">{label}</text>
                 </g>
             )}
         </svg>

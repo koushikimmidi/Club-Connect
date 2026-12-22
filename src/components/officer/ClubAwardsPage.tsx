@@ -22,7 +22,7 @@ export const ClubAwardsPage: React.FC = () => {
 
     return (
         <Box sx={{ maxWidth: 1250, mx: 'auto' }}>
-            <Typography variant="h4" sx={{ fontWeight: 800 }}>Certificates & Badges</Typography>
+            <Typography variant="h4" sx={{ fontWeight: 600 }}>Certificates & Badges</Typography>
             <Tabs value={tab} onChange={(_, v) => setParams(v === 'badges' ? { tab: 'badges' } : {}, { replace: true })} sx={{ mb: 2 }}>
                 <Tab value="certificates" icon={<WorkspacePremium />} iconPosition="start" label="Certificates" />
                 <Tab value="badges" icon={<MilitaryTech />} iconPosition="start" label="Badges" />

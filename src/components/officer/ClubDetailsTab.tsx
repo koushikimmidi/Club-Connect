@@ -34,7 +34,7 @@ const STATUS_CHIP: Record<string, { label: string; bg: string }> = {
 };
 const Status: React.FC<{ s: string }> = ({ s }) => {
     const c = STATUS_CHIP[s] || { label: s, bg: 'var(--paper-deep)' };
-    return <Chip size="small" label={c.label} sx={{ bgcolor: c.bg, color: 'var(--ink)', border: '1.5px solid var(--ink)', fontWeight: 800 }} />;
+    return <Chip size="small" label={c.label} sx={{ bgcolor: c.bg, color: 'var(--ink)', border: '1px solid var(--line-strong)', fontWeight: 600 }} />;
 };
 const fmt = (t: any) => (t?.toDate ? t.toDate() : new Date(t)).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
 
@@ -218,7 +218,7 @@ export const ClubDetailsTab: React.FC<{
             <GlassCard sx={{ p: 3 }}>
                 <Box sx={{ display: 'flex', gap: 3, flexWrap: 'wrap', alignItems: 'flex-start' }}>
                     <Box sx={{ textAlign: 'center' }}>
-                        <Avatar src={logo || undefined} sx={{ width: 104, height: 104, border: '2px solid var(--ink)', bgcolor: 'var(--sun)', color: 'var(--ink)', fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: '2.4rem' }}>
+                        <Avatar src={logo || undefined} sx={{ width: 104, height: 104, border: '1px solid var(--line-strong)', bgcolor: 'var(--sun)', color: 'var(--ink)', fontFamily: 'var(--font-display)', fontWeight: 600, fontSize: '2.4rem' }}>
                             {!logo && club.name?.[0]}
                         </Avatar>
                         <input ref={fileRef} hidden type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => { const f = e.target.files?.[0]; if (f) onLogo(f); e.target.value = ''; }} />
@@ -229,9 +229,9 @@ export const ClubDetailsTab: React.FC<{
                     </Box>
                     <Box sx={{ flex: 1, minWidth: 240 }}>
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap', mb: 1 }}>
-                            <Typography variant="h5" sx={{ fontWeight: 800 }}>{club.name}</Typography>
-                            <Chip size="small" label={club.category || 'General'} sx={{ bgcolor: 'var(--mint)', border: '1.5px solid var(--ink)', fontWeight: 800 }} />
-                            {myRole && <Chip size="small" label={`You: ${ROLE_LABELS[myRole]}`} sx={{ bgcolor: 'var(--sun)', border: '1.5px solid var(--ink)', fontWeight: 800 }} />}
+                            <Typography variant="h5" sx={{ fontWeight: 600 }}>{club.name}</Typography>
+                            <Chip size="small" label={club.category || 'General'} sx={{ bgcolor: 'var(--mint)', border: '1px solid var(--line-strong)', fontWeight: 600 }} />
+                            {myRole && <Chip size="small" label={`You: ${ROLE_LABELS[myRole]}`} sx={{ bgcolor: 'var(--sun)', border: '1px solid var(--line-strong)', fontWeight: 600 }} />}
                         </Box>
                         <Grid container spacing={2}>
                             <Grid item xs={12} sm={7}><StyledInput fullWidth disabled label="Club name" value={club.name} /></Grid>
@@ -248,7 +248,7 @@ export const ClubDetailsTab: React.FC<{
             {/* ── Roles ── */}
             <GlassCard sx={{ p: 3 }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5 }}>
-                    <Groups /><Typography variant="h6" sx={{ fontWeight: 800 }}>Assign roles</Typography>
+                    <Groups /><Typography variant="h6" sx={{ fontWeight: 600 }}>Assign roles</Typography>
                 </Box>
                 <Typography sx={{ fontSize: '0.88rem', color: 'var(--text-muted)', mb: 2 }}>
                     Invite an existing student by their college email and student ID. They accept or decline from the invitation (email and notifications).
@@ -258,8 +258,8 @@ export const ClubDetailsTab: React.FC<{
                         const can = allowedRoles.includes(role);
                         return (
                             <Grid item xs={12} sm={6} md={3} key={role}>
-                                <Box sx={{ p: 2, height: '100%', border: '2px solid var(--ink)', borderRadius: '14px', display: 'flex', flexDirection: 'column', gap: 1, background: 'var(--bg-card)' }}>
-                                    <Typography sx={{ fontWeight: 800 }}>{ROLE_LABELS[role]}</Typography>
+                                <Box sx={{ p: 2, height: '100%', border: '1px solid var(--line-strong)', borderRadius: '14px', display: 'flex', flexDirection: 'column', gap: 1, background: 'var(--bg-card)' }}>
+                                    <Typography sx={{ fontWeight: 600 }}>{ROLE_LABELS[role]}</Typography>
                                     <Typography sx={{ fontSize: '0.78rem', color: 'var(--text-muted)', flex: 1 }}>{desc}</Typography>
                                     <Tooltip title={can ? '' : role === ClubRole.VICE_PRESIDENT ? 'Only the President can invite a Vice President' : 'Only the President or Vice President can invite'}>
                                         <span>
@@ -275,7 +275,7 @@ export const ClubDetailsTab: React.FC<{
                 </Grid>
 
                 <Box sx={{ display: 'flex', alignItems: 'center', mt: 3, mb: 1 }}>
-                    <Typography sx={{ fontWeight: 800, flex: 1 }}>Invitations</Typography>
+                    <Typography sx={{ fontWeight: 600, flex: 1 }}>Invitations</Typography>
                     <IconButton aria-label="Refresh invitations" size="small" onClick={loadInvites}><Refresh fontSize="small" /></IconButton>
                 </Box>
                 {invLoading ? <CircularProgress size={20} /> : invites.length === 0 ? (
@@ -285,7 +285,7 @@ export const ClubDetailsTab: React.FC<{
                         {invites.map((inv) => (
                             <Box key={inv.inviteId} sx={{ display: 'flex', alignItems: 'center', gap: 1.5, p: 1.2, border: '2px solid var(--border-light)', borderRadius: '12px', flexWrap: 'wrap' }}>
                                 <Box sx={{ flex: 1, minWidth: 180 }}>
-                                    <Typography sx={{ fontWeight: 800, fontSize: '0.9rem' }}>{inv.studentName} · {ROLE_LABELS[inv.role]}</Typography>
+                                    <Typography sx={{ fontWeight: 600, fontSize: '0.9rem' }}>{inv.studentName} · {ROLE_LABELS[inv.role]}</Typography>
                                     <Typography sx={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{inv.studentEmail} · ID {inv.collegeId} · sent {fmt(inv.createdAt)}{inv.emailSentAt ? ' · emailed' : ''}</Typography>
                                 </Box>
                                 <Status s={inv.status} />
@@ -304,7 +304,7 @@ export const ClubDetailsTab: React.FC<{
             {/* ── Venue requests ── */}
             <GlassCard sx={{ p: 3 }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5 }}>
-                    <MeetingRoom /><Typography variant="h6" sx={{ fontWeight: 800 }}>Venue for club meetings</Typography>
+                    <MeetingRoom /><Typography variant="h6" sx={{ fontWeight: 600 }}>Venue for club meetings</Typography>
                 </Box>
                 <Typography sx={{ fontSize: '0.88rem', color: 'var(--text-muted)', mb: 2 }}>
                     Requests go to the admin. The venue is only confirmed after approval; you'll get a notification and an email.
@@ -332,7 +332,7 @@ export const ClubDetailsTab: React.FC<{
                     </Grid>
                 </Grid>
 
-                <Typography sx={{ fontWeight: 800, mt: 3, mb: 1 }}>Your club's venue requests</Typography>
+                <Typography sx={{ fontWeight: 600, mt: 3, mb: 1 }}>Your club's venue requests</Typography>
                 {bookings.length === 0 ? (
                     <Typography sx={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>No venue requests yet.</Typography>
                 ) : (
@@ -340,7 +340,7 @@ export const ClubDetailsTab: React.FC<{
                         {bookings.map((b) => (
                             <Box key={b.bookingId} sx={{ display: 'flex', alignItems: 'center', gap: 1.5, p: 1.2, border: '2px solid var(--border-light)', borderRadius: '12px', flexWrap: 'wrap' }}>
                                 <Box sx={{ flex: 1, minWidth: 180 }}>
-                                    <Typography sx={{ fontWeight: 800, fontSize: '0.9rem' }}>{b.title || 'Venue request'}{b.kind === 'EVENT' || b.eventId ? ' (event)' : ''}</Typography>
+                                    <Typography sx={{ fontWeight: 600, fontSize: '0.9rem' }}>{b.title || 'Venue request'}{b.kind === 'EVENT' || b.eventId ? ' (event)' : ''}</Typography>
                                     <Typography sx={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
                                         {venueName[b.venueId] || 'Venue'} · {fmt(b.startTime)} – {(b.endTime?.toDate ? b.endTime.toDate() : new Date(b.endTime as any)).toLocaleTimeString([], { timeStyle: 'short' })}
                                         {b.reviewNote ? ` · Note: ${b.reviewNote}` : ''}
@@ -355,7 +355,7 @@ export const ClubDetailsTab: React.FC<{
             </GlassCard>
 
             <Dialog open={!!inviteRole} onClose={() => !invBusy && setInviteRole(null)} fullWidth maxWidth="xs">
-                <DialogTitle sx={{ fontWeight: 800, display: 'flex', alignItems: 'center' }}>
+                <DialogTitle sx={{ fontWeight: 600, display: 'flex', alignItems: 'center' }}>
                     Invite {inviteRole ? ROLE_LABELS[inviteRole] : ''}
                     <IconButton aria-label="Close" sx={{ ml: 'auto' }} onClick={() => setInviteRole(null)} disabled={invBusy}><Close /></IconButton>
                 </DialogTitle>

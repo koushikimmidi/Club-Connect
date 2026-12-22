@@ -48,7 +48,7 @@ export const RotatingCheckInQR: React.FC<{ eventId: string; eventName: string }>
                     Student self check-in needs the Cloudflare Worker (VITE_WORKER_URL). Until then, scan students' personal QR codes instead.
                 </Alert>
             )}
-            <Typography variant="h5" sx={{ fontWeight: 800, mb: 0.5 }}>{eventName}</Typography>
+            <Typography variant="h5" sx={{ fontWeight: 600, mb: 0.5 }}>{eventName}</Typography>
             <Typography sx={{ color: 'var(--text-muted)', mb: 2 }}>
                 Open ClubConnect → this event → <strong>Check in</strong>, then scan this code.
             </Typography>

@@ -3,7 +3,7 @@ import { eventRepository } from '../repositories/eventRepository';
 import { userRepository } from '../repositories/userRepository';
 import { clubRepository } from '../repositories/clubRepository';
 import { Event, User, EventStatus } from '../types';
-import { isRegistrationClosed } from '../utils/eventUtils';
+import { isRegistrationClosed, isYearlyCalendarEvent } from '../utils/eventUtils';
 
 /**
  * Recommendation score for an event
@@ -43,7 +43,7 @@ export class EventRecommendationEngine {
     const recommendations: EventRecommendation[] = [];
 
     for (const event of upcomingEvents.events) {
-      if (isRegistrationClosed(event)) continue;
+      if (isRegistrationClosed(event) || isYearlyCalendarEvent(event)) continue;
       const { score, reasons } = this.scoreEvent(event, student, studentClubIds);
 
       if (score > 0) {

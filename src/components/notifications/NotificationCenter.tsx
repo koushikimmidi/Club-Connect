@@ -78,10 +78,10 @@ export const NotificationCenter: React.FC = () => {
             case NotificationType.EVENT_UPDATED:
             case NotificationType.EVENT_REMINDER_24H:
             case NotificationType.EVENT_REMINDER_1H:
-                return <Event sx={{ color: 'var(--primary)' }} />;
+                return <Event sx={{ color: 'var(--accent-text)' }} />;
             case NotificationType.MEMBERSHIP_APPROVED:
             case NotificationType.MEMBERSHIP_REJECTED:
-                return <Groups sx={{ color: '#5b3fff' }} />;
+                return <Groups sx={{ color: '#A3133F' }} />;
             case NotificationType.BADGE_EARNED:
                 return <EmojiEvents sx={{ color: 'var(--accent-gold)' }} />;
             case NotificationType.ANNOUNCEMENT:
@@ -102,7 +102,7 @@ export const NotificationCenter: React.FC = () => {
             <PushOptIn />
             <Box sx={{ mb: 6, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <Box>
-                    <Typography variant="h3" sx={{ fontWeight: 800, mb: 1 }}>Notifications</Typography>
+                    <Typography variant="h3" sx={{ fontWeight: 600, mb: 1 }}>Notifications</Typography>
                     <Typography variant="body1" sx={{ color: 'var(--text-muted)' }}>
                         Stay updated with your clubs and events.
                     </Typography>
@@ -111,7 +111,7 @@ export const NotificationCenter: React.FC = () => {
                     variant="text"
                     onClick={handleMarkAllRead}
                     disabled={!notifications.some(n => !n.isRead)}
-                    sx={{ color: 'var(--primary)', fontWeight: 600 }}
+                    sx={{ color: 'var(--accent-text)', fontWeight: 600 }}
                 >
                     Mark all as read
                 </Button>
@@ -148,7 +148,7 @@ export const NotificationCenter: React.FC = () => {
                                     sx={{
                                         p: 3,
                                         cursor: (notif.data as Record<string, string> | undefined)?.link ? 'pointer' : 'default',
-                                        backgroundColor: notif.isRead ? 'transparent' : 'rgba(91,63,255,0.03)',
+                                        backgroundColor: notif.isRead ? 'transparent' : 'rgba(163, 19, 63,0.03)',
                                         borderLeft: notif.isRead ? '4px solid transparent' : '4px solid var(--primary)',
                                         '&:hover': { backgroundColor: 'var(--bg-page)' },
                                     }}
@@ -183,7 +183,7 @@ export const NotificationCenter: React.FC = () => {
                                                 </Typography>
                                             </Box>
                                         }
-                                        primaryTypographyProps={{ fontWeight: 700, mb: 0.5, color: notif.isRead ? 'var(--text-muted)' : 'var(--text-main)' }}
+                                        primaryTypographyProps={{ fontWeight: 600, mb: 0.5, color: notif.isRead ? 'var(--text-muted)' : 'var(--text-main)' }}
                                     />
                                 </ListItem>
                                 {index < filteredNotifications.length - 1 && <Divider sx={{ borderColor: 'var(--border-light)' }} />}

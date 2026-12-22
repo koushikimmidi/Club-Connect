@@ -65,7 +65,7 @@ export const ClubApprovalsPage: React.FC = () => {
         <Box sx={{ maxWidth: 900, mx: 'auto' }}>
             <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
                 <Box sx={{ flex: 1 }}>
-                    <Typography variant="h4" sx={{ fontWeight: 800 }}>Approvals</Typography>
+                    <Typography variant="h4" sx={{ fontWeight: 600 }}>Approvals</Typography>
                     <Typography sx={{ color: 'var(--text-muted)' }}>
                         Events, engagements and venue requests from your Vice President, Secretary and Treasurer wait here until you decide.
                     </Typography>
@@ -74,15 +74,15 @@ export const ClubApprovalsPage: React.FC = () => {
             </Box>
             {loading ? <CircularProgress /> : (
                 <>
-                    <Typography sx={{ fontWeight: 800, mb: 1 }}>Waiting for you ({pending.length})</Typography>
+                    <Typography sx={{ fontWeight: 600, mb: 1 }}>Waiting for you ({pending.length})</Typography>
                     {pending.length === 0 && <Typography sx={{ color: 'var(--text-muted)', mb: 3 }}>Nothing to approve right now.</Typography>}
                     <Stack spacing={2} sx={{ mb: 4 }}>
                         {pending.map((a) => (
-                            <Box key={a.approvalId} sx={{ background: 'var(--bg-card)', border: '2px solid var(--ink)', borderRadius: '16px', boxShadow: 'var(--pop-shadow)', p: 2.5 }}>
+                            <Box key={a.approvalId} sx={{ background: 'var(--bg-card)', border: '1px solid var(--line-strong)', borderRadius: '16px', boxShadow: 'var(--pop-shadow)', p: 2.5 }}>
                                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap', mb: 1 }}>
                                     {ICON[a.type]}
-                                    <Chip size="small" label={LABEL[a.type]} sx={{ fontWeight: 800, bgcolor: 'var(--sun)', border: '1.5px solid var(--ink)' }} />
-                                    <Typography sx={{ fontWeight: 800, fontSize: '1.05rem' }}>{a.title}</Typography>
+                                    <Chip size="small" label={LABEL[a.type]} sx={{ fontWeight: 600, bgcolor: 'var(--sun)', border: '1px solid var(--line-strong)' }} />
+                                    <Typography sx={{ fontWeight: 600, fontSize: '1.05rem' }}>{a.title}</Typography>
                                 </Box>
                                 <Typography sx={{ fontSize: '0.82rem', color: 'var(--text-secondary)', mb: 1 }}>
                                     Requested by <b>{a.requestedByName}</b> ({ROLE_LABELS[a.requestedByRole] || a.requestedByRole}) · {fmt(a.createdAt)}
@@ -108,15 +108,15 @@ export const ClubApprovalsPage: React.FC = () => {
                     </Stack>
                     {done.length > 0 && (
                         <>
-                            <Typography sx={{ fontWeight: 800, mb: 1 }}>History</Typography>
+                            <Typography sx={{ fontWeight: 600, mb: 1 }}>History</Typography>
                             <Stack spacing={1}>
                                 {done.map((a) => (
                                     <Box key={a.approvalId} sx={{ display: 'flex', gap: 1.5, alignItems: 'center', flexWrap: 'wrap', p: 1.2, border: '2px solid var(--border-light)', borderRadius: '12px' }}>
                                         <Box sx={{ flex: 1, minWidth: 200 }}>
-                                            <Typography sx={{ fontWeight: 700, fontSize: '0.9rem' }}>{LABEL[a.type]}: {a.title}</Typography>
+                                            <Typography sx={{ fontWeight: 600, fontSize: '0.9rem' }}>{LABEL[a.type]}: {a.title}</Typography>
                                             <Typography sx={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{a.requestedByName} · {fmt(a.createdAt)}{a.note ? ` · Note: ${a.note}` : ''}</Typography>
                                         </Box>
-                                        <Chip size="small" label={a.status === 'APPROVED' ? 'Approved' : 'Rejected'} sx={{ fontWeight: 800, border: '1.5px solid var(--ink)', bgcolor: a.status === 'APPROVED' ? 'var(--mint)' : 'var(--coral-soft)' }} />
+                                        <Chip size="small" label={a.status === 'APPROVED' ? 'Approved' : 'Rejected'} sx={{ fontWeight: 600, border: '1px solid var(--line-strong)', bgcolor: a.status === 'APPROVED' ? 'var(--mint)' : 'var(--coral-soft)' }} />
                                     </Box>
                                 ))}
                             </Stack>
@@ -136,14 +136,14 @@ export const MyApprovalRequests: React.FC<{ club: Club; userId: string }> = ({ c
     }, [club.clubId, userId]);
     if (items.length === 0) return null;
     return (
-        <Box sx={{ mb: 3, background: 'var(--bg-card)', border: '2px solid var(--ink)', borderRadius: '16px', p: 2 }}>
-            <Typography sx={{ fontWeight: 800, mb: 1 }}>Your requests to the President</Typography>
+        <Box sx={{ mb: 3, background: 'var(--bg-card)', border: '1px solid var(--line-strong)', borderRadius: '16px', p: 2 }}>
+            <Typography sx={{ fontWeight: 600, mb: 1 }}>Your requests to the President</Typography>
             <Stack spacing={0.8}>
                 {items.slice(0, 8).map((a) => (
                     <Box key={a.approvalId} sx={{ display: 'flex', gap: 1, alignItems: 'center', flexWrap: 'wrap' }}>
                         <Typography sx={{ flex: 1, fontSize: '0.88rem' }}>{LABEL[a.type]}: <b>{a.title}</b>{a.note ? ` · Note: ${a.note}` : ''}</Typography>
                         <Chip size="small" label={a.status === 'PENDING' ? 'Waiting for President' : a.status === 'APPROVED' ? 'Approved' : 'Rejected'}
-                            sx={{ fontWeight: 800, border: '1.5px solid var(--ink)', bgcolor: a.status === 'PENDING' ? 'var(--sun)' : a.status === 'APPROVED' ? 'var(--mint)' : 'var(--coral-soft)' }} />
+                            sx={{ fontWeight: 600, border: '1px solid var(--line-strong)', bgcolor: a.status === 'PENDING' ? 'var(--sun)' : a.status === 'APPROVED' ? 'var(--mint)' : 'var(--coral-soft)' }} />
                     </Box>
                 ))}
             </Stack>

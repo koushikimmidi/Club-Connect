@@ -595,7 +595,7 @@ export const OfficerDashboard: React.FC = () => {
 
     if (loading && clubs.length === 0) {
         return (
-            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '80vh', color: 'var(--primary)' }}>
+            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '80vh', color: 'var(--accent-text)' }}>
                 <h3>Loading President Dashboard...</h3>
             </div>
         );
@@ -609,7 +609,7 @@ export const OfficerDashboard: React.FC = () => {
         <div className={`officer-dashboard-wrapper ${isDarkMode ? 'dark-mode' : ''}`}>
             <div className="main-content">
                 <div className="section-title" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-                    <h2 style={{ margin: 0, color: 'var(--primary)', fontSize: '22px' }}>
+                    <h2 style={{ margin: 0, color: 'var(--accent-text)', fontSize: '22px' }}>
                         President Dashboard — {activeClub.name}
                     </h2>
                     <div>
@@ -704,7 +704,7 @@ export const OfficerDashboard: React.FC = () => {
                                                 const { day, month } = getEventDateParts(event.startTime);
                                                 return (
                                                     <div className="completed-event-card" key={event.eventId} style={{ borderLeft: '4px solid var(--primary)' }}>
-                                                        <div className="completed-event-date" style={{ background: 'var(--primary-glow)', color: 'var(--primary)' }}>
+                                                        <div className="completed-event-date" style={{ background: 'var(--primary-glow)', color: 'var(--accent-text)' }}>
                                                             <div className="event-day">{day}</div>
                                                             <div className="event-month">{month}</div>
                                                         </div>
@@ -792,8 +792,8 @@ export const OfficerDashboard: React.FC = () => {
                                                             <span className="engagement-meta-item">
                                                                 <strong>Status:</strong>{' '}
                                                                 <span style={{
-                                                                    color: (isEngagementExpired(eng) || eng.status === 'EXPIRED') ? '#ef4444' : '#10b981',
-                                                                    fontWeight: 700
+                                                                    color: (isEngagementExpired(eng) || eng.status === 'EXPIRED') ? '#B42318' : '#2F7A52',
+                                                                    fontWeight: 600
                                                                 }}>
                                                                     {(isEngagementExpired(eng) || eng.status === 'EXPIRED') ? 'EXPIRED' : eng.status}
                                                                 </span>
@@ -835,7 +835,7 @@ export const OfficerDashboard: React.FC = () => {
                                                             <div>
                                                                 {eng.type === 'POLL' && eng.options && (
                                                                     <div className="poll-analytics-bars" style={{ marginBottom: '24px' }}>
-                                                                        <h4 style={{ marginBottom: '12px', fontSize: '14px', fontWeight: '700' }}>Vote Breakdown</h4>
+                                                                        <h4 style={{ marginBottom: '12px', fontSize: '14px', fontWeight: '600' }}>Vote Breakdown</h4>
                                                                         {dynamicOptions.map((opt, oIdx) => {
                                                                             const votes = opt.votes || 0;
                                                                             const percentage = totalVotes > 0 ? Math.round((votes / totalVotes) * 100) : 0;
@@ -858,7 +858,7 @@ export const OfficerDashboard: React.FC = () => {
                                                                 )}
 
                                                                 <div className="responses-table-wrapper">
-                                                                    <h4 style={{ marginBottom: '10px', fontSize: '14px', fontWeight: '700' }}>Student Responses</h4>
+                                                                    <h4 style={{ marginBottom: '10px', fontSize: '14px', fontWeight: '600' }}>Student Responses</h4>
                                                                     {responses.length === 0 ? (
                                                                         <p style={{ fontStyle: 'italic', color: 'var(--text-muted)', marginTop: '8px' }}>No responses submitted yet.</p>
                                                                     ) : (

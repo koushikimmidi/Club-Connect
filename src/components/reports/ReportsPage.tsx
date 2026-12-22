@@ -35,7 +35,12 @@ import { EventReportDownloads } from './EventReportDownloads';
 import { clubLogo } from '../../utils/eventUtils';
 
 
+import { CAMPUS_CLUB_ID, CAMPUS_CLUB_NAME } from '../../utils/calendarImportHelpers';
 import { PageLoader } from '../shared/PageLoader';
+
+/** Student Affairs events belong to no club; admins get their reports alongside the clubs'. */
+const CAMPUS_ORGANISER = { clubId: CAMPUS_CLUB_ID, name: CAMPUS_CLUB_NAME } as Club;
+
 export const ReportsPage: React.FC = () => {
     const { user } = useAuth();
     const [clubs, setClubs] = useState<Club[]>([]);
@@ -620,8 +625,8 @@ export const ReportsPage: React.FC = () => {
                     justifyContent: 'center', alignItems: 'center', zIndex: 10000, gap: 2,
                     backdropFilter: 'blur(4px)'
                 }}>
-                    <CircularProgress size={50} sx={{ color: 'var(--primary)' }} />
-                    <Typography sx={{ fontWeight: 700, color: 'var(--text-main)', fontSize: '1.05rem' }}>
+                    <CircularProgress size={50} sx={{ color: 'var(--accent-text)' }} />
+                    <Typography sx={{ fontWeight: 600, color: 'var(--text-main)', fontSize: '1.05rem' }}>
                         {isGenerating ? 'Compiling analytics and generating report...' : 'Loading club analytics from database...'}
                     </Typography>
                 </Box>
@@ -633,13 +638,13 @@ export const ReportsPage: React.FC = () => {
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 1 }}>
                         <Box sx={{
                             width: 46, height: 46, borderRadius: '12px',
-                            background: 'linear-gradient(135deg, rgba(91,63,255,0.1) 0%, rgba(91,63,255,0.2) 100%)',
+                            background: 'linear-gradient(135deg, rgba(163, 19, 63,0.1) 0%, rgba(163, 19, 63,0.2) 100%)',
                             display: 'flex', alignItems: 'center', justifyContent: 'center',
-                            color: 'var(--primary)', boxShadow: '0 4px 12px rgba(91,63,255,0.15)'
+                            color: 'var(--accent-text)', boxShadow: '0 4px 12px rgba(163, 19, 63,0.15)'
                         }}>
                             <Assessment sx={{ fontSize: '1.8rem' }} />
                         </Box>
-                        <Typography variant="h4" sx={{ fontWeight: 900, color: 'var(--text-main)', letterSpacing: '-0.5px' }}>
+                        <Typography variant="h4" sx={{ fontWeight: 600, color: 'var(--text-main)', letterSpacing: '-0.5px' }}>
                             Reports & Analytics
                         </Typography>
                         <Chip 
@@ -648,7 +653,7 @@ export const ReportsPage: React.FC = () => {
                             size="small" 
                             color="success" 
                             variant="outlined" 
-                            sx={{ fontWeight: 700, borderRadius: '6px' }}
+                            sx={{ fontWeight: 600, borderRadius: '6px' }}
                         />
                     </Box>
                     <Typography variant="body2" sx={{ color: 'var(--text-muted)', fontSize: '0.92rem' }}>
@@ -664,13 +669,13 @@ export const ReportsPage: React.FC = () => {
                     disabled={isRefreshing}
                     sx={{
                         textTransform: 'none',
-                        fontWeight: 700,
+                        fontWeight: 600,
                         borderRadius: '10px',
                         borderColor: 'var(--border-light)',
-                        color: 'var(--primary)',
+                        color: 'var(--accent-text)',
                         bgcolor: 'var(--bg-card)',
                         boxShadow: 'var(--shadow-sm)',
-                        '&:hover': { bgcolor: 'rgba(91,63,255,0.04)', borderColor: 'var(--primary)' }
+                        '&:hover': { bgcolor: 'rgba(163, 19, 63,0.04)', borderColor: 'var(--primary)' }
                     }}
                 >
                     {isRefreshing ? 'Refreshing...' : 'Refresh Data'}
@@ -689,7 +694,7 @@ export const ReportsPage: React.FC = () => {
                 <Grid container spacing={2.5} alignItems="center">
                     {/* Club Selector */}
                     <Grid item xs={12} md={4}>
-                        <Typography variant="caption" sx={{ fontWeight: 700, color: 'var(--text-main)', display: 'block', mb: 0.8, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                        <Typography variant="caption" sx={{ fontWeight: 600, color: 'var(--text-main)', display: 'block', mb: 0.8, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                             Select Club
                         </Typography>
                         <TextField
@@ -706,7 +711,7 @@ export const ReportsPage: React.FC = () => {
                             {clubs.map((c) => (
                                 <MenuItem key={c.clubId} value={c.clubId}>
                                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.2, minWidth: 0 }}>
-                                        <Avatar src={clubLogo(c) || undefined} alt="" sx={{ width: 26, height: 26, fontSize: '0.8rem', fontWeight: 800, bgcolor: 'var(--indigo-soft)', color: 'var(--indigo)', border: '1px solid var(--border-light)' }}>
+                                        <Avatar src={clubLogo(c) || undefined} alt="" sx={{ width: 26, height: 26, fontSize: '0.8rem', fontWeight: 600, bgcolor: 'var(--indigo-soft)', color: 'var(--accent-text)', border: '1px solid var(--border-light)' }}>
                                             {(c.name || '?').trim()[0]?.toUpperCase()}
                                         </Avatar>
                                         <Box component="span" sx={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{(c.name || '').trim()}</Box>
@@ -721,7 +726,7 @@ export const ReportsPage: React.FC = () => {
 
                     {/* Report Category Tabs */}
                     <Grid item xs={12} md={8}>
-                        <Typography variant="caption" sx={{ fontWeight: 700, color: 'var(--text-main)', display: 'block', mb: 0.8, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                        <Typography variant="caption" sx={{ fontWeight: 600, color: 'var(--text-main)', display: 'block', mb: 0.8, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                             Report Category
                         </Typography>
                         <Box sx={{ bgcolor: 'var(--paper)', p: 0.5, borderRadius: '12px', border: '1px solid var(--border-light)' }}>
@@ -736,10 +741,10 @@ export const ReportsPage: React.FC = () => {
                                         minHeight: 40,
                                         py: 1,
                                         fontSize: '0.85rem',
-                                        fontWeight: 700,
+                                        fontWeight: 600,
                                         textTransform: 'none',
                                         color: 'var(--text-muted)',
-                                        '&.Mui-selected': { color: 'var(--primary)' }
+                                        '&.Mui-selected': { color: 'var(--accent-text)' }
                                     }
                                 }}
                             >
@@ -761,17 +766,17 @@ export const ReportsPage: React.FC = () => {
                         borderTop: '4px solid var(--primary)',
                         display: 'flex', flexDirection: 'column', justifyContent: 'space-between',
                         transition: 'transform 0.2s ease, box-shadow 0.2s ease',
-                        '&:hover': { transform: 'translateY(-4px)', boxShadow: '0 8px 24px rgba(91,63,255,0.12)' }
+                        '&:hover': { transform: 'translateY(-4px)', boxShadow: '0 8px 24px rgba(163, 19, 63,0.12)' }
                     }}>
                         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.5 }}>
-                            <Typography variant="caption" sx={{ color: 'var(--text-muted)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                            <Typography variant="caption" sx={{ color: 'var(--text-muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                                 {reportType === 'members' ? 'Total Club Members' : reportType === 'feedback' ? 'Total Feedback Submitted' : 'Total Compiled Events'}
                             </Typography>
-                            <Box sx={{ p: 1, borderRadius: '8px', bgcolor: 'rgba(91,63,255,0.08)', color: 'var(--primary)' }}>
+                            <Box sx={{ p: 1, borderRadius: '8px', bgcolor: 'rgba(163, 19, 63,0.08)', color: 'var(--accent-text)' }}>
                                 {reportType === 'members' ? <Group fontSize="small" /> : reportType === 'feedback' ? <RateReview fontSize="small" /> : <EventIcon fontSize="small" />}
                             </Box>
                         </Box>
-                        <Typography variant="h3" sx={{ fontWeight: 900, color: 'var(--primary)', my: 0.5 }}>
+                        <Typography variant="h3" sx={{ fontWeight: 600, color: 'var(--accent-text)', my: 0.5 }}>
                             {reportType === 'members' ? stats.totalMembers : reportType === 'feedback' ? stats.totalFeedback : stats.totalEvents}
                         </Typography>
                         <Typography variant="caption" sx={{ color: 'var(--text-muted)', fontWeight: 600 }}>
@@ -784,26 +789,26 @@ export const ReportsPage: React.FC = () => {
                 <Grid item xs={12} sm={6} lg={3}>
                     <GlassCard sx={{
                         p: 3, height: '100%',
-                        borderTop: '4px solid #f59e0b',
+                        borderTop: '4px solid #B07A12',
                         display: 'flex', flexDirection: 'column', justifyContent: 'space-between',
                         transition: 'transform 0.2s ease, box-shadow 0.2s ease',
                         '&:hover': { transform: 'translateY(-4px)', boxShadow: '0 8px 24px rgba(245, 158, 11, 0.15)' }
                     }}>
                         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.5 }}>
-                            <Typography variant="caption" sx={{ color: 'var(--text-muted)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                            <Typography variant="caption" sx={{ color: 'var(--text-muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                                 {reportType === 'members' ? 'New Members (30 Days)' : reportType === 'feedback' ? 'Average Event Rating' : 'Total Recorded Attendees'}
                             </Typography>
-                            <Box sx={{ p: 1, borderRadius: '8px', bgcolor: 'rgba(245, 158, 11, 0.1)', color: '#f59e0b' }}>
+                            <Box sx={{ p: 1, borderRadius: '8px', bgcolor: 'rgba(245, 158, 11, 0.1)', color: '#B07A12' }}>
                                 {reportType === 'feedback' ? <Star fontSize="small" /> : <Group fontSize="small" />}
                             </Box>
                         </Box>
 
                         {reportType === 'feedback' ? (
                             <Box sx={{ my: 0.5 }}>
-                                <Typography variant="h3" sx={{ fontWeight: 900, color: '#f59e0b', display: 'inline' }}>
+                                <Typography variant="h3" sx={{ fontWeight: 600, color: '#B07A12', display: 'inline' }}>
                                     {stats.avgEventRating.split(' ')[0]}
                                 </Typography>
-                                <Typography variant="subtitle1" sx={{ color: 'var(--text-muted)', display: 'inline', fontWeight: 700, ml: 1 }}>
+                                <Typography variant="subtitle1" sx={{ color: 'var(--text-muted)', display: 'inline', fontWeight: 600, ml: 1 }}>
                                     / 5.0
                                 </Typography>
                                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mt: 0.5 }}>
@@ -811,7 +816,7 @@ export const ReportsPage: React.FC = () => {
                                 </Box>
                             </Box>
                         ) : (
-                            <Typography variant="h3" sx={{ fontWeight: 900, color: '#f59e0b', my: 0.5 }}>
+                            <Typography variant="h3" sx={{ fontWeight: 600, color: '#B07A12', my: 0.5 }}>
                                 {reportType === 'members' ? stats.newMembers : stats.totalAttendees}
                             </Typography>
                         )}
@@ -826,20 +831,20 @@ export const ReportsPage: React.FC = () => {
                 <Grid item xs={12} sm={6} lg={3}>
                     <GlassCard sx={{
                         p: 3, height: '100%',
-                        borderTop: '4px solid #7c3aed',
+                        borderTop: '4px solid #A3133F',
                         display: 'flex', flexDirection: 'column', justifyContent: 'space-between',
                         transition: 'transform 0.2s ease, box-shadow 0.2s ease',
-                        '&:hover': { transform: 'translateY(-4px)', boxShadow: '0 8px 24px rgba(124, 58, 237, 0.15)' }
+                        '&:hover': { transform: 'translateY(-4px)', boxShadow: '0 8px 24px rgba(163, 19, 63, 0.15)' }
                     }}>
                         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.5 }}>
-                            <Typography variant="caption" sx={{ color: 'var(--text-muted)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                            <Typography variant="caption" sx={{ color: 'var(--text-muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                                 {reportType === 'members' ? 'Member Retention Rate' : reportType === 'feedback' ? 'Positive Sentiment' : 'Avg Capacity Fill Rate'}
                             </Typography>
-                            <Box sx={{ p: 1, borderRadius: '8px', bgcolor: 'rgba(124, 58, 237, 0.08)', color: '#7c3aed' }}>
+                            <Box sx={{ p: 1, borderRadius: '8px', bgcolor: 'rgba(163, 19, 63, 0.08)', color: '#A3133F' }}>
                                 {reportType === 'feedback' ? <ThumbUp fontSize="small" /> : <TrendingUp fontSize="small" />}
                             </Box>
                         </Box>
-                        <Typography variant="h3" sx={{ fontWeight: 900, color: '#7c3aed', my: 0.5 }}>
+                        <Typography variant="h3" sx={{ fontWeight: 600, color: '#A3133F', my: 0.5 }}>
                             {reportType === 'members' ? stats.retentionRate : reportType === 'feedback' ? stats.positiveSentiment : stats.avgCapacityFill}
                         </Typography>
                         <Typography variant="caption" sx={{ color: 'var(--text-muted)', fontWeight: 600 }}>
@@ -852,20 +857,20 @@ export const ReportsPage: React.FC = () => {
                 <Grid item xs={12} sm={6} lg={3}>
                     <GlassCard sx={{
                         p: 3, height: '100%',
-                        borderTop: '4px solid #059669',
+                        borderTop: '4px solid #2F7A52',
                         display: 'flex', flexDirection: 'column', justifyContent: 'space-between',
                         transition: 'transform 0.2s ease, box-shadow 0.2s ease',
                         '&:hover': { transform: 'translateY(-4px)', boxShadow: '0 8px 24px rgba(5, 150, 105, 0.15)' }
                     }}>
                         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.5 }}>
-                            <Typography variant="caption" sx={{ color: 'var(--text-muted)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                            <Typography variant="caption" sx={{ color: 'var(--text-muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                                 {reportType === 'members' ? 'Active Engagement Rate' : reportType === 'feedback' ? 'Net Promoter Score' : 'Avg Feedback Rating'}
                             </Typography>
-                            <Box sx={{ p: 1, borderRadius: '8px', bgcolor: 'rgba(5, 150, 105, 0.08)', color: '#059669' }}>
+                            <Box sx={{ p: 1, borderRadius: '8px', bgcolor: 'rgba(5, 150, 105, 0.08)', color: '#2F7A52' }}>
                                 <Assessment fontSize="small" />
                             </Box>
                         </Box>
-                        <Typography variant="h3" sx={{ fontWeight: 900, color: '#059669', my: 0.5 }}>
+                        <Typography variant="h3" sx={{ fontWeight: 600, color: '#2F7A52', my: 0.5 }}>
                             {reportType === 'members' ? stats.activeEngagementRate : reportType === 'feedback' ? stats.nps : stats.avgFeedbackRating}
                         </Typography>
                         <Typography variant="caption" sx={{ color: 'var(--text-muted)', fontWeight: 600 }}>
@@ -876,14 +881,14 @@ export const ReportsPage: React.FC = () => {
             </Grid>
 
             {/* Middle Analytics Section: Chart (Left 7) + Quick Actions & Export (Right 5) */}
-            <EventReportDownloads clubs={clubFilter === 'all' ? clubs : clubs.filter(c => c.clubId === clubFilter)} />
+            <EventReportDownloads clubs={clubFilter === 'all' ? (user?.role === 'ADMINISTRATOR' ? [CAMPUS_ORGANISER, ...clubs] : clubs) : clubs.filter(c => c.clubId === clubFilter)} />
 
             <Grid container spacing={3} sx={{ mb: 4 }}>
                 {/* SVG Visual Chart */}
                 <Grid item xs={12} lg={7}>
                     <GlassCard sx={{ p: 3.5, height: '100%', border: '1px solid var(--border-light)', background: 'var(--bg-card)' }}>
-                        <Typography variant="h6" sx={{ fontWeight: 800, mb: 3, display: 'flex', alignItems: 'center', gap: 1, color: 'var(--text-main)' }}>
-                            <BarChart sx={{ color: 'var(--primary)' }} /> 
+                        <Typography variant="h6" sx={{ fontWeight: 600, mb: 3, display: 'flex', alignItems: 'center', gap: 1, color: 'var(--text-main)' }}>
+                            <BarChart sx={{ color: 'var(--accent-text)' }} /> 
                             {reportType === 'members' ? 'Membership Growth Trend' : reportType === 'feedback' ? 'Event Feedback Rating Distribution' : 'Event Attendance Breakdown'}
                         </Typography>
 
@@ -910,10 +915,10 @@ export const ReportsPage: React.FC = () => {
                                                         width={barWidth} height={barHeight} 
                                                         fill="var(--primary)" rx="4" 
                                                     />
-                                                    <text x={x + barWidth / 2} y={188} textAnchor="middle" fill="var(--text-muted)" fontSize="10" fontWeight="700">
+                                                    <text x={x + barWidth / 2} y={188} textAnchor="middle" fill="var(--text-muted)" fontSize="10" fontWeight="600">
                                                         {m.month}
                                                     </text>
-                                                    <text x={x + barWidth / 2} y={y - 6} textAnchor="middle" fill="var(--text-main)" fontSize="10" fontWeight="800">
+                                                    <text x={x + barWidth / 2} y={y - 6} textAnchor="middle" fill="var(--text-main)" fontSize="10" fontWeight="600">
                                                         {m.count}
                                                     </text>
                                                 </g>
@@ -948,12 +953,12 @@ export const ReportsPage: React.FC = () => {
                                                     <rect 
                                                         x={x} y={y} 
                                                         width={barWidth} height={barHeight} 
-                                                        fill="#f59e0b" rx="4" 
+                                                        fill="#B07A12" rx="4" 
                                                     />
-                                                    <text x={x + barWidth / 2} y={188} textAnchor="middle" fill="var(--text-muted)" fontSize="10" fontWeight="700">
+                                                    <text x={x + barWidth / 2} y={188} textAnchor="middle" fill="var(--text-muted)" fontSize="10" fontWeight="600">
                                                         {r.rating}
                                                     </text>
-                                                    <text x={x + barWidth / 2} y={y - 6} textAnchor="middle" fill="var(--text-main)" fontSize="10" fontWeight="800">
+                                                    <text x={x + barWidth / 2} y={y - 6} textAnchor="middle" fill="var(--text-main)" fontSize="10" fontWeight="600">
                                                         {r.count}
                                                     </text>
                                                 </g>
@@ -996,10 +1001,10 @@ export const ReportsPage: React.FC = () => {
                                                         width={barWidth} height={barHeight} 
                                                         fill="var(--primary)" rx="4" 
                                                     />
-                                                    <text x={x + barWidth / 2} y={188} textAnchor="middle" fill="var(--text-muted)" fontSize="10" fontWeight="700">
+                                                    <text x={x + barWidth / 2} y={188} textAnchor="middle" fill="var(--text-muted)" fontSize="10" fontWeight="600">
                                                         {e.name.substring(0, 8)}..
                                                     </text>
-                                                    <text x={x + barWidth / 2} y={y - 6} textAnchor="middle" fill="var(--text-main)" fontSize="10" fontWeight="800">
+                                                    <text x={x + barWidth / 2} y={y - 6} textAnchor="middle" fill="var(--text-main)" fontSize="10" fontWeight="600">
                                                         {e.attendees}
                                                     </text>
                                                 </g>
@@ -1022,7 +1027,7 @@ export const ReportsPage: React.FC = () => {
                 {/* Quick Export Options Card */}
                 <Grid item xs={12} lg={5}>
                     <GlassCard sx={{ p: 3.5, height: '100%', display: 'flex', flexDirection: 'column', border: '1px solid var(--border-light)', background: 'var(--bg-card)' }}>
-                        <Typography variant="h6" sx={{ fontWeight: 800, mb: 1, display: 'flex', alignItems: 'center', gap: 1, color: 'var(--text-main)' }}>
+                        <Typography variant="h6" sx={{ fontWeight: 600, mb: 1, display: 'flex', alignItems: 'center', gap: 1, color: 'var(--text-main)' }}>
                             <Download sx={{ color: 'var(--accent-gold)' }} /> Quick Export Reports
                         </Typography>
                         <Typography variant="body2" sx={{ color: 'var(--text-muted)', mb: 3 }}>
@@ -1034,7 +1039,7 @@ export const ReportsPage: React.FC = () => {
                                 fullWidth
                                 startIcon={<PictureAsPdf />}
                                 onClick={handleExportPDF}
-                                sx={{ py: 1.5, borderRadius: '10px', fontWeight: 800, fontSize: '0.92rem' }}
+                                sx={{ py: 1.5, borderRadius: '10px', fontWeight: 600, fontSize: '0.92rem' }}
                             >
                                 Export Official PDF Report
                             </GradientButton>
@@ -1048,7 +1053,7 @@ export const ReportsPage: React.FC = () => {
                                     color: 'var(--text-main)',
                                     py: 1.4,
                                     borderRadius: '10px',
-                                    fontWeight: 700,
+                                    fontWeight: 600,
                                     textTransform: 'none',
                                     '&:hover': { bgcolor: 'var(--paper)', borderColor: 'var(--primary)' }
                                 }}
@@ -1065,7 +1070,7 @@ export const ReportsPage: React.FC = () => {
                                     color: 'var(--text-main)',
                                     py: 1.4,
                                     borderRadius: '10px',
-                                    fontWeight: 700,
+                                    fontWeight: 600,
                                     textTransform: 'none',
                                     '&:hover': { bgcolor: 'var(--paper)', borderColor: 'var(--primary)' }
                                 }}
@@ -1081,7 +1086,7 @@ export const ReportsPage: React.FC = () => {
             <GlassCard sx={{ p: 0, overflow: 'hidden', border: '1px solid var(--border-light)', background: 'var(--bg-card)' }}>
                 <Box sx={{ px: 3, py: 2.5, borderBottom: '1px solid var(--border-light)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>
                     <Box>
-                        <Typography variant="h6" sx={{ fontWeight: 800, color: 'var(--text-main)' }}>
+                        <Typography variant="h6" sx={{ fontWeight: 600, color: 'var(--text-main)' }}>
                             {reportType === 'members' ? '📋 Detailed Member Analytics' : reportType === 'feedback' ? '💬 Student Feedback Reviews & Comments' : '📋 Detailed Event Performance Stats'}
                         </Typography>
                         <Typography variant="caption" sx={{ color: 'var(--text-muted)' }}>
@@ -1111,28 +1116,28 @@ export const ReportsPage: React.FC = () => {
                         <Table>
                             <TableHead sx={{ bgcolor: 'var(--paper)' }}>
                                 <TableRow>
-                                    <TableCell sx={{ fontWeight: 800, color: 'var(--text-main)' }}>Member Name</TableCell>
-                                    <TableCell sx={{ fontWeight: 800, color: 'var(--text-main)' }}>Join Date</TableCell>
-                                    <TableCell sx={{ fontWeight: 800, color: 'var(--text-main)' }}>Status</TableCell>
-                                    <TableCell sx={{ fontWeight: 800, color: 'var(--text-main)' }}>Events Attended</TableCell>
-                                    <TableCell sx={{ fontWeight: 800, color: 'var(--text-main)' }}>Club Role</TableCell>
+                                    <TableCell sx={{ fontWeight: 600, color: 'var(--text-main)' }}>Member Name</TableCell>
+                                    <TableCell sx={{ fontWeight: 600, color: 'var(--text-main)' }}>Join Date</TableCell>
+                                    <TableCell sx={{ fontWeight: 600, color: 'var(--text-main)' }}>Status</TableCell>
+                                    <TableCell sx={{ fontWeight: 600, color: 'var(--text-main)' }}>Events Attended</TableCell>
+                                    <TableCell sx={{ fontWeight: 600, color: 'var(--text-main)' }}>Club Role</TableCell>
                                 </TableRow>
                             </TableHead>
                             <TableBody>
                                 {filteredMembership.map((member, idx) => (
                                     <TableRow key={idx} hover sx={{ '&:last-child td, &:last-child th': { border: 0 } }}>
-                                        <TableCell sx={{ fontWeight: 700 }}>{member.name}</TableCell>
+                                        <TableCell sx={{ fontWeight: 600 }}>{member.name}</TableCell>
                                         <TableCell>{new Date(member.date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}</TableCell>
                                         <TableCell>
                                             <Chip 
                                                 label={member.status} 
                                                 size="small" 
                                                 color={member.status === 'Active' ? 'success' : 'default'}
-                                                sx={{ fontWeight: 700, borderRadius: '6px' }}
+                                                sx={{ fontWeight: 600, borderRadius: '6px' }}
                                             />
                                         </TableCell>
-                                        <TableCell sx={{ fontWeight: 800, color: 'var(--primary)' }}>{member.eventsAttended}</TableCell>
-                                        <TableCell sx={{ fontWeight: 700, color: 'var(--text-muted)' }}>{member.role}</TableCell>
+                                        <TableCell sx={{ fontWeight: 600, color: 'var(--accent-text)' }}>{member.eventsAttended}</TableCell>
+                                        <TableCell sx={{ fontWeight: 600, color: 'var(--text-muted)' }}>{member.role}</TableCell>
                                     </TableRow>
                                 ))}
                                 {filteredMembership.length === 0 && (
@@ -1150,23 +1155,23 @@ export const ReportsPage: React.FC = () => {
                         <Table>
                             <TableHead sx={{ bgcolor: 'var(--paper)' }}>
                                 <TableRow>
-                                    <TableCell sx={{ fontWeight: 800, color: 'var(--text-main)' }}>Event Name</TableCell>
-                                    <TableCell sx={{ fontWeight: 800, color: 'var(--text-main)' }}>Student Feedback Comment</TableCell>
-                                    <TableCell sx={{ fontWeight: 800, color: 'var(--text-main)' }}>Rating</TableCell>
-                                    <TableCell sx={{ fontWeight: 800, color: 'var(--text-main)' }}>Date Submitted</TableCell>
+                                    <TableCell sx={{ fontWeight: 600, color: 'var(--text-main)' }}>Event Name</TableCell>
+                                    <TableCell sx={{ fontWeight: 600, color: 'var(--text-main)' }}>Student Feedback Comment</TableCell>
+                                    <TableCell sx={{ fontWeight: 600, color: 'var(--text-main)' }}>Rating</TableCell>
+                                    <TableCell sx={{ fontWeight: 600, color: 'var(--text-main)' }}>Date Submitted</TableCell>
                                 </TableRow>
                             </TableHead>
                             <TableBody>
                                 {filteredFeedback.map((fb, idx) => (
                                     <TableRow key={idx} hover sx={{ '&:last-child td, &:last-child th': { border: 0 } }}>
-                                        <TableCell sx={{ fontWeight: 700, minWidth: 160 }}>{fb.name}</TableCell>
+                                        <TableCell sx={{ fontWeight: 600, minWidth: 160 }}>{fb.name}</TableCell>
                                         <TableCell sx={{ color: 'var(--text-main)', fontStyle: 'italic', maxWidth: 350 }}>
                                             "{fb.feedback}"
                                         </TableCell>
-                                        <TableCell sx={{ fontWeight: 800, minWidth: 140 }}>
+                                        <TableCell sx={{ fontWeight: 600, minWidth: 140 }}>
                                             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                                                 <Rating value={fb.rating} readOnly precision={0.1} size="small" />
-                                                <Typography variant="body2" sx={{ fontWeight: 800, color: '#f59e0b' }}>
+                                                <Typography variant="body2" sx={{ fontWeight: 600, color: '#B07A12' }}>
                                                     {fb.rating}
                                                 </Typography>
                                             </Box>
@@ -1188,24 +1193,24 @@ export const ReportsPage: React.FC = () => {
                         <Table>
                             <TableHead sx={{ bgcolor: 'var(--paper)' }}>
                                 <TableRow>
-                                    <TableCell sx={{ fontWeight: 800, color: 'var(--text-main)' }}>Event Name</TableCell>
-                                    <TableCell sx={{ fontWeight: 800, color: 'var(--text-main)' }}>Date Held</TableCell>
-                                    <TableCell sx={{ fontWeight: 800, color: 'var(--text-main)' }}>Recorded Attendees</TableCell>
-                                    <TableCell sx={{ fontWeight: 800, color: 'var(--text-main)' }}>Venue Capacity</TableCell>
-                                    <TableCell sx={{ fontWeight: 800, color: 'var(--text-main)' }}>Event Rating</TableCell>
+                                    <TableCell sx={{ fontWeight: 600, color: 'var(--text-main)' }}>Event Name</TableCell>
+                                    <TableCell sx={{ fontWeight: 600, color: 'var(--text-main)' }}>Date Held</TableCell>
+                                    <TableCell sx={{ fontWeight: 600, color: 'var(--text-main)' }}>Recorded Attendees</TableCell>
+                                    <TableCell sx={{ fontWeight: 600, color: 'var(--text-main)' }}>Venue Capacity</TableCell>
+                                    <TableCell sx={{ fontWeight: 600, color: 'var(--text-main)' }}>Event Rating</TableCell>
                                 </TableRow>
                             </TableHead>
                             <TableBody>
                                 {filteredAttendance.map((event, idx) => (
                                     <TableRow key={idx} hover sx={{ '&:last-child td, &:last-child th': { border: 0 } }}>
-                                        <TableCell sx={{ fontWeight: 700 }}>{event.name}</TableCell>
+                                        <TableCell sx={{ fontWeight: 600 }}>{event.name}</TableCell>
                                         <TableCell>{new Date(event.date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}</TableCell>
-                                        <TableCell sx={{ fontWeight: 800, color: 'var(--primary)' }}>{event.attendees}</TableCell>
+                                        <TableCell sx={{ fontWeight: 600, color: 'var(--accent-text)' }}>{event.attendees}</TableCell>
                                         <TableCell>{event.capacity}</TableCell>
                                         <TableCell>
                                             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                                                 <Rating value={event.rating} readOnly precision={0.1} size="small" />
-                                                <Typography variant="body2" sx={{ fontWeight: 800, color: '#f59e0b' }}>
+                                                <Typography variant="body2" sx={{ fontWeight: 600, color: '#B07A12' }}>
                                                     {event.rating}
                                                 </Typography>
                                             </Box>

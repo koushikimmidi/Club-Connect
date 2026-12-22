@@ -13,7 +13,7 @@ import { GlassCard } from '../shared/DesignSystem';
 import { PageLoader } from '../shared/PageLoader';
 
 const LETTERS = ['A', 'B', 'C', 'D'];
-const OPTION_COLORS = ['#ef4444', '#3b82f6', '#f59e0b', '#10b981'];
+const OPTION_COLORS = ['#B42318', '#A3133F', '#B07A12', '#2F7A52'];
 const blankQuestion = (): QuizQuestion => ({ text: '', options: [{ text: '' }, { text: '' }, { text: '' }, { text: '' }], points: 10 });
 
 /** A small "add / change / remove image" control used for questions and options. */
@@ -112,12 +112,12 @@ export const QuizStudio: React.FC = () => {
         <Box sx={{ maxWidth: 1000, mx: 'auto' }}>
             <Button startIcon={<ArrowBack />} onClick={() => navigate(-1)} sx={{ textTransform: 'none', mb: 1 }}>Back</Button>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 3, flexWrap: 'wrap' }}>
-                <Box sx={{ width: 48, height: 48, borderRadius: '14px', display: 'grid', placeItems: 'center', background: 'var(--sun-soft)', border: '2px solid var(--ink)' }}><QuizIcon /></Box>
+                <Box sx={{ width: 48, height: 48, borderRadius: '14px', display: 'grid', placeItems: 'center', background: 'var(--sun-soft)', border: '1px solid var(--line-strong)' }}><QuizIcon /></Box>
                 <Box sx={{ flex: 1, minWidth: 0 }}>
-                    <Typography variant="h4" sx={{ fontWeight: 800, fontSize: { xs: '1.5rem', sm: '2rem' } }}>Live quiz</Typography>
+                    <Typography variant="h4" sx={{ fontWeight: 600, fontSize: { xs: '1.5rem', sm: '2rem' } }}>Live quiz</Typography>
                     <Typography sx={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>{event?.name || 'Event'} · {event?.clubName}</Typography>
                 </Box>
-                {!editing && <Button variant="contained" onClick={newQuiz} sx={{ textTransform: 'none', fontWeight: 800 }}>New quiz</Button>}
+                {!editing && <Button variant="contained" onClick={newQuiz} sx={{ textTransform: 'none', fontWeight: 600 }}>New quiz</Button>}
             </Box>
 
             {error && <Alert severity="error" onClose={() => setError('')} sx={{ mb: 2 }}>{error}</Alert>}
@@ -138,7 +138,7 @@ export const QuizStudio: React.FC = () => {
                         {editing.questions.map((q, i) => (
                             <Box key={i} sx={{ p: 2, borderRadius: '16px', border: '2px solid var(--border-light)', background: 'var(--paper)' }}>
                                 <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5, mb: 1.5 }}>
-                                    <Chip label={`Q${i + 1}`} sx={{ fontWeight: 800, mt: 1 }} />
+                                    <Chip label={`Q${i + 1}`} sx={{ fontWeight: 600, mt: 1 }} />
                                     <TextField fullWidth multiline label="Question (text, an image, or both)" value={q.text} onChange={(e) => patchQ(i, { text: e.target.value })} inputProps={{ maxLength: 300 }} />
                                     <Box sx={{ mt: 1 }}><ImagePick url={q.imageUrl} folder={folder} onChange={(url) => patchQ(i, { imageUrl: url })} /></Box>
                                     <TextField type="number" label="Points" value={q.points} onChange={(e) => patchQ(i, { points: Number(e.target.value) })} inputProps={{ min: 1, max: 1000 }} sx={{ width: 96, flexShrink: 0 }} />
@@ -147,12 +147,12 @@ export const QuizStudio: React.FC = () => {
                                     {q.options.map((o, k) => {
                                         const right = editing.answers[i] === k;
                                         return (
-                                            <Box key={k} sx={{ display: 'flex', alignItems: 'center', gap: 1, p: 1, borderRadius: '12px', border: `2px solid ${right ? '#16a34a' : 'var(--border-light)'}`, background: right ? 'rgba(22,163,74,0.08)' : 'var(--bg-card)' }}>
-                                                <Box sx={{ width: 28, height: 28, borderRadius: '8px', display: 'grid', placeItems: 'center', color: '#fff', fontWeight: 800, background: OPTION_COLORS[k], flexShrink: 0 }}>{LETTERS[k]}</Box>
+                                            <Box key={k} sx={{ display: 'flex', alignItems: 'center', gap: 1, p: 1, borderRadius: '12px', border: `2px solid ${right ? '#2F7A52' : 'var(--border-light)'}`, background: right ? 'rgba(22,163,74,0.08)' : 'var(--bg-card)' }}>
+                                                <Box sx={{ width: 28, height: 28, borderRadius: '8px', display: 'grid', placeItems: 'center', color: '#fff', fontWeight: 600, background: OPTION_COLORS[k], flexShrink: 0 }}>{LETTERS[k]}</Box>
                                                 <TextField variant="standard" fullWidth placeholder={`Option ${LETTERS[k]} (text or image)`} value={o.text} onChange={(e) => patchOpt(i, k, { text: e.target.value })} inputProps={{ maxLength: 150 }} />
                                                 <ImagePick compact url={o.imageUrl} folder={folder} onChange={(url) => patchOpt(i, k, { imageUrl: url })} />
                                                 <Tooltip title="Right answer">
-                                                    <Radio checked={right} onChange={() => setEditing({ ...editing, answers: editing.answers.map((a, j) => (j === i ? k : a)) })} inputProps={{ 'aria-label': `Option ${LETTERS[k]} is the right answer` }} sx={{ color: '#16a34a', '&.Mui-checked': { color: '#16a34a' } }} />
+                                                    <Radio checked={right} onChange={() => setEditing({ ...editing, answers: editing.answers.map((a, j) => (j === i ? k : a)) })} inputProps={{ 'aria-label': `Option ${LETTERS[k]} is the right answer` }} sx={{ color: '#2F7A52', '&.Mui-checked': { color: '#2F7A52' } }} />
                                                 </Tooltip>
                                             </Box>
                                         );
@@ -164,28 +164,28 @@ export const QuizStudio: React.FC = () => {
 
                     <Box sx={{ display: 'flex', gap: 1, justifyContent: 'flex-end', mt: 3, flexWrap: 'wrap' }}>
                         <Button onClick={() => setEditing(null)} disabled={saving} sx={{ textTransform: 'none' }}>Cancel</Button>
-                        <Button variant="outlined" startIcon={<Save />} onClick={() => save(false)} disabled={saving} sx={{ textTransform: 'none', fontWeight: 700 }}>Save quiz</Button>
-                        <Button variant="contained" startIcon={saving ? <CircularProgress size={16} color="inherit" /> : <PlayArrow />} onClick={() => save(true)} disabled={saving} sx={{ textTransform: 'none', fontWeight: 800 }}>Save & host now</Button>
+                        <Button variant="outlined" startIcon={<Save />} onClick={() => save(false)} disabled={saving} sx={{ textTransform: 'none', fontWeight: 600 }}>Save quiz</Button>
+                        <Button variant="contained" startIcon={saving ? <CircularProgress size={16} color="inherit" /> : <PlayArrow />} onClick={() => save(true)} disabled={saving} sx={{ textTransform: 'none', fontWeight: 600 }}>Save & host now</Button>
                     </Box>
                 </GlassCard>
             ) : quizzes.length === 0 ? (
                 <GlassCard sx={{ p: 4, textAlign: 'center' }}>
-                    <Typography sx={{ fontWeight: 800, mb: 0.5 }}>No quizzes for this event yet</Typography>
+                    <Typography sx={{ fontWeight: 600, mb: 0.5 }}>No quizzes for this event yet</Typography>
                     <Typography sx={{ color: 'var(--text-muted)', mb: 2 }}>Make a quick quiz on what was covered. Students join from their phones, and the top two get badges.</Typography>
-                    <Button variant="contained" onClick={newQuiz} sx={{ textTransform: 'none', fontWeight: 800 }}>Create a quiz</Button>
+                    <Button variant="contained" onClick={newQuiz} sx={{ textTransform: 'none', fontWeight: 600 }}>Create a quiz</Button>
                 </GlassCard>
             ) : (
                 <Stack spacing={1.5}>
                     {quizzes.map((q) => (
                         <GlassCard key={q.quizId} sx={{ p: 2, display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
                             <Box sx={{ flex: 1, minWidth: 200 }}>
-                                <Typography sx={{ fontWeight: 800 }}>{q.title}</Typography>
+                                <Typography sx={{ fontWeight: 600 }}>{q.title}</Typography>
                                 <Typography sx={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{q.questions.length} questions · {q.secondsPerQuestion}s each{q.winner ? ` · Winner: ${q.winner.name}` : ''}</Typography>
                             </Box>
                             <Chip size="small" label={q.status === 'LIVE' ? 'Live now' : q.status === 'ENDED' ? 'Finished' : 'Draft'} color={q.status === 'LIVE' ? 'error' : q.status === 'ENDED' ? 'default' : 'primary'} />
                             {q.status !== 'LIVE' && <Tooltip title="Edit"><IconButton aria-label={`Edit ${q.title}`} onClick={() => editQuiz(q)}><Edit fontSize="small" /></IconButton></Tooltip>}
-                            {q.status !== 'LIVE' && <Tooltip title="Delete"><IconButton aria-label={`Delete ${q.title}`} onClick={async () => { if (window.confirm(`Delete "${q.title}"?`)) { await deleteQuiz(q.quizId); load(); } }} sx={{ color: '#dc2626' }}><DeleteOutline fontSize="small" /></IconButton></Tooltip>}
-                            <Button variant="contained" startIcon={<PlayArrow />} onClick={() => navigate(`/quiz/${q.quizId}/host`)} sx={{ textTransform: 'none', fontWeight: 800 }}>
+                            {q.status !== 'LIVE' && <Tooltip title="Delete"><IconButton aria-label={`Delete ${q.title}`} onClick={async () => { if (window.confirm(`Delete "${q.title}"?`)) { await deleteQuiz(q.quizId); load(); } }} sx={{ color: '#B42318' }}><DeleteOutline fontSize="small" /></IconButton></Tooltip>}
+                            <Button variant="contained" startIcon={<PlayArrow />} onClick={() => navigate(`/quiz/${q.quizId}/host`)} sx={{ textTransform: 'none', fontWeight: 600 }}>
                                 {q.status === 'LIVE' ? 'Open host screen' : q.status === 'ENDED' ? 'Results' : 'Host'}
                             </Button>
                         </GlassCard>

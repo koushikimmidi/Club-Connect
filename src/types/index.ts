@@ -181,6 +181,8 @@ export interface Event {
   requestedVenueName?: string;
   /** Set when an officer saves (finalises) attendance. */
   attendanceSavedAt?: Timestamp;
+  /** 'CALENDAR_PDF' when added from the yearly activities calendar (deadline and venue decided later). */
+  scheduleSource?: 'CALENDAR_PDF';
 }
 
 export interface RSVP {

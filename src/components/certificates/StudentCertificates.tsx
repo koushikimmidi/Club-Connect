@@ -71,8 +71,8 @@ export const StudentCertificates: React.FC = () => {
         <Box>
             {/* Header */}
             <Box sx={{ mb: 4 }}>
-                <Typography variant="h4" sx={{ fontWeight: 800, mb: 0.5, display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                    <CertificateIcon sx={{ color: 'var(--primary)', fontSize: '2.5rem' }} /> Certificates
+                <Typography variant="h4" sx={{ fontWeight: 600, mb: 0.5, display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                    <CertificateIcon sx={{ color: 'var(--accent-text)', fontSize: '2.5rem' }} /> Certificates
                 </Typography>
                 <Typography sx={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
                     View, share, and download your earned event participation certificates.
@@ -106,15 +106,15 @@ export const StudentCertificates: React.FC = () => {
                                         transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
                                         '&:hover': {
                                             transform: 'translateY(-6px)',
-                                            boxShadow: '0 12px 24px rgba(91,63,255,0.12)',
-                                            borderColor: 'rgba(91,63,255,0.25)',
+                                            boxShadow: '0 12px 24px rgba(163, 19, 63,0.12)',
+                                            borderColor: 'rgba(163, 19, 63,0.25)',
                                         }
                                     }}
                                 >
                                     {/* Certificate Preview Placeholder */}
                                     <Box sx={{
                                         height: 180,
-                                        background: 'linear-gradient(135deg, rgba(91,63,255,0.05) 0%, rgba(245,165,36,0.1) 100%)',
+                                        background: 'linear-gradient(135deg, rgba(163, 19, 63,0.05) 0%, rgba(245,165,36,0.1) 100%)',
                                         display: 'flex',
                                         alignItems: 'center',
                                         justifyContent: 'center',
@@ -122,14 +122,14 @@ export const StudentCertificates: React.FC = () => {
                                         borderBottom: '1px solid var(--border-light)',
                                         overflow: 'hidden'
                                     }}>
-                                        <CertificateIcon sx={{ fontSize: '4.5rem', color: 'rgba(91,63,255,0.25)' }} />
+                                        <CertificateIcon sx={{ fontSize: '4.5rem', color: 'rgba(163, 19, 63,0.25)' }} />
                                         
                                         <Box sx={{
                                             position: 'absolute',
                                             bottom: 12,
                                             right: 16,
                                             fontSize: '0.68rem',
-                                            fontWeight: 700,
+                                            fontWeight: 600,
                                             letterSpacing: '1px',
                                             textTransform: 'uppercase',
                                             color: 'var(--accent-gold)',
@@ -145,10 +145,10 @@ export const StudentCertificates: React.FC = () => {
                                         <Typography sx={{
                                             position: 'absolute',
                                             fontSize: '0.8rem',
-                                            fontWeight: 800,
+                                            fontWeight: 600,
                                             opacity: 0.15,
                                             transform: 'rotate(-15deg)',
-                                            color: 'var(--primary)',
+                                            color: 'var(--accent-text)',
                                             userSelect: 'none',
                                             textTransform: 'uppercase',
                                             letterSpacing: '2px'
@@ -159,7 +159,7 @@ export const StudentCertificates: React.FC = () => {
 
                                     {/* Info */}
                                     <Box sx={{ p: 3, flexGrow: 1, display: 'flex', flexDirection: 'column' }}>
-                                        <Typography variant="h6" sx={{ fontWeight: 700, fontSize: '1.05rem', color: 'var(--text-main)', mb: 1, lineHeight: 1.35 }}>
+                                        <Typography variant="h6" sx={{ fontWeight: 600, fontSize: '1.05rem', color: 'var(--text-main)', mb: 1, lineHeight: 1.35 }}>
                                             {title}
                                         </Typography>
                                         
@@ -231,7 +231,7 @@ export const StudentCertificates: React.FC = () => {
                             backdropFilter: 'blur(10px)'
                         }}>
                             <CertificateIcon sx={{ fontSize: '4rem', color: 'var(--text-dim)', mb: 2 }} />
-                            <Typography variant="h6" sx={{ fontWeight: 700, color: 'var(--text-main)', mb: 1 }}>
+                            <Typography variant="h6" sx={{ fontWeight: 600, color: 'var(--text-main)', mb: 1 }}>
                                 No Certificates Yet
                             </Typography>
                             <Typography sx={{ color: 'var(--text-muted)', fontSize: '0.88rem', mb: 3, maxWidth: 450, mx: 'auto' }}>

@@ -11,8 +11,8 @@ import { CLUB_CATEGORIES, normalizeClubCategory } from '../../utils/clubCategori
 import { clubLogo } from '../../utils/eventUtils';
 
 const CATEGORY_COLORS: Record<string, string> = {
-    tech: '#5b3fff', technology: '#5b3fff', technical: '#5b3fff', sports: '#059669', cultural: '#7c3aed',
-    academic: '#f5a524', social: '#ec4899', arts: '#f59e0b', dance: '#ff6b5c', default: '#5b3fff',
+    tech: '#A3133F', technology: '#A3133F', technical: '#A3133F', sports: '#2F7A52', cultural: '#A3133F',
+    academic: '#B07A12', social: '#D5587A', arts: '#B07A12', dance: '#E891A8', default: '#A3133F',
 };
 
 const CATEGORIES = ['All', ...CLUB_CATEGORIES];
@@ -105,8 +105,8 @@ export const ClubDiscovery: React.FC = () => {
             {/* Header */}
             <Box sx={{ mb: 4, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: 2 }}>
                 <Box>
-                    <Typography variant="h4" sx={{ fontWeight: 800, mb: 0.5, display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                        <GroupsIcon sx={{ color: 'var(--primary)', fontSize: '2.5rem' }} /> Explore Clubs
+                    <Typography variant="h4" sx={{ fontWeight: 600, mb: 0.5, display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                        <GroupsIcon sx={{ color: 'var(--accent-text)', fontSize: '2.5rem' }} /> Explore Clubs
                     </Typography>
                     <Typography sx={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
                         Discover interest groups, join campus communities, and participate in active events.
@@ -149,7 +149,7 @@ export const ClubDiscovery: React.FC = () => {
                                 color: active ? 'white' : 'var(--text-secondary)',
                                 '&:hover': {
                                     borderColor: 'var(--primary)',
-                                    bgcolor: active ? 'var(--primary)' : 'rgba(91,63,255,0.05)',
+                                    bgcolor: active ? 'var(--primary)' : 'rgba(163, 19, 63,0.05)',
                                     color: active ? 'white' : 'var(--primary)'
                                 }
                             }}
@@ -188,8 +188,8 @@ export const ClubDiscovery: React.FC = () => {
                                         transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
                                         '&:hover': {
                                             transform: 'translateY(-6px)',
-                                            boxShadow: '0 12px 24px rgba(91,63,255,0.12)',
-                                            borderColor: 'rgba(91,63,255,0.25)',
+                                            boxShadow: '0 12px 24px rgba(163, 19, 63,0.12)',
+                                            borderColor: 'rgba(163, 19, 63,0.25)',
                                             '& .club-avatar': {
                                                 transform: 'scale(1.08)',
                                                 boxShadow: `0 6px 12px ${color}40`
@@ -221,15 +221,16 @@ export const ClubDiscovery: React.FC = () => {
                                                     width: 48, height: 48,
                                                     background: `${color}18`,
                                                     color,
-                                                    fontWeight: 800, fontSize: '1.2rem',
-                                                    border: `2px solid ${color}30`,
+                                                    fontWeight: 600, fontSize: '1.2rem',
+                                                    border: `1px solid ${color}30`,
+                                                    ':root[data-theme="dark"] &': { color: 'var(--ink)' },
                                                     transition: 'all 0.3s ease'
                                                 }}
                                             >
                                                 {(club.name || '?')[0]}
                                             </Avatar>
                                             <Box sx={{ flex: 1, minWidth: 0 }}>
-                                                <Typography noWrap sx={{ fontWeight: 700, fontSize: '1rem', color: 'var(--text-main)' }}>
+                                                <Typography noWrap sx={{ fontWeight: 600, fontSize: '1rem', color: 'var(--text-main)' }}>
                                                     {club.name || 'Unnamed Club'}
                                                 </Typography>
                                                 <Badge color="primary">{club.category || 'Uncategorized'}</Badge>
@@ -237,7 +238,7 @@ export const ClubDiscovery: React.FC = () => {
                                         </Box>
 
                                         {club.showcase?.tagline && (
-                                            <Typography noWrap sx={{ color: 'var(--primary)', fontStyle: 'italic', fontSize: '0.78rem', fontWeight: 600, mb: 1 }}>
+                                            <Typography noWrap sx={{ color: 'var(--accent-text)', fontStyle: 'italic', fontSize: '0.78rem', fontWeight: 600, mb: 1 }}>
                                                 "{club.showcase.tagline}"
                                             </Typography>
                                         )}
@@ -297,10 +298,10 @@ export const ClubDiscovery: React.FC = () => {
                                                 sx={{ 
                                                     flex: 1.5,
                                                     bgcolor: 'rgba(5, 150, 105, 0.08) !important', 
-                                                    color: '#059669 !important',
+                                                    color: '#2F7A52 !important',
                                                     border: '1px solid rgba(5, 150, 105, 0.25)',
                                                     borderRadius: '8px',
-                                                    fontWeight: 700,
+                                                    fontWeight: 600,
                                                     fontSize: '0.85rem',
                                                     textTransform: 'none'
                                                 }}

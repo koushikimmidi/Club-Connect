@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import { collection, getDocs, query, where } from 'firebase/firestore';
 import { db } from '../../services/firebase';
 
-const glow = keyframes`0%,100%{box-shadow:4px 4px 0 var(--ink)}50%{box-shadow:4px 4px 0 var(--ink),0 0 0 6px rgba(239,68,68,.25)}`;
+const glow = keyframes`0%,100%{box-shadow:var(--shadow-card)}50%{box-shadow:var(--shadow-card),0 0 0 6px rgba(239,68,68,.25)}`;
 const pulse = keyframes`0%,100%{opacity:1}50%{opacity:.35}`;
 const REFRESH_MS = 2 * 60 * 1000;
 
@@ -49,19 +49,19 @@ export const LiveQuizNow: React.FC<{ clubIds: string[]; eventIds: string[] }> = 
     return (
         <Box sx={{ mb: 3, display: 'flex', flexDirection: 'column', gap: 1.5 }}>
             {quizzes.map((q) => (
-                <Box key={q.id} sx={{ display: 'flex', alignItems: 'center', gap: 2, p: 2, borderRadius: '16px', border: '2px solid var(--ink)', background: 'var(--coral-soft)', animation: `${glow} 1.6s ease-in-out infinite`, flexWrap: 'wrap' }}>
-                    <Box sx={{ width: 48, height: 48, borderRadius: '12px', display: 'grid', placeItems: 'center', background: 'var(--bg-card)', border: '2px solid var(--ink)', flexShrink: 0 }}><QuizIcon /></Box>
+                <Box key={q.id} sx={{ display: 'flex', alignItems: 'center', gap: 2, p: 2, borderRadius: '16px', border: '1px solid var(--line-strong)', background: 'var(--coral-soft)', animation: `${glow} 1.6s ease-in-out infinite`, flexWrap: 'wrap' }}>
+                    <Box sx={{ width: 48, height: 48, borderRadius: '12px', display: 'grid', placeItems: 'center', background: 'var(--bg-card)', border: '1px solid var(--line-strong)', flexShrink: 0 }}><QuizIcon /></Box>
                     <Box sx={{ flex: 1, minWidth: 180 }}>
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8, mb: 0.3 }}>
-                            <Box sx={{ width: 8, height: 8, borderRadius: '50%', background: '#ef4444', animation: `${pulse} 1.2s ease-in-out infinite` }} />
-                            <Typography sx={{ fontSize: '0.7rem', fontWeight: 800, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Live quiz now</Typography>
+                            <Box sx={{ width: 8, height: 8, borderRadius: '50%', background: '#B42318', animation: `${pulse} 1.2s ease-in-out infinite` }} />
+                            <Typography sx={{ fontSize: '0.7rem', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Live quiz now</Typography>
                         </Box>
-                        <Typography sx={{ fontWeight: 800 }}>{q.title}</Typography>
+                        <Typography sx={{ fontWeight: 600 }}>{q.title}</Typography>
                         <Typography sx={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
                             {[q.clubName, q.eventName].filter(Boolean).join(' · ')}. The top two win badges.
                         </Typography>
                     </Box>
-                    <Button variant="contained" onClick={() => navigate(`/quiz/${q.id}`)} sx={{ textTransform: 'none', fontWeight: 800 }}>Join quiz</Button>
+                    <Button variant="contained" onClick={() => navigate(`/quiz/${q.id}`)} sx={{ textTransform: 'none', fontWeight: 600 }}>Join quiz</Button>
                 </Box>
             ))}
         </Box>

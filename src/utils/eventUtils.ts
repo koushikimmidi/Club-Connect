@@ -1,4 +1,5 @@
 import { Event, EventStatus } from '../types';
+import { CAMPUS_CLUB_ID } from './calendarImportHelpers';
 
 /**
  * Safely converts Firestore Timestamp, Date, or timestamp string/number to milliseconds.
@@ -119,3 +120,16 @@ export function clubLogo(club?: { logo?: string; photoUrl?: string } | null): st
   try { host = new URL(url).hostname; } catch { return url; } // relative or data URLs are fine as they are
   return host === 'via.placeholder.com' ? undefined : url;
 }
+
+/**
+ * Events the admin added from the yearly activities calendar PDF. They appear in the Event calendar,
+ * not in the Upcoming / Ongoing / Completed lists or dashboard suggestions (those stay for club-created events).
+ */
+export const isYearlyCalendarEvent = (event: Partial<Event> | null | undefined): boolean =>
+  (event as any)?.scheduleSource === 'CALENDAR_PDF';
+
+/**
+ * Events run by Student Affairs (the admin) rather than by a club, such as Yoga Day. There is no club to join:
+ * every student can register, and only admins manage them.
+ */
+export const isCampusEvent = (event: Partial<Event> | null | undefined): boolean => event?.clubId === CAMPUS_CLUB_ID;

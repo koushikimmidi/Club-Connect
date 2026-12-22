@@ -52,7 +52,7 @@ export const StudentCheckIn: React.FC<{ event: Event; userId: string; studentNam
             </Box>
 
             <Dialog open={mode !== 'none'} onClose={() => setMode('none')} fullWidth maxWidth="xs">
-                <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontWeight: 800 }}>
+                <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontWeight: 600 }}>
                     {mode === 'myqr' ? 'Show this to an officer' : 'Scan the event QR'}
                     <IconButton onClick={() => setMode('none')}><Close /></IconButton>
                 </DialogTitle>
@@ -62,7 +62,7 @@ export const StudentCheckIn: React.FC<{ event: Event; userId: string; studentNam
                             <Box sx={{ display: 'inline-block', p: 2, bgcolor: 'var(--bg-card)', borderRadius: '16px' }}>
                                 <QRCodeSVG value={studentQRValue(userId)} size={240} level="M" />
                             </Box>
-                            <Typography sx={{ fontWeight: 700, mt: 1.5 }}>{studentName}</Typography>
+                            <Typography sx={{ fontWeight: 600, mt: 1.5 }}>{studentName}</Typography>
                             <Typography sx={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{event.name}</Typography>
                             <Typography sx={{ fontSize: '0.75rem', color: 'var(--text-muted)', mt: 1 }}>
                                 Turn your screen brightness up for faster scanning.

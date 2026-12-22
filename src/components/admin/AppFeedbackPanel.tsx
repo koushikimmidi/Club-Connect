@@ -30,8 +30,8 @@ export const AppFeedbackPanel: React.FC = () => {
     return (
         <GlassCard sx={{ p: { xs: 2, sm: 3 } }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2, flexWrap: 'wrap', gap: 1 }}>
-                <Typography variant="h6" sx={{ fontWeight: 800, display: 'flex', alignItems: 'center', gap: 1 }}>
-                    <Feedback sx={{ color: 'var(--primary)' }} /> Reports from users
+                <Typography variant="h6" sx={{ fontWeight: 600, display: 'flex', alignItems: 'center', gap: 1 }}>
+                    <Feedback sx={{ color: 'var(--accent-text)' }} /> Reports from users
                     {status === 'NEW' && items && items.length > 0 && <Chip size="small" color="warning" label={items.length} />}
                 </Typography>
                 <Box sx={{ display: 'flex', gap: 1 }}>

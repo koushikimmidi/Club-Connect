@@ -98,7 +98,7 @@ export const UserProfilePage: React.FC = () => {
             onChange={(_, v) => setSettingsTab(v)}
             variant="scrollable"
             allowScrollButtonsMobile
-            sx={{ mb: 3, '& .MuiTab-root': { fontWeight: 800, textTransform: 'none', fontSize: '0.95rem' } }}
+            sx={{ mb: 3, '& .MuiTab-root': { fontWeight: 600, textTransform: 'none', fontSize: '0.95rem' } }}
         >
             <Tab value="personal" label="Personal settings" />
             {!isAdminUser && <Tab value="club" label="Club settings" />}
@@ -111,7 +111,7 @@ export const UserProfilePage: React.FC = () => {
         return (
             <Box>
                 <Box sx={{ maxWidth: 1100, mx: 'auto' }}>
-                    <Typography variant="h3" sx={{ fontWeight: 800, mb: 1 }}>Settings</Typography>
+                    <Typography variant="h3" sx={{ fontWeight: 600, mb: 1 }}>Settings</Typography>
                     {staffTabs}
                 </Box>
                 {settingsTab === 'club' && <ClubSettings />}
@@ -283,15 +283,15 @@ export const UserProfilePage: React.FC = () => {
     return (
         <Box sx={{ maxWidth: 800, mx: 'auto', py: 2 }}>
             <Box sx={{ mb: 4 }}>
-                <Typography variant="h3" sx={{ fontWeight: 800, mb: 1 }}>Settings</Typography>
+                <Typography variant="h3" sx={{ fontWeight: 600, mb: 1 }}>Settings</Typography>
                 {staffTabs}
             </Box>
 
             <Stack spacing={4}>
                 {/* Profile Section */}
                 <GlassCard>
-                    <Typography variant="h5" sx={{ fontWeight: 700, mb: 4, display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                        <Person sx={{ color: 'var(--primary)' }} />
+                    <Typography variant="h5" sx={{ fontWeight: 600, mb: 4, display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                        <Person sx={{ color: 'var(--accent-text)' }} />
                         Profile Information
                     </Typography>
 
@@ -304,11 +304,11 @@ export const UserProfilePage: React.FC = () => {
                                     width: 100,
                                     height: 100,
                                     mb: 1.5,
-                                    border: '2px solid var(--ink)',
+                                    border: '1px solid var(--line-strong)',
                                     bgcolor: 'var(--coral)',
                                     color: 'var(--ink)',
                                     fontFamily: 'var(--font-display)',
-                                    fontWeight: 800,
+                                    fontWeight: 600,
                                     fontSize: '2rem',
                                 }}
                             >
@@ -336,8 +336,8 @@ export const UserProfilePage: React.FC = () => {
                                     fontWeight: 600,
                                     '&:hover': {
                                         borderColor: 'var(--primary)',
-                                        color: 'var(--primary)',
-                                        background: 'rgba(91,63,255,0.04)',
+                                        color: 'var(--accent-text)',
+                                        background: 'rgba(163, 19, 63,0.04)',
                                     }
                                 }}
                             >
@@ -346,7 +346,7 @@ export const UserProfilePage: React.FC = () => {
                         </Box>
 
                         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
-                            <Typography variant="h5" sx={{ fontWeight: 800 }}>
+                            <Typography variant="h5" sx={{ fontWeight: 600 }}>
                                 {user.profile?.firstName || ''} {user.profile?.lastName || ''}
                             </Typography>
                             {user.profile?.collegeId && (
@@ -367,13 +367,13 @@ export const UserProfilePage: React.FC = () => {
                             <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', mt: 1 }}>
                                 {user.createdAt && (
                                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.6, fontSize: '0.75rem', color: 'var(--text-muted)', bgcolor: 'rgba(0,0,0,0.03)', px: 1.2, py: 0.4, borderRadius: '6px' }}>
-                                        <CalendarToday sx={{ fontSize: '0.85rem', color: 'var(--primary)' }} />
+                                        <CalendarToday sx={{ fontSize: '0.85rem', color: 'var(--accent-text)' }} />
                                         <span>Joined: {user.createdAt.toDate ? user.createdAt.toDate().toLocaleDateString() : new Date(user.createdAt as any).toLocaleDateString()}</span>
                                     </Box>
                                 )}
                                 {user.lastLogin && (
                                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.6, fontSize: '0.75rem', color: 'var(--text-muted)', bgcolor: 'rgba(0,0,0,0.03)', px: 1.2, py: 0.4, borderRadius: '6px' }}>
-                                        <AccessTime sx={{ fontSize: '0.85rem', color: '#059669' }} />
+                                        <AccessTime sx={{ fontSize: '0.85rem', color: '#2F7A52' }} />
                                         <span>Last Signed In: {user.lastLogin.toDate ? user.lastLogin.toDate().toLocaleString([], { dateStyle: 'short', timeStyle: 'short' }) : new Date(user.lastLogin as any).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}</span>
                                     </Box>
                                 )}
@@ -486,8 +486,8 @@ export const UserProfilePage: React.FC = () => {
 
                 {/* Account Security */}
                 <GlassCard>
-                    <Typography variant="h5" sx={{ fontWeight: 700, mb: 4, display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                        <Lock sx={{ color: 'var(--primary)' }} />
+                    <Typography variant="h5" sx={{ fontWeight: 600, mb: 4, display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                        <Lock sx={{ color: 'var(--accent-text)' }} />
                         Account Security
                     </Typography>
 
@@ -549,7 +549,7 @@ export const UserProfilePage: React.FC = () => {
                 <GlassCard>
                     <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 2 }}>
                         <Box>
-                            <Typography variant="h5" sx={{ fontWeight: 700 }}>Appearance</Typography>
+                            <Typography variant="h5" sx={{ fontWeight: 600 }}>Appearance</Typography>
                             <Typography variant="body2" sx={{ color: 'var(--text-muted)' }}>Dark mode for the whole site. Saved to your account, so it follows you to other devices.</Typography>
                         </Box>
                         <Switch checked={isDark} onChange={(e) => setDark(e.target.checked)} inputProps={{ 'aria-label': 'Dark mode' }} />
@@ -558,8 +558,8 @@ export const UserProfilePage: React.FC = () => {
 
                 {/* Notification Preferences */}
                 <GlassCard>
-                    <Typography variant="h5" sx={{ fontWeight: 700, mb: 3, display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                        <Notifications sx={{ color: 'var(--primary)' }} />
+                    <Typography variant="h5" sx={{ fontWeight: 600, mb: 3, display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                        <Notifications sx={{ color: 'var(--accent-text)' }} />
                         Notification Preferences
                     </Typography>
 
@@ -603,8 +603,8 @@ export const UserProfilePage: React.FC = () => {
 
                 {/* Privacy Settings */}
                 <GlassCard>
-                    <Typography variant="h5" sx={{ fontWeight: 700, mb: 3, display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                        <Shield sx={{ color: 'var(--primary)' }} />
+                    <Typography variant="h5" sx={{ fontWeight: 600, mb: 3, display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                        <Shield sx={{ color: 'var(--accent-text)' }} />
                         Privacy Settings
                     </Typography>
 

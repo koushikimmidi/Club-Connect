@@ -59,8 +59,8 @@ export const QuizPlay: React.FC = () => {
     return (
         <Box sx={{ maxWidth: 760, mx: 'auto' }}>
             <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 1, mb: 1.5, flexWrap: 'wrap' }}>
-                <Typography sx={{ fontWeight: 800, fontSize: '1.3rem', flex: 1 }}>{quiz.title}</Typography>
-                {joined && quiz.status !== 'DRAFT' && <Typography sx={{ fontWeight: 800 }}>{myScore?.points || 0} pts{myRank >= 0 ? ` · #${myRank + 1}` : ''}</Typography>}
+                <Typography sx={{ fontWeight: 600, fontSize: '1.3rem', flex: 1 }}>{quiz.title}</Typography>
+                {joined && quiz.status !== 'DRAFT' && <Typography sx={{ fontWeight: 600 }}>{myScore?.points || 0} pts{myRank >= 0 ? ` · #${myRank + 1}` : ''}</Typography>}
             </Box>
             {error && <Alert severity="warning" onClose={() => setError('')} sx={{ mb: 2 }}>{error}</Alert>}
 
@@ -68,23 +68,23 @@ export const QuizPlay: React.FC = () => {
                 {quiz.status === 'DRAFT' && (
                     <Box sx={{ textAlign: 'center', py: 6 }}>
                         <HourglassTop sx={{ fontSize: 48, color: 'var(--text-muted)' }} />
-                        <Typography sx={{ fontWeight: 800, mt: 1 }}>The quiz hasn't opened yet.</Typography>
+                        <Typography sx={{ fontWeight: 600, mt: 1 }}>The quiz hasn't opened yet.</Typography>
                         <Typography sx={{ color: 'var(--text-muted)' }}>Keep this page open: it starts here automatically.</Typography>
                     </Box>
                 )}
 
                 {quiz.status === 'LIVE' && !joined && (
                     <Box sx={{ textAlign: 'center', py: 6 }}>
-                        <Typography sx={{ fontWeight: 800, fontSize: '1.5rem', mb: 1 }}>{quiz.clubName} · {quiz.eventName}</Typography>
+                        <Typography sx={{ fontWeight: 600, fontSize: '1.5rem', mb: 1 }}>{quiz.clubName} · {quiz.eventName}</Typography>
                         <Typography sx={{ color: 'var(--text-muted)', mb: 3 }}>{quiz.questions.length} questions · {quiz.secondsPerQuestion}s each. Top two win badges.</Typography>
-                        <Button size="large" variant="contained" startIcon={<Login />} onClick={join} sx={{ textTransform: 'none', fontWeight: 800, px: 4 }}>Join the quiz</Button>
+                        <Button size="large" variant="contained" startIcon={<Login />} onClick={join} sx={{ textTransform: 'none', fontWeight: 600, px: 4 }}>Join the quiz</Button>
                     </Box>
                 )}
 
                 {quiz.status === 'LIVE' && joined && quiz.phase === 'lobby' && (
                     <Box sx={{ textAlign: 'center', py: 6 }}>
                         <Box sx={{ fontSize: 56, animation: `${pulse} 1.4s ease-in-out infinite` }} aria-hidden="true">🎯</Box>
-                        <Typography sx={{ fontWeight: 800, fontSize: '1.4rem', mt: 1 }}>You're in!</Typography>
+                        <Typography sx={{ fontWeight: 600, fontSize: '1.4rem', mt: 1 }}>You're in!</Typography>
                         <Typography sx={{ color: 'var(--text-muted)' }}>Waiting for the host to start…</Typography>
                     </Box>
                 )}
@@ -93,15 +93,15 @@ export const QuizPlay: React.FC = () => {
                     <Box>
                         <Box sx={{ mb: 2 }}><Countdown total={quiz.secondsPerQuestion} left={quiz.secondsPerQuestion - elapsed} /></Box>
                         <QuestionCard quiz={quiz} index={idx} picked={picked[idx] ?? null} onPick={answer} disabled={picked[idx] !== undefined || elapsed >= quiz.secondsPerQuestion} />
-                        {picked[idx] !== undefined && <Typography sx={{ mt: 2, textAlign: 'center', fontWeight: 700, color: 'var(--text-muted)' }}>Answer locked in. Waiting for the others…</Typography>}
+                        {picked[idx] !== undefined && <Typography sx={{ mt: 2, textAlign: 'center', fontWeight: 600, color: 'var(--text-muted)' }}>Answer locked in. Waiting for the others…</Typography>}
                     </Box>
                 )}
 
                 {quiz.status === 'LIVE' && joined && quiz.phase === 'reveal' && (
                     <Box>
-                        <Box sx={{ textAlign: 'center', mb: 2, color: gotIt ? '#16a34a' : '#dc2626' }}>
+                        <Box sx={{ textAlign: 'center', mb: 2, color: gotIt ? '#2F7A52' : '#B42318' }}>
                             {gotIt ? <CheckCircle sx={{ fontSize: 56 }} /> : <Cancel sx={{ fontSize: 56 }} />}
-                            <Typography sx={{ fontWeight: 800, fontSize: '1.4rem' }}>
+                            <Typography sx={{ fontWeight: 600, fontSize: '1.4rem' }}>
                                 {picked[idx] === undefined ? 'Time\'s up!' : gotIt ? `Correct! +${quiz.questions[idx]?.points || 0}` : 'Not this time'}
                             </Typography>
                         </Box>
@@ -114,7 +114,7 @@ export const QuizPlay: React.FC = () => {
                 {quiz.status === 'ENDED' && (
                     <Box>
                         {(quiz.winner?.uid === user?.userId || quiz.runnerUp?.uid === user?.userId) && (
-                            <Alert severity="success" sx={{ mb: 2, fontWeight: 700 }}>
+                            <Alert severity="success" sx={{ mb: 2, fontWeight: 600 }}>
                                 {quiz.winner?.uid === user?.userId ? 'You won! 🏆' : 'You came second! 🥈'} Your badge is in Badges & Certificates.
                             </Alert>
                         )}

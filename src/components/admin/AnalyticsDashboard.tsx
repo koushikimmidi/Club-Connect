@@ -31,7 +31,7 @@ const ChartCard: React.FC<{ title: string; subtitle?: string; children: React.Re
 const Stat: React.FC<{ label: string; value: string | number; hint?: string }> = ({ label, value, hint }) => (
     <GlassCard sx={{ p: 2, height: '100%' }}>
         <Typography sx={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 600 }}>{label}</Typography>
-        <Typography sx={{ fontSize: '1.7rem', fontWeight: 800, lineHeight: 1.2 }}>{value}</Typography>
+        <Typography sx={{ fontSize: '1.7rem', fontWeight: 600, lineHeight: 1.2 }}>{value}</Typography>
         {hint && <Typography sx={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>{hint}</Typography>}
     </GlassCard>
 );
@@ -188,7 +188,7 @@ export const AnalyticsDashboard: React.FC<{ demoSummary?: AnalyticsSummary }> = 
         return (
             <GlassCard sx={{ p: 4, textAlign: 'center' }}>
                 <Insights sx={{ fontSize: '2.5rem', color: 'var(--text-muted)' }} />
-                <Typography sx={{ fontWeight: 700, mt: 1 }}>No analytics yet</Typography>
+                <Typography sx={{ fontWeight: 600, mt: 1 }}>No analytics yet</Typography>
                 <Typography sx={{ color: 'var(--text-muted)', fontSize: '0.88rem', mb: 2 }}>
                     The Worker builds analytics every night at 02:00 IST.
                 </Typography>
@@ -309,7 +309,7 @@ export const AnalyticsDashboard: React.FC<{ demoSummary?: AnalyticsSummary }> = 
                     {derived.lowShow.map((e) => (
                         <Box key={e.eventId} sx={{ display: 'flex', justifyContent: 'space-between', py: 0.6, borderBottom: '1px solid var(--border-light)' }}>
                             <Typography sx={{ fontSize: '0.85rem' }}>{e.name} <span style={{ color: 'var(--text-muted)' }}>· {e.clubName}</span></Typography>
-                            <Typography sx={{ fontSize: '0.85rem', fontWeight: 700 }}>{e.rate}% <span style={{ fontWeight: 400, color: 'var(--text-muted)' }}>({e.attended}/{e.registered})</span></Typography>
+                            <Typography sx={{ fontSize: '0.85rem', fontWeight: 600 }}>{e.rate}% <span style={{ fontWeight: 400, color: 'var(--text-muted)' }}>({e.attended}/{e.registered})</span></Typography>
                         </Box>
                     ))}
                 </GlassCard>
@@ -350,7 +350,7 @@ export const AnalyticsDashboard: React.FC<{ demoSummary?: AnalyticsSummary }> = 
                                     <Box key={c.clubId} sx={{ display: 'flex', alignItems: 'center', gap: 1, py: 0.6, borderBottom: '1px solid var(--border-light)' }}>
                                         <Typography sx={{ width: 22, fontSize: '0.75rem', color: 'var(--text-muted)' }}>{i + 1}</Typography>
                                         <Typography sx={{ flex: 1, fontSize: '0.85rem' }}>{c.name}{c.isSubClub ? ' (sub-club)' : ''}</Typography>
-                                        <Typography sx={{ fontSize: '0.85rem', fontWeight: 700 }}>{c.members}</Typography>
+                                        <Typography sx={{ fontSize: '0.85rem', fontWeight: 600 }}>{c.members}</Typography>
                                         <Typography sx={{ width: 48, textAlign: 'right', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
                                             {delta === null ? '' : delta > 0 ? `▲ ${delta}` : delta < 0 ? `▼ ${-delta}` : '–'}
                                         </Typography>

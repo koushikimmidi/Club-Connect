@@ -117,6 +117,34 @@ async function notifyVenueConfirmed(booking: Booking, venueName: string, start: 
   }
 }
 
+/** After an admin moves an event: the club manager, whoever booked it and registered students get the new venue. */
+async function notifyVenueChanged(eventId: string, clubId: string, name: string, place: string, start: Date, adminId: string, bookedBy?: string) {
+  const [clubSnap, regs] = await Promise.all([
+    clubId ? getDoc(doc(db, 'clubs', clubId)) : Promise.resolve(null),
+    getDocs(query(collection(db, 'eventRegistrations'), where('eventId', '==', eventId), limit(5000))),
+  ]);
+  const ids = new Set<string>();
+  const managerId = (clubSnap?.data() as any)?.managerId as string | undefined;
+  if (managerId) ids.add(managerId);
+  if (bookedBy) ids.add(bookedBy);
+  regs.docs.forEach((d) => {
+    const r = d.data() as any;
+    if (r.studentId && ['CONFIRMED', 'WAITLISTED'].includes(r.status)) ids.add(r.studentId);
+  });
+  ids.delete(adminId);
+  const message = place ? `"${name}" will now be held at ${place} (${fmt(start)}).` : `The venue of "${name}" (${fmt(start)}) is not decided yet. You'll see it on the event page once it is set.`;
+  const list = Array.from(ids);
+  for (let i = 0; i < list.length; i += 450) {
+    const batch = writeBatch(db);
+    list.slice(i, i + 450).forEach((userId) => batch.set(doc(collection(db, 'notifications')), {
+      userId, type: NotificationType.EVENT_UPDATED, title: `Venue changed: ${name}`, message,
+      data: { link: `/events/${eventId}`, eventId, ...(clubId ? { clubId } : {}) },
+      isRead: false, createdAt: Timestamp.now(), retryCount: 0,
+    }));
+    await batch.commit();
+  }
+}
+
 async function notifyAdmins(title: string, message: string, data: Record<string, string>) {
   try {
     const admins = await userRepository.getUsersByRole(UserRole.ADMINISTRATOR);
@@ -180,6 +208,8 @@ export class VenueBookingService {
     requestedBy: string;
     expectedAttendees?: number;
     kind?: 'EVENT' | 'CLUB';
+    /** Admins only (enforced by the rules): book the venue outright instead of leaving a request to approve. */
+    confirmed?: boolean;
   }): Promise<Booking> {
     const { venueId, clubId, title, start, end, requestedBy, expectedAttendees } = params;
     const eventId = params.eventId || '';
@@ -209,7 +239,8 @@ export class VenueBookingService {
       expectedAttendees: expectedAttendees || 0,
       startTime: Timestamp.fromDate(start),
       endTime: Timestamp.fromDate(end),
-      status: BookingStatus.PENDING,
+      status: params.confirmed ? BookingStatus.CONFIRMED : BookingStatus.PENDING,
+      ...(params.confirmed ? { reviewedBy: requestedBy, reviewedAt: Timestamp.now() } : {}),
       createdAt: Timestamp.now(),
       kind,
       slotKeys: keys,
@@ -233,6 +264,10 @@ export class VenueBookingService {
     }
 
     const booking = { bookingId: bookingRef.id, ...data } as Booking;
+    if (params.confirmed) {
+      if (eventId) await updateDoc(doc(db, 'events', eventId), { venueStatus: 'APPROVED', venueId, location: check.venue.name, requestedVenueName: check.venue.name });
+      return booking;
+    }
     if (eventId) {
       // The venue isn't shown to students until an admin approves it.
       await updateDoc(doc(db, 'events', eventId), { venueStatus: 'PENDING', requestedVenueName: check.venue.name, location: '' }).catch(() => undefined);
@@ -243,6 +278,94 @@ export class VenueBookingService {
       { bookingId: booking.bookingId, venueId, link: '/admin/venues' }
     );
     return booking;
+  }
+
+  /**
+   * Admin: save an event's details together with its venue. The event, its booking and the 30-minute slot locks
+   * change in ONE transaction, so a refused venue changes nothing and the old venue is freed only if the new one is
+   * taken. `venue` is a listed venue, a free-text place (no booking), or null to keep the current venue; keeping it
+   * while the time changes moves the booking along. Throws VenueConflictError (with alternatives) if it's taken.
+   */
+  async saveEventAsAdmin(params: {
+    event: { eventId: string; clubId: string };
+    details: Record<string, any>;
+    title: string;
+    start: Date;
+    end: Date;
+    timeChanged: boolean;
+    venue: { venueId: string } | { place: string } | null;
+    adminId: string;
+    expectedAttendees?: number;
+  }): Promise<void> {
+    const { event, details, title, start, end, timeChanged, venue, adminId, expectedAttendees } = params;
+    const eventRef = doc(db, 'events', event.eventId);
+    if (!venue && !timeChanged) {
+      await updateDoc(eventRef, details);
+      return;
+    }
+    const active = (await this.getBookingsForEvent(event.eventId))
+      .filter((b) => b.status === BookingStatus.PENDING || b.status === BookingStatus.CONFIRMED)
+      .sort((a, b) => (a.status === b.status ? 0 : a.status === BookingStatus.CONFIRMED ? -1 : 1));
+    const current = active[0] as Booking | undefined;
+    const venueId = venue ? ('venueId' in venue ? venue.venueId : '') : current?.venueId || '';
+    if (!venue && !venueId) { // nothing booked, so there is no booking to move
+      await updateDoc(eventRef, details);
+      return;
+    }
+
+    let venueName = '';
+    if (venueId) {
+      if (end.getTime() - start.getTime() > MAX_BOOKING_MS) throw new Error('A venue can be booked for at most 2 days at a time.');
+      const check = await this.checkAvailability(venueId, start, end, expectedAttendees);
+      if (!check.venue) throw new Error('Venue not found.');
+      if (!check.venue.isAvailable) throw new VenueConflictError(`${check.venue.name} is not open for bookings.`, [], check.alternatives);
+      const others = check.conflicts.filter((b) => !active.some((a) => a.bookingId === b.bookingId));
+      if (others.length) throw new VenueConflictError(`${check.venue.name} is already booked at that time.`, others, check.alternatives);
+      venueName = check.venue.name;
+    }
+    const place = venue && 'place' in venue ? venue.place : venueName;
+    const keys = venueId ? slotKeys(venueId, start, end) : [];
+    const own = new Set(active.map((b) => b.bookingId));
+    const oldKeys = active.flatMap((b) => b.slotKeys || []);
+    const bookingRef = current ? doc(db, 'bookings', current.bookingId) : doc(collection(db, 'bookings'));
+    // An admin choosing a venue confirms it; only moving the time leaves a waiting request waiting.
+    const status = venue ? BookingStatus.CONFIRMED : current!.status;
+
+    try {
+      await runTransaction(db, async (tx) => {
+        const all = Array.from(new Set([...keys, ...oldKeys]));
+        const snaps = await Promise.all(all.map((k) => tx.get(doc(db, 'venueLocks', k))));
+        // The kept locks must belong to the booking we keep; an extra booking's locks can't be handed over.
+        const holder = new Map(all.map((k, i) => [k, snaps[i].exists() ? String((snaps[i].data() as any).bookingId) : '']));
+        if (keys.some((k) => holder.get(k) && !own.has(holder.get(k)!))) throw new Error('SLOT_TAKEN');
+        tx.update(eventRef, venue ? {
+          ...details, venueId, location: place, requestedVenueName: venueName, venueStatus: venueId ? 'APPROVED' : 'NONE',
+        } : details);
+        if (venueId) {
+          const slot = {
+            venueId, title, startTime: Timestamp.fromDate(start), endTime: Timestamp.fromDate(end), status, slotKeys: keys,
+            expectedAttendees: expectedAttendees || 0,
+            ...(venue ? { reviewedBy: adminId, reviewedAt: Timestamp.now() } : {}),
+          };
+          if (current) tx.update(bookingRef, slot);
+          else tx.set(bookingRef, { ...slot, eventId: event.eventId, clubId: event.clubId, requestedBy: adminId, kind: 'EVENT', createdAt: Timestamp.now() });
+        }
+        active.filter((b) => !venueId || b !== current).forEach((b) => tx.update(doc(db, 'bookings', b.bookingId), { status: BookingStatus.CANCELLED }));
+        oldKeys.filter((k) => !keys.includes(k) && own.has(holder.get(k) || '')).forEach((k) => tx.delete(doc(db, 'venueLocks', k)));
+        keys.filter((k) => !holder.get(k)).forEach((k) => tx.set(doc(db, 'venueLocks', k), {
+          venueId, slot: Number(k.slice(venueId.length + 1)), bookingId: bookingRef.id, createdAt: Timestamp.now(),
+        }));
+      });
+    } catch (e: any) {
+      if (e?.message !== 'SLOT_TAKEN') throw e;
+      const again = await this.checkAvailability(venueId, start, end, expectedAttendees);
+      throw new VenueConflictError(`${venueName} is already booked at that time.`, again.conflicts, again.alternatives);
+    }
+    if (venue) {
+      audit('VENUE_CHANGED', 'EVENT', event.eventId, `Changed the venue of "${title}" to ${place || 'not decided'}`);
+      notifyVenueChanged(event.eventId, event.clubId, title, place, start, adminId, current?.requestedBy)
+        .catch((e) => console.warn('Venue change notifications failed:', e));
+    }
   }
 
   /** Bookings requested by a club (newest first), for the Club Details status list. */

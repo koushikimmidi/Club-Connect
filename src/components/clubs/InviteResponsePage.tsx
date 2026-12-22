@@ -55,16 +55,16 @@ export const InviteResponsePage: React.FC = () => {
 
     return (
         <Box sx={{ maxWidth: 560, mx: 'auto', mt: { xs: 1, md: 4 } }}>
-            <Box sx={{ background: 'var(--bg-card)', border: '2px solid var(--ink)', borderRadius: '20px', boxShadow: 'var(--pop-shadow-lg)', p: { xs: 3, sm: 4 }, textAlign: 'center' }}>
-                <Box sx={{ width: 64, height: 64, mx: 'auto', mb: 2, borderRadius: '18px', border: '2px solid var(--ink)', background: 'var(--sun)', display: 'grid', placeItems: 'center' }}>
+            <Box sx={{ background: 'var(--bg-card)', border: '1px solid var(--line-strong)', borderRadius: '20px', boxShadow: 'var(--pop-shadow-lg)', p: { xs: 3, sm: 4 }, textAlign: 'center' }}>
+                <Box sx={{ width: 64, height: 64, mx: 'auto', mb: 2, borderRadius: '18px', border: '1px solid var(--line-strong)', background: 'var(--sun)', display: 'grid', placeItems: 'center' }}>
                     <Groups sx={{ fontSize: 34 }} />
                 </Box>
                 {loading ? <CircularProgress /> : !invite ? (
                     <Alert severity="error">{error}</Alert>
                 ) : done ? (
                     <>
-                        {done === 'accepted' ? <CheckCircle sx={{ fontSize: 48, color: '#1fa89f' }} /> : <HighlightOff sx={{ fontSize: 48, color: 'var(--coral)' }} />}
-                        <Typography variant="h5" sx={{ fontWeight: 800, mt: 1 }}>
+                        {done === 'accepted' ? <CheckCircle sx={{ fontSize: 48, color: '#2F7A52' }} /> : <HighlightOff sx={{ fontSize: 48, color: 'var(--coral-ink)' }} />}
+                        <Typography variant="h5" sx={{ fontWeight: 600, mt: 1 }}>
                             {done === 'accepted' ? `You're now ${ROLE_LABELS[invite.role]} of ${invite.clubName}` : 'Invitation declined'}
                         </Typography>
                         <Typography sx={{ color: 'var(--text-muted)', mt: 1, mb: 3 }}>
@@ -78,8 +78,8 @@ export const InviteResponsePage: React.FC = () => {
                     </>
                 ) : (
                     <>
-                        <Typography sx={{ fontSize: '0.8rem', fontWeight: 800, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--text-muted)' }}>Club invitation</Typography>
-                        <Typography variant="h5" sx={{ fontWeight: 800, mt: 0.5 }}>
+                        <Typography sx={{ fontSize: '0.8rem', fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--text-muted)' }}>Club invitation</Typography>
+                        <Typography variant="h5" sx={{ fontWeight: 600, mt: 0.5 }}>
                             {ROLE_LABELS[invite.role]} of {invite.clubName}
                         </Typography>
                         <Typography sx={{ color: 'var(--text-secondary)', mt: 1 }}>

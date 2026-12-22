@@ -96,7 +96,7 @@ export const AttendanceScannerDialog: React.FC<{ event: Event | null; officer: U
 
     return (
         <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm">
-            <DialogTitle sx={{ fontWeight: 800, display: 'flex', alignItems: 'center', gap: 1 }}>
+            <DialogTitle sx={{ fontWeight: 600, display: 'flex', alignItems: 'center', gap: 1 }}>
                 <Box sx={{ minWidth: 0 }}>
                     Attendance: {event?.name}
                     <Typography sx={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 600 }}>
@@ -108,7 +108,7 @@ export const AttendanceScannerDialog: React.FC<{ event: Event | null; officer: U
             <DialogContent>
                 {open && <QRScanner onScan={onScan} paused={busy} height={260} />}
                 {last && <Alert severity={last.ok ? 'success' : 'error'} sx={{ mt: 2 }}>{last.text}</Alert>}
-                <Typography sx={{ fontWeight: 800, mt: 2.5, mb: 1 }}>Scanned students</Typography>
+                <Typography sx={{ fontWeight: 600, mt: 2.5, mb: 1 }}>Scanned students</Typography>
                 {scanned.length === 0 ? (
                     <Typography sx={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>Nobody yet. Point the camera at a student's dashboard QR.</Typography>
                 ) : (
@@ -117,12 +117,12 @@ export const AttendanceScannerDialog: React.FC<{ event: Event | null; officer: U
                             <Box key={s.studentId} sx={{ display: 'flex', alignItems: 'center', gap: 1.2, p: 1, border: '2px solid var(--border-light)', borderRadius: '10px' }}>
                                 <Avatar sx={{ width: 30, height: 30, fontSize: '0.8rem', bgcolor: 'var(--indigo)' }}>{s.name[0]}</Avatar>
                                 <Box sx={{ flex: 1, minWidth: 0 }}>
-                                    <Typography noWrap sx={{ fontWeight: 700, fontSize: '0.88rem' }}>{s.name}</Typography>
+                                    <Typography noWrap sx={{ fontWeight: 600, fontSize: '0.88rem' }}>{s.name}</Typography>
                                     <Typography sx={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>{s.collegeId ? `ID ${s.collegeId}` : ''}</Typography>
                                 </Box>
-                                {s.status === 'present' && <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, color: '#1fa89f', fontWeight: 800, fontSize: '0.78rem' }}><CheckCircle fontSize="small" /> Present</Box>}
-                                {s.status === 'walkin' && <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, color: '#b07800', fontWeight: 800, fontSize: '0.78rem' }}><Warning fontSize="small" /> Walk-in</Box>}
-                                {s.status === 'already' && <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, color: 'var(--text-muted)', fontWeight: 800, fontSize: '0.78rem' }}><Info fontSize="small" /> Recorded</Box>}
+                                {s.status === 'present' && <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, color: '#2F7A52', fontWeight: 600, fontSize: '0.78rem' }}><CheckCircle fontSize="small" /> Present</Box>}
+                                {s.status === 'walkin' && <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, color: '#b07800', fontWeight: 600, fontSize: '0.78rem' }}><Warning fontSize="small" /> Walk-in</Box>}
+                                {s.status === 'already' && <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, color: 'var(--text-muted)', fontWeight: 600, fontSize: '0.78rem' }}><Info fontSize="small" /> Recorded</Box>}
                             </Box>
                         ))}
                     </Stack>

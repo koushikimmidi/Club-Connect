@@ -54,14 +54,14 @@ export const VenueManagement: React.FC = () => {
         <Box>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
                 <Box>
-                    <Typography variant="h5" sx={{ fontWeight: 700 }}>Venue Management</Typography>
+                    <Typography variant="h5" sx={{ fontWeight: 600 }}>Venue Management</Typography>
                     <Typography variant="body2" sx={{ color: 'var(--text-muted)', mt: 0.3 }}>
                         View and manage campus venues and their availability
                     </Typography>
                 </Box>
                 <Box sx={{ display: 'flex', gap: 1.5 }}>
                     <Tooltip title="Refresh">
-                        <IconButton onClick={fetchVenues} sx={{ color: 'var(--primary)' }}>
+                        <IconButton onClick={fetchVenues} sx={{ color: 'var(--accent-text)' }}>
                             <Refresh />
                         </IconButton>
                     </Tooltip>
@@ -88,10 +88,10 @@ export const VenueManagement: React.FC = () => {
                     <TableContainer>
                         <Table>
                             <TableHead>
-                                <TableRow sx={{ background: 'rgba(91,63,255,0.04)' }}>
+                                <TableRow sx={{ background: 'rgba(163, 19, 63,0.04)' }}>
                                     {['Venue Name', 'Location', 'Capacity', 'Equipment', 'Availability', 'Actions'].map(h => (
                                         <TableCell key={h} sx={{
-                                            fontWeight: 700, fontSize: '0.76rem', color: 'var(--text-muted)',
+                                            fontWeight: 600, fontSize: '0.76rem', color: 'var(--text-muted)',
                                             textTransform: 'uppercase', letterSpacing: '0.5px',
                                             borderBottom: '2px solid var(--border-light)', py: 1.5,
                                         }}>
@@ -104,7 +104,7 @@ export const VenueManagement: React.FC = () => {
                                 {venues.map(venue => (
                                     <TableRow
                                         key={venue.venueId}
-                                        sx={{ '&:hover': { background: 'rgba(91,63,255,0.03)' }, transition: 'background 0.15s' }}
+                                        sx={{ '&:hover': { background: 'rgba(163, 19, 63,0.03)' }, transition: 'background 0.15s' }}
                                     >
                                         <TableCell>
                                             <Typography sx={{ fontWeight: 600, fontSize: '0.88rem', color: 'var(--text-main)' }}>
@@ -131,11 +131,11 @@ export const VenueManagement: React.FC = () => {
                                         </TableCell>
                                         <TableCell>
                                             {venue.isAvailable ? (
-                                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, color: '#16a34a', fontSize: '0.82rem', fontWeight: 600 }}>
+                                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, color: '#2F7A52', fontSize: '0.82rem', fontWeight: 600 }}>
                                                     <CheckCircle sx={{ fontSize: '1rem' }} /> Available
                                                 </Box>
                                             ) : (
-                                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, color: '#dc2626', fontSize: '0.82rem', fontWeight: 600 }}>
+                                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, color: '#B42318', fontSize: '0.82rem', fontWeight: 600 }}>
                                                     <Cancel sx={{ fontSize: '1rem' }} /> Closed
                                                 </Box>
                                             )}
@@ -147,7 +147,7 @@ export const VenueManagement: React.FC = () => {
                                                     <IconButton
                                                         aria-label={`Delete ${venue.name}`}
                                                         onClick={() => setToDelete(venue)}
-                                                        sx={{ color: '#dc2626', border: '2px solid var(--ink)', borderRadius: '10px', width: 40, height: 40, background: 'var(--bg-card)', '&:hover': { background: 'rgba(220,38,38,0.08)' } }}
+                                                        sx={{ color: '#B42318', border: '1px solid var(--line-strong)', borderRadius: '10px', width: 40, height: 40, background: 'var(--bg-card)', '&:hover': { background: 'rgba(220,38,38,0.08)' } }}
                                                     >
                                                         <DeleteOutline fontSize="small" />
                                                     </IconButton>
@@ -164,7 +164,7 @@ export const VenueManagement: React.FC = () => {
             <VenueFormDialog open={formOpen} venue={editing} onClose={() => setFormOpen(false)} onSaved={fetchVenues} />
 
             <Dialog open={!!toDelete} onClose={() => !deleting && setToDelete(null)} maxWidth="xs" fullWidth>
-                <DialogTitle sx={{ fontWeight: 800 }}>Delete this venue?</DialogTitle>
+                <DialogTitle sx={{ fontWeight: 600 }}>Delete this venue?</DialogTitle>
                 <DialogContent>
                     <Typography>
                         <strong>{toDelete?.name}</strong>{toDelete?.location ? ` (${toDelete.location})` : ''} will be removed and can no longer be booked. This can't be undone.

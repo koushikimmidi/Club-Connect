@@ -61,7 +61,7 @@ export const ChallengeProgress: React.FC<{ engagement: Engagement; userId: strin
     return (
         <Box sx={{ mt: 1.5 }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 0.5 }}>
-                <Typography sx={{ fontSize: '0.8rem', fontWeight: 700 }}>
+                <Typography sx={{ fontSize: '0.8rem', fontWeight: 600 }}>
                     {progress === null ? 'Checking progress…' : `${value} / ${target} ${goal.eventType ? goal.eventType.toLowerCase() + 's' : 'events'} attended`}
                 </Typography>
                 {done && <Chip size="small" color="success" icon={<EmojiEvents />} label={completed ? 'Completed' : 'Goal reached!'} />}

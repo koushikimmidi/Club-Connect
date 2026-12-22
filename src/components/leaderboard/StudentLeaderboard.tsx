@@ -147,8 +147,8 @@ export const StudentLeaderboard: React.FC = () => {
         <Box>
             {/* Header */}
             <Box sx={{ mb: 4 }}>
-                <Typography variant="h4" sx={{ fontWeight: 800, mb: 0.5, display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                    <TrophyIcon sx={{ color: 'var(--primary)', fontSize: '2.5rem' }} /> Leaderboard
+                <Typography variant="h4" sx={{ fontWeight: 600, mb: 0.5, display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                    <TrophyIcon sx={{ color: 'var(--accent-text)', fontSize: '2.5rem' }} /> Leaderboard
                 </Typography>
                 <Typography sx={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
                     Compete with other campus students and climb the ranks by attending club events and earning badges!
@@ -182,7 +182,7 @@ export const StudentLeaderboard: React.FC = () => {
                             fontSize: '0.95rem',
                             color: 'var(--text-muted)',
                             '&.Mui-selected': {
-                                color: 'var(--primary)',
+                                color: 'var(--accent-text)',
                             }
                         }
                     }}
@@ -219,13 +219,13 @@ export const StudentLeaderboard: React.FC = () => {
                         ) : filteredLeaderboard.length > 0 ? (
                             <TableContainer>
                                 <Table>
-                                    <TableHead sx={{ bgcolor: 'rgba(91,63,255,0.04)' }}>
+                                    <TableHead sx={{ bgcolor: 'rgba(163, 19, 63,0.04)' }}>
                                         <TableRow>
-                                            <TableCell align="center" sx={{ fontWeight: 700, width: 80 }}>Rank</TableCell>
-                                            <TableCell sx={{ fontWeight: 700 }}>Student</TableCell>
-                                            <TableCell align="center" sx={{ fontWeight: 700 }}>Points</TableCell>
-                                            <TableCell align="center" sx={{ fontWeight: 700 }}>Badges</TableCell>
-                                            <TableCell align="center" sx={{ fontWeight: 700 }}>Events</TableCell>
+                                            <TableCell align="center" sx={{ fontWeight: 600, width: 80 }}>Rank</TableCell>
+                                            <TableCell sx={{ fontWeight: 600 }}>Student</TableCell>
+                                            <TableCell align="center" sx={{ fontWeight: 600 }}>Points</TableCell>
+                                            <TableCell align="center" sx={{ fontWeight: 600 }}>Badges</TableCell>
+                                            <TableCell align="center" sx={{ fontWeight: 600 }}>Events</TableCell>
                                         </TableRow>
                                     </TableHead>
                                     <TableBody>
@@ -247,7 +247,7 @@ export const StudentLeaderboard: React.FC = () => {
                                                         width: 30, height: 30,
                                                         borderRadius: '50%',
                                                         alignItems: 'center', justifyContent: 'center',
-                                                        fontWeight: 800,
+                                                        fontWeight: 600,
                                                         color: getRankColor(row.rank),
                                                         ...(row.rank <= 3 && {
                                                             bgcolor: `${getRankColor(row.rank)}18`,
@@ -266,7 +266,7 @@ export const StudentLeaderboard: React.FC = () => {
                                                         </Typography>
                                                     </Box>
                                                 </TableCell>
-                                                <TableCell align="center" sx={{ fontWeight: 700, color: 'var(--text-main)' }}>
+                                                <TableCell align="center" sx={{ fontWeight: 600, color: 'var(--text-main)' }}>
                                                     {row.points}
                                                 </TableCell>
                                                 <TableCell align="center">
@@ -325,13 +325,13 @@ export const StudentLeaderboard: React.FC = () => {
                                 {clubLeaderboard.length > 0 ? (
                                     <TableContainer>
                                         <Table>
-                                            <TableHead sx={{ bgcolor: 'rgba(91,63,255,0.04)' }}>
+                                            <TableHead sx={{ bgcolor: 'rgba(163, 19, 63,0.04)' }}>
                                                 <TableRow>
-                                                    <TableCell align="center" sx={{ fontWeight: 700, width: 80 }}>Rank</TableCell>
-                                                    <TableCell sx={{ fontWeight: 700 }}>Student</TableCell>
-                                                    <TableCell align="center" sx={{ fontWeight: 700 }}>Points</TableCell>
-                                                    <TableCell align="center" sx={{ fontWeight: 700 }}>Badges</TableCell>
-                                                    <TableCell align="center" sx={{ fontWeight: 700 }}>Events</TableCell>
+                                                    <TableCell align="center" sx={{ fontWeight: 600, width: 80 }}>Rank</TableCell>
+                                                    <TableCell sx={{ fontWeight: 600 }}>Student</TableCell>
+                                                    <TableCell align="center" sx={{ fontWeight: 600 }}>Points</TableCell>
+                                                    <TableCell align="center" sx={{ fontWeight: 600 }}>Badges</TableCell>
+                                                    <TableCell align="center" sx={{ fontWeight: 600 }}>Events</TableCell>
                                                 </TableRow>
                                             </TableHead>
                                             <TableBody>
@@ -353,7 +353,7 @@ export const StudentLeaderboard: React.FC = () => {
                                                                 width: 30, height: 30,
                                                                 borderRadius: '50%',
                                                                 alignItems: 'center', justifyContent: 'center',
-                                                                fontWeight: 800,
+                                                                fontWeight: 600,
                                                                 color: getRankColor(row.rank),
                                                                 ...(row.rank <= 3 && {
                                                                     bgcolor: `${getRankColor(row.rank)}18`,
@@ -372,7 +372,7 @@ export const StudentLeaderboard: React.FC = () => {
                                                                 </Typography>
                                                             </Box>
                                                         </TableCell>
-                                                        <TableCell align="center" sx={{ fontWeight: 700 }}>
+                                                        <TableCell align="center" sx={{ fontWeight: 600 }}>
                                                             {row.points}
                                                         </TableCell>
                                                         <TableCell align="center">
@@ -411,7 +411,7 @@ export const StudentLeaderboard: React.FC = () => {
                             backdropFilter: 'blur(10px)'
                         }}>
                             <GroupsIcon sx={{ fontSize: '4rem', color: 'var(--text-dim)', mb: 2 }} />
-                            <Typography variant="h6" sx={{ fontWeight: 700, color: 'var(--text-main)', mb: 1 }}>
+                            <Typography variant="h6" sx={{ fontWeight: 600, color: 'var(--text-main)', mb: 1 }}>
                                 No Clubs Joined
                             </Typography>
                             <Typography sx={{ color: 'var(--text-muted)', fontSize: '0.88rem', mb: 3, maxWidth: 450, mx: 'auto' }}>

@@ -126,8 +126,8 @@ export const BulkImportPanel: React.FC = () => {
 
     return (
         <GlassCard sx={{ p: 3, mt: 3 }}>
-            <Typography variant="h6" sx={{ fontWeight: 800, display: 'flex', alignItems: 'center', gap: 1, mb: 0.5 }}>
-                <CloudUpload sx={{ color: 'var(--primary)' }} /> Bulk import
+            <Typography variant="h6" sx={{ fontWeight: 600, display: 'flex', alignItems: 'center', gap: 1, mb: 0.5 }}>
+                <CloudUpload sx={{ color: 'var(--accent-text)' }} /> Bulk import
             </Typography>
             <Typography sx={{ fontSize: '0.85rem', color: 'var(--text-muted)', mb: 2 }}>
                 Load all clubs or venues from a spreadsheet saved as CSV (up to 500 rows). Presidents who have already signed up become club officers automatically.
@@ -152,12 +152,12 @@ export const BulkImportPanel: React.FC = () => {
                     </Box>
                     <TableContainer sx={{ maxHeight: 280 }}>
                         <Table size="small" stickyHeader>
-                            <TableHead><TableRow>{[...t.headers, ''].map((h) => <TableCell key={h} sx={{ fontWeight: 700 }}>{h}</TableCell>)}</TableRow></TableHead>
+                            <TableHead><TableRow>{[...t.headers, ''].map((h) => <TableCell key={h} sx={{ fontWeight: 600 }}>{h}</TableCell>)}</TableRow></TableHead>
                             <TableBody>
                                 {rows.slice(0, 100).map((r, i) => (
                                     <TableRow key={i} sx={{ bgcolor: r.error ? 'rgba(208,59,59,0.06)' : undefined }}>
                                         {t.headers.map((h) => <TableCell key={h} sx={{ fontSize: '0.8rem' }}>{r.values[h]}</TableCell>)}
-                                        <TableCell sx={{ fontSize: '0.75rem', color: '#d03b3b' }}>{r.error}</TableCell>
+                                        <TableCell sx={{ fontSize: '0.75rem', color: '#B42318' }}>{r.error}</TableCell>
                                     </TableRow>
                                 ))}
                             </TableBody>

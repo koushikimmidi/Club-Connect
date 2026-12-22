@@ -90,8 +90,8 @@ export const QuizHost: React.FC = () => {
         <Box sx={{ maxWidth: 1100, mx: 'auto' }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2, flexWrap: 'wrap' }}>
                 <Button startIcon={<ArrowBack />} onClick={() => navigate(`/officer/quiz/${quiz.eventId}`)} sx={{ textTransform: 'none' }}>Quizzes</Button>
-                <Typography sx={{ fontWeight: 800, fontSize: '1.3rem', flex: 1 }} noWrap>{quiz.title}</Typography>
-                <Chip icon={<Groups />} label={`${joined} joined`} sx={{ fontWeight: 700 }} />
+                <Typography sx={{ fontWeight: 600, fontSize: '1.3rem', flex: 1 }} noWrap>{quiz.title}</Typography>
+                <Chip icon={<Groups />} label={`${joined} joined`} sx={{ fontWeight: 600 }} />
                 {quiz.status === 'LIVE' && quiz.phase !== 'lobby' && (
                     <>
                         <Button variant="outlined" startIcon={<SkipNext />} onClick={advance} sx={{ textTransform: 'none' }}>Next</Button>
@@ -105,22 +105,22 @@ export const QuizHost: React.FC = () => {
                 {(quiz.status === 'DRAFT' || (quiz.status === 'LIVE' && quiz.phase === 'lobby')) && (
                     <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0,1fr)', md: '1fr auto' }, gap: 4, alignItems: 'center' }}>
                         <Box>
-                            <Typography sx={{ fontSize: '0.85rem', fontWeight: 800, color: 'var(--text-muted)', textTransform: 'uppercase' }}>{quiz.eventName}</Typography>
-                            <Typography sx={{ fontWeight: 800, fontSize: { xs: '1.8rem', md: '2.6rem' }, lineHeight: 1.1, my: 1 }}>{quiz.title}</Typography>
+                            <Typography sx={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-muted)', textTransform: 'uppercase' }}>{quiz.eventName}</Typography>
+                            <Typography sx={{ fontWeight: 600, fontSize: { xs: '1.8rem', md: '2.6rem' }, lineHeight: 1.1, my: 1 }}>{quiz.title}</Typography>
                             <Typography sx={{ color: 'var(--text-secondary)', mb: 2 }}>{quiz.questions.length} questions · {quiz.secondsPerQuestion} seconds each · winner and runner-up get badges.</Typography>
                             {quiz.status === 'DRAFT' ? (
-                                <Button size="large" variant="contained" onClick={open} sx={{ textTransform: 'none', fontWeight: 800 }}>Open the lobby</Button>
+                                <Button size="large" variant="contained" onClick={open} sx={{ textTransform: 'none', fontWeight: 600 }}>Open the lobby</Button>
                             ) : (
                                 <>
-                                    <Typography sx={{ mb: 2, fontWeight: 700 }}>Students: scan the code or open <Box component="span" sx={{ color: 'var(--indigo)' }}>{joinUrl.replace(/^https?:\/\//, '')}</Box>. Club members and registered students got a notification.</Typography>
-                                    <Button size="large" variant="contained" startIcon={<PlayArrow />} disabled={joined === 0} onClick={() => step('start', () => startQuestion(quiz.quizId, 0))} sx={{ textTransform: 'none', fontWeight: 800 }}>
+                                    <Typography sx={{ mb: 2, fontWeight: 600 }}>Students: scan the code or open <Box component="span" sx={{ color: 'var(--accent-text)' }}>{joinUrl.replace(/^https?:\/\//, '')}</Box>. Club members and registered students got a notification.</Typography>
+                                    <Button size="large" variant="contained" startIcon={<PlayArrow />} disabled={joined === 0} onClick={() => step('start', () => startQuestion(quiz.quizId, 0))} sx={{ textTransform: 'none', fontWeight: 600 }}>
                                         {joined === 0 ? 'Waiting for players…' : `Start with ${joined} player${joined === 1 ? '' : 's'}`}
                                     </Button>
                                 </>
                             )}
                         </Box>
                         {quiz.status === 'LIVE' && (
-                            <Box sx={{ p: 2, background: '#fff', borderRadius: '16px', border: '3px solid var(--ink)', justifySelf: 'center' }}>
+                            <Box sx={{ p: 2, background: '#fff', borderRadius: '16px', border: '1px solid var(--line-strong)', justifySelf: 'center' }}>
                                 <QRCodeSVG value={joinUrl} size={200} />
                             </Box>
                         )}
@@ -131,7 +131,7 @@ export const QuizHost: React.FC = () => {
                     <Box>
                         <Box sx={{ mb: 2 }}><Countdown total={quiz.secondsPerQuestion} left={left} /></Box>
                         <QuestionCard quiz={quiz} index={idx} big />
-                        <Typography sx={{ mt: 2, textAlign: 'center', fontWeight: 700, color: 'var(--text-muted)' }}>{answered} of {joined} answered</Typography>
+                        <Typography sx={{ mt: 2, textAlign: 'center', fontWeight: 600, color: 'var(--text-muted)' }}>{answered} of {joined} answered</Typography>
                     </Box>
                 )}
                 {quiz.status === 'LIVE' && quiz.phase === 'reveal' && (
@@ -140,7 +140,7 @@ export const QuizHost: React.FC = () => {
                 {quiz.status === 'LIVE' && quiz.phase === 'leaderboard' && (
                     <Box>
                         <Leaderboard scores={scores} />
-                        <Typography sx={{ mt: 2, textAlign: 'center', color: 'var(--text-muted)', fontWeight: 700 }}>Next question in {Math.max(0, Math.ceil(LEADERBOARD_SECONDS - elapsed))}…</Typography>
+                        <Typography sx={{ mt: 2, textAlign: 'center', color: 'var(--text-muted)', fontWeight: 600 }}>Next question in {Math.max(0, Math.ceil(LEADERBOARD_SECONDS - elapsed))}…</Typography>
                     </Box>
                 )}
                 {quiz.status === 'ENDED' && <Podium quiz={quiz} scores={scores} />}

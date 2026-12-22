@@ -25,18 +25,18 @@ import { ManageOngoingEvents } from '../officer/ManageOngoingEvents';
 import { ViewList, CalendarMonth } from '@mui/icons-material';
 import { ToggleButton, ToggleButtonGroup } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
-import { isEventStarted, isEventCompleted, isRegistrationClosed, venueLabel } from '../../utils/eventUtils';
+import { isEventStarted, isEventCompleted, isRegistrationClosed, venueLabel, isCampusEvent, isYearlyCalendarEvent } from '../../utils/eventUtils';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
-type TabId = 0 | 1 | 2 | 3; // 0=Upcoming, 3=Ongoing, 1=Registered, 2=Completed
+type TabId = 0 | 1 | 2 | 3 | 4; // 0=Upcoming, 3=Ongoing, 1=Registered, 2=Completed, 4=Event calendar (all events)
 
 const TYPE_COLORS: Record<string, string> = {
-    WORKSHOP: '#5b3fff',
-    HACKATHON: '#7c3aed',
-    SEMINAR: '#059669',
-    SOCIAL_GATHERING: '#ec4899',
-    MEETING: '#f5a524',
-    COMPETITION: '#dc2626',
+    WORKSHOP: '#A3133F',
+    HACKATHON: '#A3133F',
+    SEMINAR: '#2F7A52',
+    SOCIAL_GATHERING: '#D5587A',
+    MEETING: '#B07A12',
+    COMPETITION: '#B42318',
     CULTURAL: '#f97316',
     TECHNICAL: '#0891b2',
 };
@@ -73,12 +73,13 @@ interface UpcomingCardProps {
 }
 
 const UpcomingCard: React.FC<UpcomingCardProps> = ({ event, registeredIds, onRegister, registering, userRole, onEdit, onDelete, onCancel, onGetRSVP, joinedClubIds, onJoinClub, joiningClubId }) => {
-    const typeColor = TYPE_COLORS[event.type] || '#5b3fff';
+    const typeColor = TYPE_COLORS[event.type] || '#A3133F';
     const seats = remaining(event);
     const isRegistered = registeredIds.has(event.eventId);
     const isFull = seats === 0 && !isRegistered;
     const isLoading = registering === event.eventId;
-    const hasJoined = joinedClubIds.has(event.clubId);
+    const campus = isCampusEvent(event);
+    const hasJoined = campus || joinedClubIds.has(event.clubId); // campus events have no club to join
     const isStudent = userRole === UserRole.STUDENT;
     const isJoining = joiningClubId === event.clubId;
 
@@ -107,7 +108,7 @@ const UpcomingCard: React.FC<UpcomingCardProps> = ({ event, registeredIds, onReg
                         alignItems: 'center', justifyContent: 'center',
                         py: 2, flexShrink: 0, color: 'white',
                     }}>
-                        <Typography sx={{ fontWeight: 800, fontSize: '2rem', lineHeight: 1 }}>
+                        <Typography sx={{ fontWeight: 600, fontSize: '2rem', lineHeight: 1 }}>
                             {event.startTime.toDate().getDate()}
                         </Typography>
                         <Typography sx={{ fontWeight: 600, fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '1px' }}>
@@ -120,7 +121,7 @@ const UpcomingCard: React.FC<UpcomingCardProps> = ({ event, registeredIds, onReg
                 <Box sx={{ p: 2.5, flexGrow: 1, display: 'flex', flexDirection: { xs: 'column', md: 'row' }, gap: 2, alignItems: { md: 'flex-start' } }}>
                     <Box sx={{ flex: 1 }}>
                         <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1, mb: 0.8 }}>
-                            <Typography sx={{ fontWeight: 700, fontSize: '1rem', color: 'var(--text-main)' }}>
+                            <Typography sx={{ fontWeight: 600, fontSize: '1rem', color: 'var(--text-main)' }}>
                                 {event.name}
                             </Typography>
                             <Badge color="secondary">{event.type.replace('_', ' ')}</Badge>
@@ -128,7 +129,7 @@ const UpcomingCard: React.FC<UpcomingCardProps> = ({ event, registeredIds, onReg
                         </Box>
 
                         {event.clubName && (
-                            <Typography sx={{ fontSize: '0.82rem', color: 'var(--primary)', fontWeight: 600, mb: 0.8 }}>
+                            <Typography sx={{ fontSize: '0.82rem', color: 'var(--accent-text)', fontWeight: 600, mb: 0.8 }}>
                                 {event.clubName}
                             </Typography>
                         )}
@@ -144,7 +145,7 @@ const UpcomingCard: React.FC<UpcomingCardProps> = ({ event, registeredIds, onReg
                             <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, color: 'var(--text-muted)', fontSize: '0.8rem' }}>
                                 <LocationOn sx={{ fontSize: '0.9rem' }} /> {venueLabel(event, 'TBD')}
                             </Box>
-                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, color: seats > 10 ? '#16a34a' : seats > 0 ? '#d97706' : '#dc2626', fontSize: '0.8rem', fontWeight: 600 }}>
+                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, color: seats > 10 ? '#2F7A52' : seats > 0 ? '#9A6A0E' : '#B42318', fontSize: '0.8rem', fontWeight: 600 }}>
                                 <Groups sx={{ fontSize: '0.9rem' }} />
                                 {seats > 0 ? `${seats} seats left` : 'No seats available'} / {event.capacity} max
                             </Box>
@@ -161,12 +162,12 @@ const UpcomingCard: React.FC<UpcomingCardProps> = ({ event, registeredIds, onReg
 
                     <Box sx={{ flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: { xs: 'flex-start', md: 'flex-end' }, gap: 1.5, mt: { xs: 1, md: 0 } }}>
                         {/* Management Actions for Officers/Admins */}
-                        {(userRole === UserRole.CLUB_OFFICER || userRole === UserRole.ADMINISTRATOR) && (
+                        {((userRole === UserRole.CLUB_OFFICER && !campus) || userRole === UserRole.ADMINISTRATOR) && (
                             <Stack direction="row" spacing={1}>
                                 <IconButton 
                                     size="small" 
                                     onClick={() => onEdit?.(event)} 
-                                    sx={{ color: 'var(--primary)', bgcolor: 'rgba(91,63,255,0.05)', '&:hover': { bgcolor: 'rgba(91,63,255,0.1)' } }}
+                                    sx={{ color: 'var(--accent-text)', bgcolor: 'rgba(163, 19, 63,0.05)', '&:hover': { bgcolor: 'rgba(163, 19, 63,0.1)' } }}
                                     title="Edit Event"
                                 >
                                     <Edit sx={{ fontSize: '1.2rem' }} />
@@ -174,7 +175,7 @@ const UpcomingCard: React.FC<UpcomingCardProps> = ({ event, registeredIds, onReg
                                 <IconButton 
                                     size="small" 
                                     onClick={() => onDelete?.(event)} 
-                                    sx={{ color: '#ef4444', bgcolor: 'rgba(239,68,68,0.05)', '&:hover': { bgcolor: 'rgba(239,68,68,0.1)' } }}
+                                    sx={{ color: '#B42318', bgcolor: 'rgba(239,68,68,0.05)', '&:hover': { bgcolor: 'rgba(239,68,68,0.1)' } }}
                                     title="Delete Event"
                                 >
                                     <Delete sx={{ fontSize: '1.2rem' }} />
@@ -184,7 +185,7 @@ const UpcomingCard: React.FC<UpcomingCardProps> = ({ event, registeredIds, onReg
 
                         {isRegistered ? (
                             <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 1 }}>
-                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8, color: '#16a34a', fontSize: '0.85rem', fontWeight: 600 }}>
+                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8, color: '#2F7A52', fontSize: '0.85rem', fontWeight: 600 }}>
                                     <CheckCircle sx={{ fontSize: '1.1rem' }} /> Registered
                                 </Box>
                                 <Button
@@ -216,7 +217,7 @@ const UpcomingCard: React.FC<UpcomingCardProps> = ({ event, registeredIds, onReg
                                             variant="outlined"
                                             sx={{
                                                 textTransform: 'none',
-                                                fontWeight: 700,
+                                                fontWeight: 600,
                                                 fontSize: '0.78rem',
                                                 borderColor: 'var(--border-light)',
                                                 color: 'var(--text-muted)'
@@ -278,10 +279,10 @@ interface RegisteredCardProps {
 }
 
 const RegisteredCard: React.FC<RegisteredCardProps> = ({ event, rsvp, onCancel, cancelling }) => {
-    const typeColor = TYPE_COLORS[event.type] || '#5b3fff';
+    const typeColor = TYPE_COLORS[event.type] || '#A3133F';
     const isLoading = cancelling === rsvp.rsvpId;
 
-    const statusColor = rsvp.status === RSVPStatus.CONFIRMED ? '#16a34a' : rsvp.status === RSVPStatus.WAITLISTED ? '#d97706' : '#dc2626';
+    const statusColor = rsvp.status === RSVPStatus.CONFIRMED ? '#2F7A52' : rsvp.status === RSVPStatus.WAITLISTED ? '#9A6A0E' : '#B42318';
     const statusLabel = rsvp.status === RSVPStatus.CONFIRMED ? 'Confirmed' : rsvp.status === RSVPStatus.WAITLISTED ? 'Waitlisted' : 'Cancelled';
 
     return (
@@ -294,15 +295,15 @@ const RegisteredCard: React.FC<RegisteredCardProps> = ({ event, rsvp, onCancel, 
                 <Box sx={{ p: 2.5, flexGrow: 1, display: 'flex', flexDirection: { xs: 'column', md: 'row' }, gap: 2, alignItems: { md: 'center' } }}>
                     <Box sx={{ flex: 1 }}>
                         <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1, mb: 0.6 }}>
-                            <Typography sx={{ fontWeight: 700, fontSize: '1rem' }}>{event.name}</Typography>
+                            <Typography sx={{ fontWeight: 600, fontSize: '1rem' }}>{event.name}</Typography>
                             <Chip
                                 label={statusLabel}
                                 size="small"
-                                sx={{ bgcolor: `${statusColor}18`, color: statusColor, fontWeight: 700, fontSize: '0.72rem', height: 22 }}
+                                sx={{ bgcolor: `${statusColor}18`, color: statusColor, fontWeight: 600, fontSize: '0.72rem', height: 22 }}
                             />
                         </Box>
                         {event.clubName && (
-                            <Typography sx={{ fontSize: '0.82rem', color: 'var(--primary)', fontWeight: 600, mb: 0.6 }}>
+                            <Typography sx={{ fontSize: '0.82rem', color: 'var(--accent-text)', fontWeight: 600, mb: 0.6 }}>
                                 {event.clubName}
                             </Typography>
                         )}
@@ -326,9 +327,9 @@ const RegisteredCard: React.FC<RegisteredCardProps> = ({ event, rsvp, onCancel, 
                             disabled={isLoading || rsvp.status === RSVPStatus.CANCELLED}
                             size="small"
                             sx={{
-                                borderColor: '#dc2626', color: '#dc2626', borderRadius: '8px',
+                                borderColor: '#B42318', color: '#B42318', borderRadius: '8px',
                                 textTransform: 'none', fontWeight: 600,
-                                '&:hover': { bgcolor: '#dc262610', borderColor: '#dc2626' },
+                                '&:hover': { bgcolor: '#dc262610', borderColor: '#B42318' },
                             }}
                         >
                             {isLoading ? 'Cancelling…' : 'Cancel Registration'}
@@ -352,12 +353,12 @@ const CompletedCard: React.FC<{ event: Event; ongoing?: boolean }> = ({ event, o
                     width: { xs: '100%', sm: 100 },
                     minHeight: { xs: 60, sm: 'auto' },
                     background: ongoing ? 'var(--coral)' : `linear-gradient(160deg, #9ca3af 0%, #6b7280 100%)`,
-                    borderRight: ongoing ? '2px solid var(--ink)' : undefined,
+                    borderRight: ongoing ? '1px solid var(--line-strong)' : undefined,
                     display: 'flex', flexDirection: 'column',
                     alignItems: 'center', justifyContent: 'center',
                     py: 2, flexShrink: 0, color: 'white',
                 }}>
-                    <Typography sx={{ fontWeight: 800, fontSize: '2rem', lineHeight: 1 }}>
+                    <Typography sx={{ fontWeight: 600, fontSize: '2rem', lineHeight: 1 }}>
                         {event.startTime.toDate().getDate()}
                     </Typography>
                     <Typography sx={{ fontWeight: 600, fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '1px' }}>
@@ -368,12 +369,12 @@ const CompletedCard: React.FC<{ event: Event; ongoing?: boolean }> = ({ event, o
                 <Box sx={{ p: 2.5, flexGrow: 1, display: 'flex', flexDirection: { xs: 'column', md: 'row' }, gap: 2, alignItems: { md: 'center' } }}>
                     <Box sx={{ flex: 1 }}>
                         <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1, mb: 0.6 }}>
-                            <Typography sx={{ fontWeight: 700, fontSize: '1rem', color: 'var(--text-main)' }}>{event.name}</Typography>
+                            <Typography sx={{ fontWeight: 600, fontSize: '1rem', color: 'var(--text-main)' }}>{event.name}</Typography>
                             <Badge>{event.type.replace('_', ' ')}</Badge>
                             {ongoing ? <Badge color="accent">Happening now</Badge> : <Badge color="primary">Completed</Badge>}
                         </Box>
                         {event.clubName && (
-                            <Typography sx={{ fontSize: '0.82rem', color: 'var(--primary)', fontWeight: 600, mb: 0.6 }}>
+                            <Typography sx={{ fontSize: '0.82rem', color: 'var(--accent-text)', fontWeight: 600, mb: 0.6 }}>
                                 {event.clubName}
                             </Typography>
                         )}
@@ -482,7 +483,8 @@ export const EventDiscovery: React.FC = () => {
 
     const loadEvents = useCallback(async (force = false) => {
         try {
-            setAllEvents(await catalogService.getEvents(force));
+            // Re-check the shared list after a minute, so events other managers just created show up.
+            setAllEvents(await catalogService.getEvents(force, 60_000));
         } catch (error) {
             console.error('Error loading events:', error);
         } finally {
@@ -544,24 +546,31 @@ export const EventDiscovery: React.FC = () => {
         return e.name.toLowerCase().includes(q) || (e.clubName ?? '').toLowerCase().includes(q);
     };
 
+    // Events created by clubs (every club's, for students and managers alike). Events from the admin's
+    // yearly calendar PDF are shown only in the Event calendar tab.
+    const clubEvents = allEvents.filter(e => !isYearlyCalendarEvent(e));
+
     // Upcoming: events that haven't started yet and are active
-    const upcomingEvents = allEvents
+    const upcomingEvents = clubEvents
         .filter(e => !isEventStarted(e) && e.status !== EventStatus.CANCELLED && matchesSearch(e))
         .sort((a, b) => toMs(a.startTime) - toMs(b.startTime));
 
     // Registered: events user is signed up for that haven't ended yet
-    const registeredEvents = allEvents
+    const registeredEvents = clubEvents
         .filter(e => registeredEventIds.has(e.eventId) && !isEventCompleted(e) && matchesSearch(e));
 
     // Ongoing: started but not yet ended (moves here automatically at the start time)
-    const ongoingEvents = allEvents
+    const ongoingEvents = clubEvents
         .filter(e => isEventStarted(e) && !isEventCompleted(e) && e.status !== EventStatus.CANCELLED && matchesSearch(e))
         .sort((a, b) => toMs(a.startTime) - toMs(b.startTime));
 
     // Completed: events that have ended
-    const completedEvents = allEvents
+    const completedEvents = clubEvents
         .filter(e => isEventCompleted(e) && e.status !== EventStatus.CANCELLED && matchesSearch(e))
         .sort((a, b) => toMs(b.startTime) - toMs(a.startTime));
+
+    // Event calendar: every club's events plus the admin's yearly calendar, whatever their state (cancelled ones left out).
+    const calendarEvents = allEvents.filter(e => e.status !== EventStatus.CANCELLED && matchesSearch(e));
 
     const getRSVPForEvent = (eventId: string) =>
         myRSVPs.find(r => {
@@ -621,6 +630,7 @@ export const EventDiscovery: React.FC = () => {
         setDeleting(true);
         try {
             await eventRepository.deleteEvent(deleteTarget.eventId);
+            catalogService.refreshShared().catch(() => undefined);
             showAlert('success', 'Event deleted successfully.');
             setDeleteTarget(null);
             await refreshAfterWrite();
@@ -637,7 +647,7 @@ export const EventDiscovery: React.FC = () => {
             {/* Header */}
             <Box sx={{ mb: 3, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 2 }}>
                 <Box>
-                    <Typography variant="h4" sx={{ fontWeight: 800, mb: 0.5 }}>Events</Typography>
+                    <Typography variant="h4" sx={{ fontWeight: 600, mb: 0.5 }}>Events</Typography>
                     <Typography sx={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
                         {isAdmin ? 'Monitor all events across all clubs.' : isOfficer ? 'Manage your club events.' : 'Discover, register, and track events around campus.'}
                     </Typography>
@@ -675,7 +685,7 @@ export const EventDiscovery: React.FC = () => {
                         '& .MuiTab-root': {
                             textTransform: 'none', fontWeight: 600, fontSize: '0.9rem',
                             color: 'var(--text-muted)', minHeight: 46,
-                            '&.Mui-selected': { color: 'var(--primary)' },
+                            '&.Mui-selected': { color: 'var(--accent-text)' },
                         },
                         '& .MuiTabs-indicator': { background: 'var(--primary)', height: 3, borderRadius: '3px 3px 0 0' },
                     }}
@@ -687,7 +697,7 @@ export const EventDiscovery: React.FC = () => {
                                 <EventIcon sx={{ fontSize: '1.1rem' }} />
                                 Upcoming Events
                                 {!loading && upcomingEvents.length > 0 && (
-                                    <Chip label={upcomingEvents.length} size="small" sx={{ height: 18, fontSize: '0.7rem', fontWeight: 700, bgcolor: 'var(--primary)', color: '#fff' }} />
+                                    <Chip label={upcomingEvents.length} size="small" sx={{ height: 18, fontSize: '0.7rem', fontWeight: 600, bgcolor: 'var(--primary)', color: '#fff' }} />
                                 )}
                             </Box>
                         }
@@ -697,10 +707,10 @@ export const EventDiscovery: React.FC = () => {
                         value={3}
                         label={
                             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                                <Box component="span" sx={{ width: 9, height: 9, borderRadius: '50%', bgcolor: ongoingEvents.length ? 'var(--coral)' : 'var(--text-dim)', border: '1.5px solid var(--ink)', animation: ongoingEvents.length ? 'wiggle 1.2s ease infinite' : 'none' }} />
+                                <Box component="span" sx={{ width: 9, height: 9, borderRadius: '50%', bgcolor: ongoingEvents.length ? 'var(--coral)' : 'var(--text-dim)', border: '1px solid var(--line-strong)', animation: ongoingEvents.length ? 'wiggle 1.2s ease infinite' : 'none' }} />
                                 Ongoing Events
                                 {!loading && ongoingEvents.length > 0 && (
-                                    <Chip label={ongoingEvents.length} size="small" sx={{ height: 18, fontSize: '0.7rem', fontWeight: 700, bgcolor: 'var(--coral)', color: 'var(--ink)' }} />
+                                    <Chip label={ongoingEvents.length} size="small" sx={{ height: 18, fontSize: '0.7rem', fontWeight: 600, bgcolor: 'var(--coral)', color: 'var(--ink)' }} />
                                 )}
                             </Box>
                         }
@@ -715,7 +725,7 @@ export const EventDiscovery: React.FC = () => {
                                     <HowToReg sx={{ fontSize: '1.1rem' }} />
                                     Registered Events
                                     {!loading && registeredEvents.length > 0 && (
-                                        <Chip label={registeredEvents.length} size="small" sx={{ height: 18, fontSize: '0.7rem', fontWeight: 700, bgcolor: '#16a34a', color: '#fff' }} />
+                                        <Chip label={registeredEvents.length} size="small" sx={{ height: 18, fontSize: '0.7rem', fontWeight: 600, bgcolor: '#2F7A52', color: '#fff' }} />
                                     )}
                                 </Box>
                             }
@@ -731,6 +741,16 @@ export const EventDiscovery: React.FC = () => {
                             </Box>
                         }
                         id="events-tab-2"
+                    />
+                    <Tab
+                        value={4}
+                        label={
+                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                <CalendarMonth sx={{ fontSize: '1.1rem' }} />
+                                Event calendar
+                            </Box>
+                        }
+                        id="events-tab-4"
                     />
                 </Tabs>
             </Box>
@@ -764,7 +784,7 @@ export const EventDiscovery: React.FC = () => {
                     }}
                 />
 
-                <ToggleButtonGroup
+                {tab !== 4 && <ToggleButtonGroup
                     value={viewMode}
                     exclusive
                     onChange={(_, val) => val && setViewMode(val)}
@@ -797,7 +817,7 @@ export const EventDiscovery: React.FC = () => {
                         <CalendarMonth sx={{ fontSize: '1.2rem' }} />
                         CalendarView
                     </ToggleButton>
-                </ToggleButtonGroup>
+                </ToggleButtonGroup>}
             </Box>
 
             {/* Loading */}
@@ -809,6 +829,11 @@ export const EventDiscovery: React.FC = () => {
                         </Grid>
                     ))}
                 </Grid>
+            ) : tab === 4 ? (
+                /* Every club's events in one calendar: past, happening now and coming up. */
+                <Box sx={{ mt: 2 }}>
+                    <EventCalendar events={calendarEvents} />
+                </Box>
             ) : viewMode === 'calendar' ? (
                 <Box sx={{ mt: 2 }}>
                     <EventCalendar 
@@ -905,7 +930,7 @@ export const EventDiscovery: React.FC = () => {
                 onClose={() => setDeleteTarget(null)}
                 PaperProps={{ sx: { background: 'var(--bg-main)', border: '1px solid var(--border-glass)', borderRadius: 4, color: 'var(--text-main)', minWidth: 340 } }}
             >
-                <DialogTitle sx={{ fontWeight: 800 }}>Delete Event?</DialogTitle>
+                <DialogTitle sx={{ fontWeight: 600 }}>Delete Event?</DialogTitle>
                 <DialogContent>
                     <Typography sx={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
                         Are you sure you want to permanently delete <strong>"{deleteTarget?.name}"</strong>?
@@ -918,7 +943,7 @@ export const EventDiscovery: React.FC = () => {
                         variant="contained"
                         onClick={handleDeleteConfirm}
                         disabled={deleting}
-                        sx={{ bgcolor: '#dc2626', '&:hover': { bgcolor: '#b91c1c' }, textTransform: 'none', fontWeight: 600, borderRadius: '8px' }}
+                        sx={{ bgcolor: '#B42318', '&:hover': { bgcolor: '#B42318' }, textTransform: 'none', fontWeight: 600, borderRadius: '8px' }}
                     >
                         {deleting ? <CircularProgress size={16} color="inherit" sx={{ mr: 1 }} /> : null}
                         Delete
@@ -932,7 +957,7 @@ export const EventDiscovery: React.FC = () => {
                 onClose={() => setConfirmCancel(null)}
                 PaperProps={{ sx: { background: 'var(--bg-main)', border: '1px solid var(--border-glass)', borderRadius: 4, color: 'var(--text-main)', minWidth: 340 } }}
             >
-                <DialogTitle sx={{ fontWeight: 800 }}>Cancel Registration?</DialogTitle>
+                <DialogTitle sx={{ fontWeight: 600 }}>Cancel Registration?</DialogTitle>
                 <DialogContent>
                     <Typography sx={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
                         Are you sure you want to cancel your registration for <strong>{confirmCancel?.event.name}</strong>?
@@ -946,7 +971,7 @@ export const EventDiscovery: React.FC = () => {
                     <Button
                         variant="contained"
                         onClick={handleCancelConfirm}
-                        sx={{ bgcolor: '#dc2626', '&:hover': { bgcolor: '#b91c1c' }, textTransform: 'none', fontWeight: 600, borderRadius: '8px' }}
+                        sx={{ bgcolor: '#B42318', '&:hover': { bgcolor: '#B42318' }, textTransform: 'none', fontWeight: 600, borderRadius: '8px' }}
                     >
                         Yes, Cancel
                     </Button>

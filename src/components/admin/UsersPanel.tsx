@@ -142,7 +142,7 @@ export const UsersPanel: React.FC = () => {
             </Box>
 
             <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap', alignItems: 'center', mb: 2, p: 1.5, borderRadius: '12px', background: 'var(--paper)', border: '1px solid var(--border-light)' }}>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.6, fontWeight: 800, fontSize: '0.85rem', color: 'var(--text-secondary)' }}><FilterList fontSize="small" /> Filters</Box>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.6, fontWeight: 600, fontSize: '0.85rem', color: 'var(--text-secondary)' }}><FilterList fontSize="small" /> Filters</Box>
                 <TextField select size="small" label="Role" value={role} onChange={(e) => setRole(e.target.value as UserRole | '')} sx={{ minWidth: 140 }}>
                     <MenuItem value="">All roles</MenuItem>
                     <MenuItem value={UserRole.STUDENT}>Students</MenuItem>
@@ -174,7 +174,7 @@ export const UsersPanel: React.FC = () => {
                     <TableHead>
                         <TableRow>
                             {['Name', 'Email', 'Role', 'Branch', 'Joined', 'Last login', ''].map((h) => (
-                                <TableCell key={h} sx={{ fontWeight: 700, fontSize: '0.75rem', color: 'var(--text-muted)' }}>{h}</TableCell>
+                                <TableCell key={h} sx={{ fontWeight: 600, fontSize: '0.75rem', color: 'var(--text-muted)' }}>{h}</TableCell>
                             ))}
                         </TableRow>
                     </TableHead>

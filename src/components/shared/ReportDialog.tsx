@@ -41,7 +41,7 @@ export const ReportDialog: React.FC<{
 
     return (
         <Dialog open={open} onClose={onClose} fullWidth maxWidth="xs">
-            <DialogTitle sx={{ fontWeight: 800 }}>Report</DialogTitle>
+            <DialogTitle sx={{ fontWeight: 600 }}>Report</DialogTitle>
             <DialogContent>
                 <Typography sx={{ fontSize: '0.85rem', color: 'var(--text-muted)', mb: 1 }}>
                     Admins will review this. The person you report won't see who reported them.

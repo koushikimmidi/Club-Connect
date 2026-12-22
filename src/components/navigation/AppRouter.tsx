@@ -1,5 +1,5 @@
 import React from 'react';
-import { Routes, Route, Navigate, Outlet, useLocation } from 'react-router-dom';
+import { Routes, Route, Navigate, Outlet, useLocation, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { LoginPage } from '../auth/LoginPage';
 import { MainLayout } from '../layout/MainLayout';
@@ -72,7 +72,24 @@ const DashboardRoute: React.FC = () => {
     return <Dashboard />;
 };
 
-const Forbidden = () => <div>Forbidden (403) - Access Denied</div>;
+const Forbidden = () => {
+    const { user } = useAuth();
+    const home = user?.role === 'ADMINISTRATOR' ? '/admin/dashboard' : user?.role === 'CLUB_OFFICER' ? '/officer/dashboard' : user ? '/dashboard' : '/login';
+    return (
+        <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', padding: 24 }}>
+            <div style={{ maxWidth: 440, width: '100%', textAlign: 'center', padding: '40px 32px', borderRadius: 20, background: 'var(--bg-card)', border: '1px solid var(--line)', boxShadow: 'var(--shadow-card), var(--card-inset)', backdropFilter: 'blur(18px)' }}>
+                <div style={{ fontSize: 13, fontWeight: 500, color: 'var(--accent-text)', marginBottom: 8 }}>Error 403</div>
+                <h1 style={{ fontSize: 28, lineHeight: 1.15, margin: '0 0 10px' }}>This page is <span className="font-serif-accent" style={{ color: 'var(--accent-text)' }}>off limits</span></h1>
+                <p style={{ color: 'var(--text-secondary)', fontSize: 15, margin: '0 0 24px' }}>
+                    Your account doesn't have permission to open it. If you should have access, ask a campus administrator to update your role.
+                </p>
+                <Link to={home} style={{ display: 'inline-block', padding: '10px 20px', borderRadius: 10, background: 'var(--crimson)', color: '#fff', fontWeight: 500, boxShadow: 'var(--shadow-accent)' }}>
+                    {user ? 'Back to my dashboard' : 'Go to sign in'}
+                </Link>
+            </div>
+        </div>
+    );
+};
 
 interface ProtectedRouteProps {
     allowedRoles?: string[];

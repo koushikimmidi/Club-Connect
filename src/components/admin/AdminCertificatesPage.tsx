@@ -30,7 +30,7 @@ export const ClubPicker: React.FC<{ clubs: Club[]; value: string; onChange: (id:
         {clubs.map((c) => (
             <MenuItem key={c.clubId} value={c.clubId}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.2, minWidth: 0 }}>
-                    <Avatar src={clubLogo(c) || undefined} alt="" sx={{ width: 24, height: 24, fontSize: '0.75rem', fontWeight: 800, bgcolor: 'var(--indigo-soft)', color: 'var(--indigo)' }}>
+                    <Avatar src={clubLogo(c) || undefined} alt="" sx={{ width: 24, height: 24, fontSize: '0.75rem', fontWeight: 600, bgcolor: 'var(--indigo-soft)', color: 'var(--accent-text)' }}>
                         {(c.name || '?').trim()[0]?.toUpperCase()}
                     </Avatar>
                     <Box component="span" sx={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{(c.name || '').trim()}</Box>
@@ -131,7 +131,7 @@ export const AdminCertificatesPage: React.FC = () => {
         <Box>
             <AdminPageHeader icon={<CardMembership />} title="Badges & Certificates" subtitle="Every club's badges and issued certificates, and the campus certificate design" />
             <Tabs value={tab} onChange={(_, v) => setParams(v === 'issued' ? {} : { tab: v }, { replace: true })}
-                sx={{ mb: 3, borderBottom: '2px solid var(--border-light)', '& .MuiTab-root': { textTransform: 'none', fontWeight: 700 } }}>
+                sx={{ mb: 3, borderBottom: '2px solid var(--border-light)', '& .MuiTab-root': { textTransform: 'none', fontWeight: 600 } }}>
                 <Tab value="issued" label="Issued certificates" />
                 <Tab value="badges" label="Badges" />
                 <Tab value="design" label="Certificate design" />
@@ -170,7 +170,7 @@ export const AdminCertificatesPage: React.FC = () => {
                                 <TableHead>
                                     <TableRow>
                                         {['Student', 'Event', 'Event date', 'Issued', 'Code', ''].map((h) => (
-                                            <TableCell key={h} sx={{ fontWeight: 700, fontSize: '0.75rem', color: 'var(--text-muted)' }}>{h}</TableCell>
+                                            <TableCell key={h} sx={{ fontWeight: 600, fontSize: '0.75rem', color: 'var(--text-muted)' }}>{h}</TableCell>
                                         ))}
                                     </TableRow>
                                 </TableHead>
@@ -185,7 +185,7 @@ export const AdminCertificatesPage: React.FC = () => {
                                             <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
                                                 <Tooltip title="Download PDF"><IconButton size="small" aria-label={`Download ${c.studentName}'s certificate`} onClick={() => downloadCertificate(c).catch(() => setNotice({ ok: false, text: 'Could not create the PDF.' }))}><Download fontSize="small" /></IconButton></Tooltip>
                                                 <Tooltip title="Copy verification link"><IconButton size="small" aria-label="Copy verification link" onClick={() => copyLink(c)}><LinkIcon fontSize="small" /></IconButton></Tooltip>
-                                                <Tooltip title="Revoke"><IconButton size="small" aria-label={`Revoke ${c.studentName}'s certificate`} onClick={() => setRevoke(c)} sx={{ color: '#dc2626' }}><DeleteOutline fontSize="small" /></IconButton></Tooltip>
+                                                <Tooltip title="Revoke"><IconButton size="small" aria-label={`Revoke ${c.studentName}'s certificate`} onClick={() => setRevoke(c)} sx={{ color: '#B42318' }}><DeleteOutline fontSize="small" /></IconButton></Tooltip>
                                             </TableCell>
                                         </TableRow>
                                     ))}
@@ -197,7 +197,7 @@ export const AdminCertificatesPage: React.FC = () => {
             )}
 
             <Dialog open={!!revoke} onClose={() => !busy && setRevoke(null)} maxWidth="xs" fullWidth>
-                <DialogTitle sx={{ fontWeight: 800 }}>Revoke this certificate?</DialogTitle>
+                <DialogTitle sx={{ fontWeight: 600 }}>Revoke this certificate?</DialogTitle>
                 <DialogContent>
                     <Typography><strong>{revoke?.studentName}</strong>'s certificate for <strong>{revoke?.eventName}</strong> will be removed from their account, and its verification link will stop working. This can't be undone.</Typography>
                 </DialogContent>

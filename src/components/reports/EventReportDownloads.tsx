@@ -119,7 +119,7 @@ export const EventReportDownloads: React.FC<{ clubs: Club[] }> = ({ clubs }) => 
 
     return (
         <GlassCard sx={{ p: 3, mb: 4 }}>
-            <Typography variant="h6" sx={{ fontWeight: 800, mb: 0.5 }}>Event reports</Typography>
+            <Typography variant="h6" sx={{ fontWeight: 600, mb: 0.5 }}>Event reports</Typography>
             <Typography sx={{ fontSize: '0.88rem', color: 'var(--text-muted)', mb: 2 }}>
                 Choose an event your club has held, then download its attendance sheet or its feedback.
             </Typography>
@@ -136,11 +136,11 @@ export const EventReportDownloads: React.FC<{ clubs: Club[] }> = ({ clubs }) => 
                     </TextField>
                     <Stack direction={{ xs: 'column', sm: 'row' }} spacing={3}>
                         <Box>
-                            <Typography sx={{ fontWeight: 800, display: 'flex', alignItems: 'center', gap: 0.7, mb: 1 }}><FactCheck fontSize="small" /> Attendance</Typography>
+                            <Typography sx={{ fontWeight: 600, display: 'flex', alignItems: 'center', gap: 0.7, mb: 1 }}><FactCheck fontSize="small" /> Attendance</Typography>
                             <Stack direction="row" spacing={1}>{btn('att-csv', 'CSV', () => attendance('csv'))}{btn('att-pdf', 'PDF', () => attendance('pdf'))}</Stack>
                         </Box>
                         <Box>
-                            <Typography sx={{ fontWeight: 800, display: 'flex', alignItems: 'center', gap: 0.7, mb: 1 }}><RateReview fontSize="small" /> Feedback</Typography>
+                            <Typography sx={{ fontWeight: 600, display: 'flex', alignItems: 'center', gap: 0.7, mb: 1 }}><RateReview fontSize="small" /> Feedback</Typography>
                             <Stack direction="row" spacing={1}>{btn('fb-csv', 'CSV', () => feedback('csv'))}{btn('fb-pdf', 'PDF', () => feedback('pdf'))}</Stack>
                         </Box>
                     </Stack>

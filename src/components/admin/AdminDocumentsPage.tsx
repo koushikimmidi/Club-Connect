@@ -1,33 +1,33 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
-    Alert, Box, Button, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, MenuItem, Stack, TextField, Tooltip, Typography,
+    Alert, Box, Button, CircularProgress, MenuItem, Stack, Tab, Tabs, TextField, Typography,
 } from '@mui/material';
-import { CloudUpload, DeleteOutline, Description, Event as EventIcon, Folder, FolderOpen, Lock, OpenInNew, Search } from '@mui/icons-material';
+import { CloudUpload, Description, Event as EventIcon, Folder, FolderOpen, Lock, Search } from '@mui/icons-material';
 import { Timestamp, addDoc, collection, deleteDoc, doc, getDocs, query, where } from 'firebase/firestore';
 import { db } from '../../services/firebase';
 import { Club, Event } from '../../types';
 import { eventRepository } from '../../repositories/eventRepository';
 import { useAuth } from '../../context/AuthContext';
 import { catalogService } from '../../services/catalogService';
-import { MAX_DOCUMENT_BYTES, fileClick, uploadDocument } from '../../services/uploadService';
+import { MAX_DOCUMENT_BYTES, uploadDocument } from '../../services/uploadService';
 import { GlassCard } from '../shared/DesignSystem';
 import { AdminPageHeader } from './AdminDashboard';
 import { ClubPicker } from './AdminCertificatesPage';
+import { AdminDoc, AdminDocRow, DeleteDocDialog, docTime, fmtSize } from './AdminDocItems';
+import { AdminFilesPanel } from './AdminFilesPanel';
 
 import { PageLoader } from '../shared/PageLoader';
-interface AdminDoc { id: string; clubId: string; name: string; title: string; note?: string; url: string; size: number; uploadedBy: string; uploadedByName?: string; createdAt: Timestamp; eventId?: string; eventName?: string }
 const GENERAL = 'general';
 const evDate = (e: Event) => (e.startTime?.toDate ? e.startTime.toDate().toLocaleDateString([], { dateStyle: 'medium' }) : '');
-const fmtSize = (b: number) => (!b ? '' : b > 1024 * 1024 ? `${(b / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
-const ms = (t: any) => (t?.toMillis ? t.toMillis() : 0);
 const ACCEPT = '.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.zip,image/*';
 
 /**
- * Admin → Documents: the admin's own files about each club (approvals, MoUs, budgets, audit papers...).
+ * Admin → Documents: "Admin files" (any file, not tied to a club) and the admin's own files about each club (approvals, MoUs, budgets, audit papers...).
  * Private to admins: club managers and students can't see them. Sharing with students stays with club managers.
  */
 export const AdminDocumentsPage: React.FC = () => {
     const { user } = useAuth();
+    const [view, setView] = useState<'club' | 'admin'>('club');
     const [clubs, setClubs] = useState<Club[] | null>(null);
     const [clubId, setClubId] = useState('');
     const [docs, setDocs] = useState<AdminDoc[] | null>(null);
@@ -67,7 +67,7 @@ export const AdminDocumentsPage: React.FC = () => {
         setDocs(null);
         try {
             const snap = await getDocs(query(collection(db, 'adminClubDocs'), where('clubId', '==', clubId)));
-            setDocs(snap.docs.map((d) => ({ ...(d.data() as any), id: d.id })).sort((a, b) => ms(b.createdAt) - ms(a.createdAt)));
+            setDocs(snap.docs.map((d) => ({ ...(d.data() as any), id: d.id })).sort((a, b) => docTime(b) - docTime(a)));
         } catch (e: any) {
             console.error(e);
             setDocs([]);
@@ -139,7 +139,7 @@ export const AdminDocumentsPage: React.FC = () => {
     })();
     const countFor = (k: string) => (docs || []).filter((d) => (k === GENERAL ? !d.eventId : d.eventId === k)).length;
     const categoryItems = [
-        <MenuItem key={GENERAL} value={GENERAL}><Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}><FolderOpen fontSize="small" sx={{ color: 'var(--indigo)' }} />General</Box></MenuItem>,
+        <MenuItem key={GENERAL} value={GENERAL}><Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}><FolderOpen fontSize="small" sx={{ color: 'var(--accent-text)' }} />General</Box></MenuItem>,
         ...events.map((e) => (
             <MenuItem key={e.eventId} value={e.eventId}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 0 }}>
@@ -156,17 +156,23 @@ export const AdminDocumentsPage: React.FC = () => {
             <AdminPageHeader
                 icon={<Folder />}
                 title="Documents"
-                subtitle="Your own files for each club: only admins can see them"
-                actions={clubs && clubs.length > 0 ? <ClubPicker clubs={clubs} value={clubId} onChange={setClubId} /> : undefined}
+                subtitle="Your own files, for a club or on their own: only admins can see them"
+                actions={view === 'club' && clubs && clubs.length > 0 ? <ClubPicker clubs={clubs} value={clubId} onChange={setClubId} /> : undefined}
             />
 
-            {clubs === null ? <PageLoader inline minHeight={160} /> : clubs.length === 0 ? (
+            <Tabs value={view} onChange={(_, v) => setView(v)} aria-label="Document type"
+                sx={{ mb: 3, borderBottom: '1px solid var(--line)', '& .MuiTab-root': { textTransform: 'none', fontWeight: 600 } }}>
+                <Tab value="club" icon={<Folder fontSize="small" />} iconPosition="start" label="Club documents" />
+                <Tab value="admin" icon={<Lock fontSize="small" />} iconPosition="start" label="Admin files" />
+            </Tabs>
+
+            {view === 'admin' ? <AdminFilesPanel /> : clubs === null ? <PageLoader inline minHeight={160} /> : clubs.length === 0 ? (
                 <Typography sx={{ color: 'var(--text-muted)' }}>No clubs yet. Create one under Clubs.</Typography>
             ) : (
                 <>
                     <GlassCard sx={{ p: { xs: 2, sm: 2.5 }, mb: 3 }}>
-                        <Typography sx={{ fontWeight: 800, mb: 0.3, display: 'flex', alignItems: 'center', gap: 0.8 }}>
-                            <Lock fontSize="small" sx={{ color: 'var(--indigo)' }} /> Add a document for {(club?.name || '').trim()}
+                        <Typography sx={{ fontWeight: 600, mb: 0.3, display: 'flex', alignItems: 'center', gap: 0.8 }}>
+                            <Lock fontSize="small" sx={{ color: 'var(--accent-text)' }} /> Add a document for {(club?.name || '').trim()}
                         </Typography>
                         <Typography sx={{ fontSize: '0.82rem', color: 'var(--text-muted)', mb: 2 }}>
                             Approvals, MoUs, budgets, audit papers… Kept privately in your admin portal. Club managers and students can't see them.
@@ -185,7 +191,7 @@ export const AdminDocumentsPage: React.FC = () => {
                             </Box>
                             <TextField size="small" label="Note (optional)" placeholder="e.g. Signed by the Dean, valid till March 2027" value={note} onChange={(e) => setNote(e.target.value)} inputProps={{ maxLength: 300 }} />
                             <Box>
-                                <Button variant="contained" disabled={busy || !file} onClick={upload} startIcon={busy ? <CircularProgress size={16} color="inherit" /> : <CloudUpload />} sx={{ textTransform: 'none', fontWeight: 700 }}>
+                                <Button variant="contained" disabled={busy || !file} onClick={upload} startIcon={busy ? <CircularProgress size={16} color="inherit" /> : <CloudUpload />} sx={{ textTransform: 'none', fontWeight: 600 }}>
                                     {busy ? 'Saving…' : 'Save document'}
                                 </Button>
                             </Box>
@@ -196,7 +202,7 @@ export const AdminDocumentsPage: React.FC = () => {
                     {notice && <Alert severity={notice.ok ? 'success' : 'error'} onClose={() => setNotice(null)} sx={{ mb: 2 }}>{notice.text}</Alert>}
 
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 1.5, flexWrap: 'wrap' }}>
-                        <Typography sx={{ fontWeight: 800, flex: 1 }}>{(club?.name || '').trim()} · {docs ? `${docs.length} document${docs.length === 1 ? '' : 's'}` : ''}</Typography>
+                        <Typography sx={{ fontWeight: 600, flex: 1 }}>{(club?.name || '').trim()} · {docs ? `${docs.length} document${docs.length === 1 ? '' : 's'}` : ''}</Typography>
                         <TextField select size="small" label="Show" value={viewCategory} onChange={(e) => setViewCategory(e.target.value)} sx={{ minWidth: 220 }}>
                             <MenuItem value="all">All categories</MenuItem>
                             <MenuItem value={GENERAL}>General ({countFor(GENERAL)})</MenuItem>
@@ -212,22 +218,12 @@ export const AdminDocumentsPage: React.FC = () => {
                         <Stack spacing={2.5}>
                           {groups.map(([key, g]) => (
                             <Box key={key}>
-                                <Typography sx={{ fontWeight: 800, fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)', mb: 1, display: 'flex', alignItems: 'center', gap: 0.6 }}>
+                                <Typography sx={{ fontWeight: 600, fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)', mb: 1, display: 'flex', alignItems: 'center', gap: 0.6 }}>
                                     {key === GENERAL ? <FolderOpen sx={{ fontSize: 16 }} /> : <EventIcon sx={{ fontSize: 16 }} />} {g.label} · {g.items.length}
                                 </Typography>
                                 <Stack spacing={1}>
                             {g.items.map((d) => (
-                                <Box key={d.id} sx={{ display: 'flex', alignItems: 'center', gap: 1.5, p: 1.5, background: 'var(--bg-card)', border: '2px solid var(--border-light)', borderRadius: '12px' }}>
-                                    <Description sx={{ color: 'var(--indigo)' }} />
-                                    <Box sx={{ flex: 1, minWidth: 0 }}>
-                                        <Typography noWrap sx={{ fontWeight: 700 }}>{d.title}</Typography>
-                                        <Typography sx={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                                            {d.note ? `${d.note} · ` : ''}{fmtSize(d.size)} · {d.createdAt?.toDate ? d.createdAt.toDate().toLocaleDateString() : ''}{d.uploadedByName ? ` · ${d.uploadedByName}` : ''}
-                                        </Typography>
-                                    </Box>
-                                    <Tooltip title="Open"><IconButton aria-label={`Open ${d.title}`} component="a" href={d.url} target="_blank" rel="noopener noreferrer" onClick={fileClick(d.url, (m) => setNotice({ ok: false, text: m }))}><OpenInNew fontSize="small" /></IconButton></Tooltip>
-                                    <Tooltip title="Delete"><IconButton aria-label={`Delete ${d.title}`} onClick={() => setToDelete(d)} sx={{ color: '#dc2626' }}><DeleteOutline fontSize="small" /></IconButton></Tooltip>
-                                </Box>
+                                <AdminDocRow key={d.id} d={d} onDelete={setToDelete} onError={(text) => setNotice({ ok: false, text })} />
                             ))}
                                 </Stack>
                             </Box>
@@ -237,14 +233,7 @@ export const AdminDocumentsPage: React.FC = () => {
                 </>
             )}
 
-            <Dialog open={!!toDelete} onClose={() => setToDelete(null)} maxWidth="xs" fullWidth>
-                <DialogTitle sx={{ fontWeight: 800 }}>Delete this document?</DialogTitle>
-                <DialogContent><Typography><strong>{toDelete?.title}</strong> will be removed from your admin documents. This can't be undone.</Typography></DialogContent>
-                <DialogActions sx={{ px: 3, pb: 2 }}>
-                    <Button onClick={() => setToDelete(null)} sx={{ textTransform: 'none' }}>Cancel</Button>
-                    <Button variant="contained" color="error" onClick={remove} sx={{ textTransform: 'none' }}>Delete</Button>
-                </DialogActions>
-            </Dialog>
+            <DeleteDocDialog target={toDelete} onClose={() => setToDelete(null)} onConfirm={remove} />
         </Box>
     );
 };

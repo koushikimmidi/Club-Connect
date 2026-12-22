@@ -182,7 +182,8 @@ service cloud.firestore {
     // ───────────────────────── clubs ─────────────────────────
     match /clubs/{clubId} {
       allow read: if signedIn();
-      allow create: if isOfficerRole();
+      // 'campus' is reserved for Student Affairs events: a club with that ID would take control of them.
+      allow create: if isOfficerRole() && clubId != 'campus';
       allow delete: if isAdmin();
 
       // Officers of the club manage it. Any signed-in user may join/leave, which only
@@ -446,9 +447,14 @@ service cloud.firestore {
     match /eventRegistrations/{rsvpId} {
       allow read: if signedIn();
 
-      allow create: if isOfficerRole() || (signedIn() && validSelfRegistration(rsvpId));
+      // Only students register themselves. Club managers and admins may add or manage other people's
+      // registrations (attendance), but never register themselves.
+      allow create: if (isOfficerRole() && request.resource.data.studentId != request.auth.uid)
+        || (signedIn() && !isOfficerRole() && validSelfRegistration(rsvpId));
 
-      allow update: if isOfficerRole()
+      allow update: if (isOfficerRole()
+          && (request.resource.data.status == 'CANCELLED'
+              || (resource.data.studentId != request.auth.uid && request.resource.data.studentId != request.auth.uid)))
         // the student cancels (their seat must be released or handed on in the same write),
         // or re-registers after cancelling
         || (ownsExisting('studentId')
@@ -457,7 +463,7 @@ service cloud.firestore {
             && ((request.resource.data.status == 'CANCELLED'
                  && (resource.data.get('seatNo', null) == null
                      || !seatHeldAfter(resource.data.eventId, resource.data.seatNo, request.auth.uid)))
-                || (resource.data.status == 'CANCELLED' && validSelfRegistration(rsvpId))))
+                || (resource.data.status == 'CANCELLED' && !isOfficerRole() && validSelfRegistration(rsvpId))))
         // waitlist promotion: the canceller hands their seat to this student in the same write
         || (signedIn()
             && resource.data.status == 'WAITLISTED'

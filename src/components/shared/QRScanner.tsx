@@ -147,7 +147,7 @@ export const QRScanner: React.FC<Props> = ({ onScan, cooldownMs = 2500, paused =
                 />
                 {paused && (
                     <Box sx={{ position: 'absolute', inset: 0, bgcolor: 'rgba(0,0,0,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                        <Typography sx={{ color: 'white', fontWeight: 700 }}>Processing…</Typography>
+                        <Typography sx={{ color: 'white', fontWeight: 600 }}>Processing…</Typography>
                     </Box>
                 )}
             </Box>

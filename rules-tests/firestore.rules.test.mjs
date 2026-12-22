@@ -680,3 +680,69 @@ test('private club documents: only that club\'s officers, not admins or students
   // the President can delete anyone's; the uploader their own
   await assertSucceeds(deleteDoc(doc(as('officer'), 'clubPrivateDocs/' + ref.id)));
 });
+
+// ── club managers and admins don't register themselves ──
+test('officers and admins cannot register themselves for an event', async () => {
+  for (const uid of ['officer', 'admin']) {
+    await assertFails(setDoc(doc(as(uid), `eventRegistrations/e1_${uid}`), { eventId: 'e1', studentId: uid, status: 'WAITLISTED', seatNo: null, registeredAt: new Date() }));
+  }
+});
+
+test('officers can still add a student registration (attendance)', async () => {
+  await assertSucceeds(setDoc(doc(as('officer'), 'eventRegistrations/e1_other'), { eventId: 'e1', studentId: 'other', status: 'CONFIRMED', registeredAt: new Date() }));
+});
+
+test('students can still register themselves', async () => {
+  await assertSucceeds(setDoc(doc(as('other'), 'eventRegistrations/e1_other'), { eventId: 'e1', studentId: 'other', status: 'WAITLISTED', seatNo: null, registeredAt: new Date() }));
+});
+
+test('an officer can cancel an old registration of their own but not revive it', async () => {
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    await setDoc(doc(ctx.firestore(), 'eventRegistrations/e1_officer'), { eventId: 'e1', studentId: 'officer', status: 'WAITLISTED', seatNo: null });
+  });
+  await assertSucceeds(updateDoc(doc(as('officer'), 'eventRegistrations/e1_officer'), { status: 'CANCELLED' }));
+  await assertFails(updateDoc(doc(as('officer'), 'eventRegistrations/e1_officer'), { status: 'WAITLISTED' }));
+});
+
+test('admin files (no club): only admins can add, read, list or delete them', async () => {
+  const d = { clubId: '_admin', category: 'Student achievements', title: 'SIH winners', name: 'sih.pdf', url: 'https://res.cloudinary.com/x/raw/upload/v1/clubs/_admin/admin/a.pdf', size: 1, uploadedBy: 'admin' };
+  const list = (uid) => getDocs(query(collection(as(uid), 'adminClubDocs'), where('clubId', '==', '_admin')));
+  await assertSucceeds(setDoc(doc(as('admin'), 'adminClubDocs/f1'), d));
+  await assertSucceeds(list('admin'));
+  for (const uid of ['officer', 'student']) {
+    await assertFails(setDoc(doc(as(uid), 'adminClubDocs/f2'), { ...d, uploadedBy: uid }));
+    await assertFails(getDoc(doc(as(uid), 'adminClubDocs/f1')));
+    await assertFails(list(uid));
+    await assertFails(deleteDoc(doc(as(uid), 'adminClubDocs/f1')));
+  }
+  await assertSucceeds(deleteDoc(doc(as('admin'), 'adminClubDocs/f1')));
+});
+
+// ── Student Affairs (campus) events: no club, admin only ──
+test('campus events: only admins create and manage them, any student can register', async () => {
+  const ev = { clubId: 'campus', clubName: 'Student Affairs', name: 'Yoga Day', capacity: 5, venueStatus: 'NONE', startTime: new Date(Date.now() + 864e5) };
+  await assertSucceeds(setDoc(doc(as('admin'), 'events/yoga'), ev));
+  for (const uid of ['officer', 'student']) {
+    await assertFails(setDoc(doc(as(uid), 'events/yoga2'), ev));
+    await assertFails(updateDoc(doc(as(uid), 'events/yoga'), { name: 'Hijacked' }));
+    await assertFails(deleteDoc(doc(as(uid), 'events/yoga')));
+  }
+  // a student in no club takes a seat
+  const db = as('student');
+  const batch = writeBatch(db);
+  batch.set(doc(db, 'eventRegistrations/yoga_student'), { eventId: 'yoga', studentId: 'student', status: 'CONFIRMED', seatNo: 0, registeredAt: new Date() });
+  batch.set(doc(db, 'eventSeats/yoga_0'), { eventId: 'yoga', seatNo: 0, studentId: 'student', claimedAt: new Date() });
+  await assertSucceeds(batch.commit());
+  // attendance is taken by the admin only
+  const att = (by) => ({ eventId: 'yoga', studentId: 'student', recordedBy: by, method: 'MANUAL', timestamp: new Date() });
+  await assertFails(setDoc(doc(as('officer'), 'attendance/yoga_student'), att('officer')));
+  await assertFails(setDoc(doc(as('student'), 'attendance/yoga_student'), att('student')));
+  await assertSucceeds(setDoc(doc(as('admin'), 'attendance/yoga_student'), att('admin')));
+});
+
+test('nobody can create a club with the reserved Student Affairs ID', async () => {
+  const club = (uid) => ({ name: 'Fake', managerId: uid, officerIds: [uid], memberIds: [uid], memberRoles: { [uid]: 'PRESIDENT' } });
+  await assertFails(setDoc(doc(as('officer'), 'clubs/campus'), club('officer')));
+  await assertFails(setDoc(doc(as('admin'), 'clubs/campus'), club('admin')));
+  await assertSucceeds(setDoc(doc(as('officer'), 'clubs/another'), club('officer')));
+});

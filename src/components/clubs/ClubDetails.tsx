@@ -37,8 +37,8 @@ import { ClubDocumentsTab } from './ClubDocumentsTab';
 
 import { PageLoader } from '../shared/PageLoader';
 const CATEGORY_COLORS: Record<string, string> = {
-    tech: '#5b3fff', technology: '#5b3fff', sports: '#059669', cultural: '#7c3aed',
-    academic: '#f5a524', social: '#ec4899', arts: '#f59e0b', default: '#5b3fff',
+    tech: '#A3133F', technology: '#A3133F', sports: '#2F7A52', cultural: '#A3133F',
+    academic: '#B07A12', social: '#D5587A', arts: '#B07A12', default: '#A3133F',
 };
 
 const getCategoryColor = (cat: string) => {
@@ -224,7 +224,7 @@ export const ClubDetails: React.FC = () => {
                                 height: 100,
                                 bgcolor: color,
                                 fontSize: '2.6rem',
-                                fontWeight: 900,
+                                fontWeight: 600,
                                 border: '4px solid #ffffff',
                                 boxShadow: `0 8px 24px ${color}35`,
                                 mx: { xs: 'auto', sm: 'left' }
@@ -237,7 +237,7 @@ export const ClubDetails: React.FC = () => {
                     {/* Club Text Info */}
                     <Grid item xs={12} sm sx={{ textAlign: { xs: 'center', sm: 'left' } }}>
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 1, justifyContent: { xs: 'center', sm: 'flex-start' }, flexWrap: 'wrap' }}>
-                            <Typography variant="h4" sx={{ fontWeight: 900, color: 'var(--text-main)', letterSpacing: '-0.02em', fontSize: { xs: '1.6rem', md: '2.1rem' } }}>
+                            <Typography variant="h4" sx={{ fontWeight: 600, color: 'var(--text-main)', letterSpacing: '-0.02em', fontSize: { xs: '1.6rem', md: '2.1rem' } }}>
                                 {club.name}
                             </Typography>
                             <Box
@@ -246,7 +246,7 @@ export const ClubDetails: React.FC = () => {
                                     py: 0.5,
                                     borderRadius: '20px',
                                     fontSize: '0.72rem',
-                                    fontWeight: 800,
+                                    fontWeight: 600,
                                     textTransform: 'uppercase',
                                     backgroundColor: `${color}15`,
                                     color: color,
@@ -275,7 +275,7 @@ export const ClubDetails: React.FC = () => {
                                     background: `linear-gradient(135deg, ${color} 0%, ${color}dd 100%)`,
                                     boxShadow: `0 8px 20px ${color}30`,
                                     transition: 'all 0.25s ease',
-                                    fontWeight: 700,
+                                    fontWeight: 600,
                                     '&:hover': {
                                         background: `linear-gradient(135deg, ${color}dd 0%, ${color} 100%)`,
                                         transform: 'translateY(-2px)',
@@ -291,9 +291,9 @@ export const ClubDetails: React.FC = () => {
                                 py: 1.2,
                                 px: 3,
                                 bgcolor: 'rgba(16, 185, 129, 0.08)',
-                                color: '#10b981',
+                                color: '#2F7A52',
                                 borderRadius: '12px',
-                                fontWeight: 800,
+                                fontWeight: 600,
                                 display: 'inline-flex',
                                 alignItems: 'center',
                                 gap: 1,
@@ -307,9 +307,9 @@ export const ClubDetails: React.FC = () => {
                                 py: 1.2,
                                 px: 3,
                                 bgcolor: 'rgba(239, 68, 68, 0.08)',
-                                color: '#ef4444',
+                                color: '#B42318',
                                 borderRadius: '12px',
-                                fontWeight: 800,
+                                fontWeight: 600,
                                 display: 'inline-flex',
                                 alignItems: 'center',
                                 gap: 1,
@@ -334,10 +334,10 @@ export const ClubDetails: React.FC = () => {
                             )}
                             <Grid item xs={12} sm={3}>
                                 <Box sx={{ p: 1 }}>
-                                    <Typography variant="h4" sx={{ fontWeight: 900, color: color, fontSize: '1.8rem', letterSpacing: '-0.01em', mb: 0.3 }}>
+                                    <Typography variant="h4" sx={{ fontWeight: 600, color: color, fontSize: '1.8rem', letterSpacing: '-0.01em', mb: 0.3 }}>
                                         {h.value}
                                     </Typography>
-                                    <Typography variant="body2" sx={{ fontWeight: 700, color: 'var(--text-muted)', fontSize: '0.78rem', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                                    <Typography variant="body2" sx={{ fontWeight: 600, color: 'var(--text-muted)', fontSize: '0.78rem', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                                         {h.label}
                                     </Typography>
                                 </Box>
@@ -378,7 +378,7 @@ export const ClubDetails: React.FC = () => {
                                 px: 3,
                                 borderRadius: '12px 12px 0 0',
                                 textTransform: 'none',
-                                fontWeight: 800,
+                                fontWeight: 600,
                                 fontSize: '0.9rem',
                                 color: active ? color : 'var(--text-secondary)',
                                 bgcolor: active ? `${color}0c` : 'transparent',
@@ -420,7 +420,7 @@ export const ClubDetails: React.FC = () => {
                                     <Typography variant="h5" sx={{ fontWeight: 850, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: 1.5, fontSize: '1.3rem' }}>
                                         <PhotoLibrary sx={{ color: color }} /> Past Events & Gallery
                                     </Typography>
-                                    <Box sx={{ bgcolor: `${color}12`, color: color, px: 2, py: 0.6, borderRadius: '20px', fontSize: '0.78rem', fontWeight: 700 }}>
+                                    <Box sx={{ bgcolor: `${color}12`, color: color, px: 2, py: 0.6, borderRadius: '20px', fontSize: '0.78rem', fontWeight: 600 }}>
                                         {pastGallery.length} Highlights
                                     </Box>
                                 </Box>
@@ -466,17 +466,17 @@ export const ClubDetails: React.FC = () => {
                                                 }}
                                             >
                                                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', mb: 0.5, flexWrap: 'wrap', gap: 1 }}>
-                                                    <Typography variant="h6" sx={{ color: '#fff !important', fontWeight: 800, fontSize: { xs: '1.05rem', md: '1.3rem' }, lineHeight: 1.25, textShadow: '0 2px 8px rgba(0,0,0,0.85)' }}>
+                                                    <Typography variant="h6" sx={{ color: '#fff !important', fontWeight: 600, fontSize: { xs: '1.05rem', md: '1.3rem' }, lineHeight: 1.25, textShadow: '0 2px 8px rgba(0,0,0,0.85)' }}>
                                                         {pastGallery[activeSlide]?.title}
                                                     </Typography>
                                                     <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
                                                     {(pastGallery[activeSlide]?.photos?.length || 0) > 0 && (
-                                                        <Box sx={{ bgcolor: 'rgba(255,255,255,0.2)', px: 1.2, py: 0.4, borderRadius: '6px', fontSize: '0.72rem', fontWeight: 700, backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                                                        <Box sx={{ bgcolor: 'rgba(255,255,255,0.2)', px: 1.2, py: 0.4, borderRadius: '6px', fontSize: '0.72rem', fontWeight: 600, backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', gap: 0.5 }}>
                                                             <PhotoLibrary sx={{ fontSize: '0.9rem' }} /> {(pastGallery[activeSlide]?.photos?.length || 0) + 1} photos
                                                         </Box>
                                                     )}
                                                     {pastGallery[activeSlide]?.date && (
-                                                        <Box sx={{ bgcolor: 'rgba(255,255,255,0.2)', px: 1.2, py: 0.4, borderRadius: '6px', fontSize: '0.72rem', fontWeight: 700, backdropFilter: 'blur(4px)' }}>
+                                                        <Box sx={{ bgcolor: 'rgba(255,255,255,0.2)', px: 1.2, py: 0.4, borderRadius: '6px', fontSize: '0.72rem', fontWeight: 600, backdropFilter: 'blur(4px)' }}>
                                                             {pastGallery[activeSlide]?.date}
                                                         </Box>
                                                     )}
@@ -581,15 +581,15 @@ export const ClubDetails: React.FC = () => {
                                                         className="date-badge-box"
                                                         sx={{ px: 2.2, py: 1.2, borderRadius: '12px', bgcolor: `${color}15`, textAlign: 'center', minWidth: 74, transition: 'all 0.3s ease' }}
                                                     >
-                                                        <Typography variant="h5" sx={{ fontWeight: 900, color: color, lineHeight: 1.1, fontSize: '1.4rem' }}>
+                                                        <Typography variant="h5" sx={{ fontWeight: 600, color: color, lineHeight: 1.1, fontSize: '1.4rem' }}>
                                                             {event.startTime.toDate().getDate()}
                                                         </Typography>
-                                                        <Typography variant="caption" sx={{ color: color, fontWeight: 800, textTransform: 'uppercase', fontSize: '0.72rem' }}>
+                                                        <Typography variant="caption" sx={{ color: color, fontWeight: 600, textTransform: 'uppercase', fontSize: '0.72rem' }}>
                                                             {event.startTime.toDate().toLocaleString('default', { month: 'short' })}
                                                         </Typography>
                                                     </Box>
                                                     <Box>
-                                                        <Typography variant="subtitle1" sx={{ fontWeight: 800, color: 'var(--text-main)', mb: 0.3, fontSize: '1.02rem' }}>{event.name}</Typography>
+                                                        <Typography variant="subtitle1" sx={{ fontWeight: 600, color: 'var(--text-main)', mb: 0.3, fontSize: '1.02rem' }}>{event.name}</Typography>
                                                         <Typography variant="caption" sx={{ color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: 0.8 }}>
                                                             <span>📍 {venueLabel(event)}</span>
                                                             <span>•</span>
@@ -615,7 +615,7 @@ export const ClubDetails: React.FC = () => {
                     {activeTab === 'benefits' && (
                         <GlassCard sx={{ p: 4, background: 'var(--bg-card)', borderRadius: '20px', border: `1px solid var(--border-light)` }}>
                             <Typography variant="h5" sx={{ fontWeight: 850, mb: 3.5, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: 1.5, fontSize: '1.3rem' }}>
-                                <Star sx={{ color: '#f59e0b' }} /> Why Join {club.name}?
+                                <Star sx={{ color: '#B07A12' }} /> Why Join {club.name}?
                             </Typography>
 
                             <Grid container spacing={2.5}>
@@ -754,9 +754,9 @@ export const ClubDetails: React.FC = () => {
                                             component="a" href={`mailto:${socialLinks.email}`}
                                             sx={{
                                                 width: 44, height: 44, borderRadius: '50%', border: '1px solid var(--border-light)',
-                                                color: '#059669', transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+                                                color: '#2F7A52', transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
                                                 '&:hover': {
-                                                    background: '#059669', color: '#ffffff', borderColor: 'transparent',
+                                                    background: '#2F7A52', color: '#ffffff', borderColor: 'transparent',
                                                     boxShadow: '0 6px 12px rgba(5, 150, 105, 0.3)', transform: 'translateY(-2px)'
                                                 }
                                             }}
@@ -788,7 +788,7 @@ export const ClubDetails: React.FC = () => {
                                                 src={(officer.privacySettings as any)?.showPhotoToStudents === false ? undefined : officer.photoURL || undefined}
                                                 alt={officer.profile?.firstName || 'Officer'}
                                                 sx={{
-                                                    width: 38, height: 38, bgcolor: color, color: '#ffffff', fontWeight: 800,
+                                                    width: 38, height: 38, bgcolor: color, color: '#ffffff', fontWeight: 600,
                                                     boxShadow: `0 4px 8px ${color}25`, border: '2px solid var(--bg-card)'
                                                 }}
                                             >
@@ -799,12 +799,12 @@ export const ClubDetails: React.FC = () => {
                                             primary={`${officer.profile?.firstName || ''} ${officer.profile?.lastName || ''}`.trim() || officer.email}
                                             secondary={
                                                 <Box sx={{ mt: 0.3 }}>
-                                                    <span style={{ fontSize: '0.68rem', fontWeight: 700, textTransform: 'uppercase', color: color, backgroundColor: `${color}12`, padding: '2px 6px', borderRadius: '4px' }}>
+                                                    <span style={{ fontSize: '0.68rem', fontWeight: 600, textTransform: 'uppercase', color: color, backgroundColor: `${color}12`, padding: '2px 6px', borderRadius: '4px' }}>
                                                         {ROLE_LABELS[officer.userId === club.managerId ? 'PRESIDENT' : String(club.memberRoles?.[officer.userId] || '')] || 'Officer'}
                                                     </span>
                                                 </Box>
                                             }
-                                            primaryTypographyProps={{ fontWeight: 800, color: 'var(--text-main)', fontSize: '0.85rem' }}
+                                            primaryTypographyProps={{ fontWeight: 600, color: 'var(--text-main)', fontSize: '0.85rem' }}
                                         />
                                     </ListItem>
                                 ))}
@@ -853,7 +853,7 @@ export const ClubDetails: React.FC = () => {
                                             sx={{ position: 'absolute', top: '50%', right: 12, transform: 'translateY(-50%)', bgcolor: 'rgba(20,20,20,0.6)', color: '#fff', '&:hover': { bgcolor: 'rgba(20,20,20,0.9)' } }}>
                                             <ChevronRight />
                                         </IconButton>
-                                        <Box sx={{ position: 'absolute', bottom: 12, left: '50%', transform: 'translateX(-50%)', bgcolor: 'rgba(20,20,20,0.6)', px: 1.2, py: 0.3, borderRadius: '6px', fontSize: '0.75rem', fontWeight: 700 }}>
+                                        <Box sx={{ position: 'absolute', bottom: 12, left: '50%', transform: 'translateX(-50%)', bgcolor: 'rgba(20,20,20,0.6)', px: 1.2, py: 0.3, borderRadius: '6px', fontSize: '0.75rem', fontWeight: 600 }}>
                                             {lightboxIdx + 1} / {lightboxPhotos.length}
                                         </Box>
                                     </>
@@ -869,9 +869,9 @@ export const ClubDetails: React.FC = () => {
                             )}
                             <Box sx={{ p: 4, bgcolor: 'rgba(30, 41, 59, 0.5)', backdropFilter: 'blur(10px)' }}>
                                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.5, flexWrap: 'wrap', gap: 1.5 }}>
-                                    <Typography variant="h6" sx={{ fontWeight: 800, color: '#ffffff' }}>{lightboxItem.title}</Typography>
+                                    <Typography variant="h6" sx={{ fontWeight: 600, color: '#ffffff' }}>{lightboxItem.title}</Typography>
                                     {lightboxItem.date && (
-                                        <Typography variant="caption" sx={{ color: color, bgcolor: `${color}20`, px: 1.5, py: 0.5, borderRadius: '6px', fontWeight: 700 }}>
+                                        <Typography variant="caption" sx={{ color: color, bgcolor: `${color}20`, px: 1.5, py: 0.5, borderRadius: '6px', fontWeight: 600 }}>
                                             {lightboxItem.date}
                                         </Typography>
                                     )}

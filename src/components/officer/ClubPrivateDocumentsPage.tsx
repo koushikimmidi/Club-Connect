@@ -90,7 +90,7 @@ export const ClubPrivateDocumentsPage: React.FC = () => {
 
     return (
         <Box sx={{ maxWidth: 900, mx: 'auto' }}>
-            <Typography variant="h4" sx={{ fontWeight: 800 }}>Documents</Typography>
+            <Typography variant="h4" sx={{ fontWeight: 600 }}>Documents</Typography>
             <Tabs value={tab} onChange={(_, v) => setTab(v)} sx={{ mb: 2 }}>
                 <Tab value="shared" label="Shared with students" />
                 <Tab value="private" label="Private (officers only)" />
@@ -101,8 +101,8 @@ export const ClubPrivateDocumentsPage: React.FC = () => {
                 <Lock sx={{ fontSize: '1rem' }} /> Private to {club.name}'s officers. Students and admins can't see these.
             </Typography>
 
-            <Box sx={{ background: 'var(--bg-card)', border: '2px solid var(--ink)', borderRadius: '16px', boxShadow: 'var(--pop-shadow)', p: 2.5, mb: 3 }}>
-                <Typography sx={{ fontWeight: 800, mb: 1 }}>Upload a document</Typography>
+            <Box sx={{ background: 'var(--bg-card)', border: '1px solid var(--line-strong)', borderRadius: '16px', boxShadow: 'var(--pop-shadow)', p: 2.5, mb: 3 }}>
+                <Typography sx={{ fontWeight: 600, mb: 1 }}>Upload a document</Typography>
                 <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap', alignItems: 'center' }}>
                     <TextField size="small" placeholder="Short note (optional), e.g. Minutes, 21 Nov" value={note} onChange={(e) => setNote(e.target.value)} sx={{ flex: '1 1 260px' }} inputProps={{ maxLength: 200 }} />
                     <input ref={fileRef} hidden type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,image/*" onChange={(e) => { const f = e.target.files?.[0]; if (f) onFile(f); e.target.value = ''; }} />
@@ -119,9 +119,9 @@ export const ClubPrivateDocumentsPage: React.FC = () => {
                 <Stack spacing={1}>
                     {docs.map((d) => (
                         <Box key={d.id} sx={{ display: 'flex', alignItems: 'center', gap: 1.5, p: 1.5, background: 'var(--bg-card)', border: '2px solid var(--border-light)', borderRadius: '12px' }}>
-                            <Description sx={{ color: 'var(--indigo)' }} />
+                            <Description sx={{ color: 'var(--accent-text)' }} />
                             <Box sx={{ flex: 1, minWidth: 0 }}>
-                                <Typography noWrap sx={{ fontWeight: 700 }}>{d.name}</Typography>
+                                <Typography noWrap sx={{ fontWeight: 600 }}>{d.name}</Typography>
                                 <Typography sx={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
                                     {d.note ? `${d.note} · ` : ''}{fmtSize(d.size)} · {d.uploadedByName} · {d.createdAt?.toDate?.().toLocaleDateString()}
                                 </Typography>

@@ -80,7 +80,7 @@ function writeLocal(cat: Catalog) {
   }
 }
 
-const isFresh = (cat: Catalog | null) => !!cat && Date.now() - cat.generatedAt < CACHE_TTL_MS;
+const isFresh = (cat: Catalog | null, maxAgeMs = CACHE_TTL_MS) => !!cat && Date.now() - cat.generatedAt < maxAgeMs;
 
 // ---------- loaders ----------
 async function loadFromWorker(): Promise<Catalog> {
@@ -118,11 +118,12 @@ async function loadFromFirestore(): Promise<Catalog> {
 }
 
 export class CatalogService {
-  async getCatalog(forceRefresh = false): Promise<Catalog> {
+  /** `maxAgeMs` lets a screen ask for a fresher copy from the Worker (still no Firestore reads). */
+  async getCatalog(forceRefresh = false, maxAgeMs = CACHE_TTL_MS): Promise<Catalog> {
     if (!forceRefresh) {
-      if (isFresh(memory)) return memory!;
+      if (isFresh(memory, maxAgeMs)) return memory!;
       const local = readLocal();
-      if (isFresh(local)) {
+      if (isFresh(local, maxAgeMs)) {
         memory = local;
         return local!;
       }
@@ -157,8 +158,8 @@ export class CatalogService {
     return (await this.getCatalog(forceRefresh)).clubs;
   }
 
-  async getEvents(forceRefresh = false): Promise<Event[]> {
-    return (await this.getCatalog(forceRefresh)).events;
+  async getEvents(forceRefresh = false, maxAgeMs = CACHE_TTL_MS): Promise<Event[]> {
+    return (await this.getCatalog(forceRefresh, maxAgeMs)).events;
   }
 
   async getVenues(forceRefresh = false): Promise<Venue[]> {
@@ -169,7 +170,8 @@ export class CatalogService {
   async getUpcomingEvents(max = 20): Promise<Event[]> {
     const now = Date.now();
     return (await this.getEvents())
-      .filter((e) => (e.startTime as any)?.toMillis?.() > now && e.status === 'ACTIVE')
+      // Yearly-calendar (PDF) events live in the Event calendar, not in upcoming lists.
+      .filter((e) => (e.startTime as any)?.toMillis?.() > now && e.status === 'ACTIVE' && (e as any).scheduleSource !== 'CALENDAR_PDF')
       .sort((a, b) => (a.startTime as any).toMillis() - (b.startTime as any).toMillis())
       .slice(0, max);
   }
