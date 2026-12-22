@@ -151,8 +151,8 @@ export const StudentFeedback: React.FC = () => {
         <Box>
             {/* Header */}
             <Box sx={{ mb: 4 }}>
-                <Typography variant="h4" sx={{ fontWeight: 800, mb: 0.5, display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                    <FeedbackIcon sx={{ color: 'var(--primary)', fontSize: '2.5rem' }} /> Feedback Center
+                <Typography variant="h4" sx={{ fontWeight: 600, mb: 0.5, display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                    <FeedbackIcon sx={{ color: 'var(--accent-text)', fontSize: '2.5rem' }} /> Feedback Center
                 </Typography>
                 <Typography sx={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
                     Share your experience on events you attended to help us improve future gatherings.
@@ -174,7 +174,7 @@ export const StudentFeedback: React.FC = () => {
                             fontSize: '0.95rem',
                             color: 'var(--text-muted)',
                             '&.Mui-selected': {
-                                color: 'var(--primary)',
+                                color: 'var(--accent-text)',
                             }
                         }
                     }}
@@ -209,7 +209,7 @@ export const StudentFeedback: React.FC = () => {
                                     '&:hover': { borderColor: 'var(--primary)' }
                                 }}>
                                     <Box>
-                                        <Typography variant="h6" sx={{ fontWeight: 700, mb: 0.5 }}>
+                                        <Typography variant="h6" sx={{ fontWeight: 600, mb: 0.5 }}>
                                             {item.event.name}
                                         </Typography>
                                         <Typography variant="body2" sx={{ color: 'var(--text-muted)' }}>
@@ -234,7 +234,7 @@ export const StudentFeedback: React.FC = () => {
                                 backdropFilter: 'blur(10px)'
                             }}>
                                 <CheckCircleIcon sx={{ fontSize: '4rem', color: 'var(--stat-rank)', mb: 2 }} />
-                                <Typography variant="h6" sx={{ fontWeight: 700, color: 'var(--text-main)', mb: 1 }}>
+                                <Typography variant="h6" sx={{ fontWeight: 600, color: 'var(--text-main)', mb: 1 }}>
                                     All Caught Up!
                                 </Typography>
                                 <Typography sx={{ color: 'var(--text-muted)', fontSize: '0.88rem', mb: 3, maxWidth: 450, mx: 'auto' }}>
@@ -263,7 +263,7 @@ export const StudentFeedback: React.FC = () => {
                                     '&:hover': { borderColor: 'var(--accent-gold)' }
                                 }}>
                                     <Box>
-                                        <Typography variant="h6" sx={{ fontWeight: 700, mb: 0.5 }}>
+                                        <Typography variant="h6" sx={{ fontWeight: 600, mb: 0.5 }}>
                                             {item.event.name}
                                         </Typography>
                                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
@@ -305,7 +305,7 @@ export const StudentFeedback: React.FC = () => {
                                 backdropFilter: 'blur(10px)'
                             }}>
                                 <FeedbackIcon sx={{ fontSize: '4rem', color: 'var(--text-dim)', mb: 2 }} />
-                                <Typography variant="h6" sx={{ fontWeight: 700, color: 'var(--text-main)', mb: 1 }}>
+                                <Typography variant="h6" sx={{ fontWeight: 600, color: 'var(--text-main)', mb: 1 }}>
                                     No Feedback Submitted Yet
                                 </Typography>
                                 <Typography sx={{ color: 'var(--text-muted)', fontSize: '0.88rem', mb: 3, maxWidth: 450, mx: 'auto' }}>
@@ -332,7 +332,7 @@ export const StudentFeedback: React.FC = () => {
                     }
                 }}
             >
-                <DialogTitle sx={{ fontWeight: 800, fontSize: '1.25rem', pb: 1, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <DialogTitle sx={{ fontWeight: 600, fontSize: '1.25rem', pb: 1, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <span>Feedback for {selectedItem?.event.name}</span>
                     <IconButton size="small" onClick={() => setSubmitModalOpen(false)}>
                         <CloseIcon />
@@ -438,7 +438,7 @@ export const StudentFeedback: React.FC = () => {
                     }
                 }}
             >
-                <DialogTitle sx={{ fontWeight: 800, fontSize: '1.25rem', pb: 1, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <DialogTitle sx={{ fontWeight: 600, fontSize: '1.25rem', pb: 1, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <span>Your Feedback</span>
                     <IconButton size="small" onClick={() => setViewModalOpen(false)}>
                         <CloseIcon />
@@ -446,7 +446,7 @@ export const StudentFeedback: React.FC = () => {
                 </DialogTitle>
                 
                 <DialogContent sx={{ py: 1 }}>
-                    <Typography variant="subtitle1" sx={{ fontWeight: 700, color: 'var(--primary)', mb: 2.5 }}>
+                    <Typography variant="subtitle1" sx={{ fontWeight: 600, color: 'var(--accent-text)', mb: 2.5 }}>
                         Event: {selectedItem?.event.name}
                     </Typography>
                     

@@ -143,3 +143,14 @@ test('admin club files: only admins upload to or open clubs/{id}/admin', async (
   assert.equal(canOpen('clubs/c1/admin', 'o', 'CLUB_OFFICER'), false);
   assert.equal(canOpen('clubs/c1/admin', 's', 'STUDENT'), false);
 });
+
+test('admin files (no club) can be uploaded and opened by admins only', async () => {
+  const { isAllowedUploadFolder: allowed, canOpenFolder: canOpen } = await import('../src/features.ts');
+  const folder = 'clubs/_admin/admin'; // ADMIN_FILES_ID in src/components/admin/AdminFilesPanel.tsx
+  for (const role of ['STUDENT', 'CLUB_OFFICER'] as const) {
+    assert.equal(allowed(folder, 'u', role), false);
+    assert.equal(canOpen(folder, 'u', role), false);
+  }
+  assert.equal(allowed(folder, 'u', 'ADMINISTRATOR'), true);
+  assert.equal(canOpen(folder, 'u', 'ADMINISTRATOR'), true);
+});

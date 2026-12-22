@@ -29,7 +29,7 @@ export const CampusAnnouncements: React.FC<{ user: User }> = ({ user }) => {
         <Box sx={{ mb: 3, display: 'flex', flexDirection: 'column', gap: 1 }}>
             {visible.map((a) => (
                 <Alert key={a.id} severity="info" icon={<Campaign />} onClose={() => dismiss(a.id)}>
-                    <AlertTitle sx={{ fontWeight: 700 }}>{a.title}</AlertTitle>
+                    <AlertTitle sx={{ fontWeight: 600 }}>{a.title}</AlertTitle>
                     <span style={{ whiteSpace: 'pre-wrap' }}>{a.body}</span>
                 </Alert>
             ))}

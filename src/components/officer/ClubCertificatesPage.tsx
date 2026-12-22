@@ -25,7 +25,7 @@ const STYLES: Array<{ id: NonNullable<CertificateTemplate['style']>; name: strin
     { id: 'minimal', name: 'Minimal', hint: 'Clean, thin bars' },
 ];
 const PALETTES: Array<[string, string]> = [
-    ['#6b0f1a', '#c9a227'], ['#1e3a8a', '#f59e0b'], ['#14532d', '#a3e635'], ['#5b3fff', '#ff6b5c'], ['#111827', '#9ca3af'], ['#7c2d12', '#fbbf24'],
+    ['#6b0f1a', '#c9a227'], ['#1e3a8a', '#B07A12'], ['#14532d', '#a3e635'], ['#A3133F', '#E891A8'], ['#111827', '#9ca3af'], ['#7c2d12', '#fbbf24'],
 ];
 
 /** Tiny drawing of each layout for the style picker. */
@@ -188,12 +188,12 @@ export const ClubCertificatesPage: React.FC<{ embedded?: boolean }> = ({ embedde
     if (loading) return <CircularProgress />;
     if (!club || !t) return <Alert severity="info">Your account isn’t linked to a club yet.</Alert>;
 
-    const card = { background: 'var(--bg-card)', border: '2px solid var(--ink)', borderRadius: '16px', boxShadow: 'var(--pop-shadow)', p: 2.5 };
-    const label = { fontSize: '0.75rem', fontWeight: 800, letterSpacing: '0.05em', textTransform: 'uppercase' as const, color: 'var(--text-muted)', mb: 1 };
+    const card = { background: 'var(--bg-card)', border: '1px solid var(--line-strong)', borderRadius: '16px', boxShadow: 'var(--pop-shadow)', p: 2.5 };
+    const label = { fontSize: '0.75rem', fontWeight: 600, letterSpacing: '0.05em', textTransform: 'uppercase' as const, color: 'var(--text-muted)', mb: 1 };
 
     return (
         <Box sx={{ maxWidth: 1250, mx: 'auto' }}>
-            {!embedded && <Typography variant="h4" sx={{ fontWeight: 800, display: 'flex', alignItems: 'center', gap: 1 }}><WorkspacePremium /> Certificates</Typography>}
+            {!embedded && <Typography variant="h4" sx={{ fontWeight: 600, display: 'flex', alignItems: 'center', gap: 1 }}><WorkspacePremium /> Certificates</Typography>}
             <Typography sx={{ color: 'var(--text-muted)', mb: 2.5 }}>
                 Design {club.name}'s certificate, check the preview, then issue it to students who attended an event.
             </Typography>
@@ -210,7 +210,7 @@ export const ClubCertificatesPage: React.FC<{ embedded?: boolean }> = ({ embedde
                                         onClick={() => update({ style: s.id })} onKeyDown={(e) => { if (e.key === 'Enter') update({ style: s.id }); }}
                                         sx={{ cursor: 'pointer', p: 0.6, borderRadius: '10px', border: sel ? '2px solid var(--indigo)' : '2px solid var(--border-light)', background: sel ? 'var(--indigo-soft)' : 'transparent' }}>
                                         <StyleThumb id={s.id} a={t.accentColor || '#6b0f1a'} b={t.secondaryColor || '#c9a227'} />
-                                        <Typography sx={{ fontSize: '0.75rem', fontWeight: 800, textAlign: 'center', mt: 0.5 }}>{s.name}</Typography>
+                                        <Typography sx={{ fontSize: '0.75rem', fontWeight: 600, textAlign: 'center', mt: 0.5 }}>{s.name}</Typography>
                                     </Box>
                                 );
                             })}
@@ -220,7 +220,7 @@ export const ClubCertificatesPage: React.FC<{ embedded?: boolean }> = ({ embedde
                         <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mb: 1.5 }}>
                             {PALETTES.map(([a, b]) => (
                                 <Box key={a} role="button" tabIndex={0} aria-label={`Colours ${a} and ${b}`} onClick={() => update({ accentColor: a, secondaryColor: b })}
-                                    sx={{ display: 'flex', width: 44, height: 26, borderRadius: '8px', overflow: 'hidden', cursor: 'pointer', border: t.accentColor === a && t.secondaryColor === b ? '2px solid var(--ink)' : '2px solid var(--border-light)' }}>
+                                    sx={{ display: 'flex', width: 44, height: 26, borderRadius: '8px', overflow: 'hidden', cursor: 'pointer', border: t.accentColor === a && t.secondaryColor === b ? '1px solid var(--line-strong)' : '2px solid var(--border-light)' }}>
                                     <Box sx={{ flex: 2, background: a }} /><Box sx={{ flex: 1, background: b }} />
                                 </Box>
                             ))}
@@ -274,7 +274,7 @@ export const ClubCertificatesPage: React.FC<{ embedded?: boolean }> = ({ embedde
 
                 <Grid item xs={12}>
                     <Box sx={card}>
-                        <Typography sx={{ fontWeight: 800, mb: 0.5 }}>Issue certificates</Typography>
+                        <Typography sx={{ fontWeight: 600, mb: 0.5 }}>Issue certificates</Typography>
                         <Typography sx={{ fontSize: '0.85rem', color: 'var(--text-muted)', mb: 2 }}>
                             Pick a completed event. Everyone marked present gets a certificate with your design and a notification.
                         </Typography>

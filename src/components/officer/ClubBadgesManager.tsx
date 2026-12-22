@@ -16,7 +16,7 @@ import { BadgeArt } from '../badges/BadgeArt';
 
 const SHAPES: BadgeShape[] = ['circle', 'shield', 'hexagon', 'star'];
 const ICONS = '🏅 🏆 🥇 ⭐ 🌟 🔥 ⚡ 🚀 💡 🎯 🎓 📚 💻 🤖 🎨 🎤 🎸 🤝 💪 🧠 👑 💎 🛡️ 🌱'.split(' ');
-const PALETTES: Array<[string, string]> = [['#5b3fff', '#f5a524'], ['#b45309', '#fde047'], ['#1d4ed8', '#67e8f9'], ['#047857', '#6ee7b7'], ['#be123c', '#fda4af'], ['#111827', '#d1d5db']];
+const PALETTES: Array<[string, string]> = [['#A3133F', '#B07A12'], ['#9A6A0E', '#fde047'], ['#1d4ed8', '#67e8f9'], ['#2F7A52', '#6ee7b7'], ['#be123c', '#fda4af'], ['#111827', '#d1d5db']];
 const TASK_PRESETS: Array<{ name: string; type: BadgeTaskType; count: number; icon: string }> = [
     { name: 'Event Explorer', type: 'ATTEND_EVENTS', count: 2, icon: '🎟️' },
     { name: 'Regular', type: 'ATTEND_EVENTS', count: 5, icon: '⭐' },
@@ -99,13 +99,13 @@ export const ClubBadgesManager: React.FC<{ club: Club; user: User }> = ({ club, 
         catch (e: any) { showToast(e?.message || 'Could not delete.', 'error'); }
     };
 
-    const card = { background: 'var(--bg-card)', border: '2px solid var(--ink)', borderRadius: '16px', boxShadow: 'var(--pop-shadow)', p: 2.5 };
+    const card = { background: 'var(--bg-card)', border: '1px solid var(--line-strong)', borderRadius: '16px', boxShadow: 'var(--pop-shadow)', p: 2.5 };
 
     return (
         <Box>
             <Box sx={{ ...card, mb: 2.5, display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
                 <Box sx={{ flex: 1, minWidth: 240 }}>
-                    <Typography sx={{ fontWeight: 800 }}>Club badges</Typography>
+                    <Typography sx={{ fontWeight: 600 }}>Club badges</Typography>
                     <Typography sx={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
                         Task badges go to everyone who completes a task (e.g. attends 2 of your events). Special badges, like Top Performer of the Month, go to the students you choose.
                     </Typography>
@@ -120,11 +120,11 @@ export const ClubBadgesManager: React.FC<{ club: Club; user: User }> = ({ club, 
                     {badges.map((b) => (
                         <Box key={b.badgeId} sx={{ ...card, p: 2, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 1 }}>
                             <BadgeArt design={b.design} size={92} title={b.name} />
-                            <Typography sx={{ fontWeight: 800 }}>{b.name}</Typography>
+                            <Typography sx={{ fontWeight: 600 }}>{b.name}</Typography>
                             <Chip size="small" icon={b.kind === 'TASK' ? <TaskAlt /> : <EmojiEvents />}
                                 label={b.kind === 'TASK' && b.task ? TASK_LABELS[b.task.type](b.task.count) : 'Special award'} sx={{ maxWidth: '100%' }} />
                             {b.description && <Typography sx={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{b.description}</Typography>}
-                            <Typography sx={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-secondary)' }}>Awarded {awardCounts[b.badgeId] || 0} time(s)</Typography>
+                            <Typography sx={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-secondary)' }}>Awarded {awardCounts[b.badgeId] || 0} time(s)</Typography>
                             <Box sx={{ display: 'flex', gap: 0.5, mt: 'auto', pt: 1 }}>
                                 <Button size="small" variant="contained" onClick={() => setAwardFor(b)}>Award</Button>
                                 <Tooltip title="Edit"><IconButton aria-label={`Edit ${b.name}`} size="small" onClick={() => setDraft({ ...b })}><Edit fontSize="small" /></IconButton></Tooltip>
@@ -137,7 +137,7 @@ export const ClubBadgesManager: React.FC<{ club: Club; user: User }> = ({ club, 
 
             {/* Badge editor */}
             <Dialog open={!!draft} onClose={() => !saving && setDraft(null)} fullWidth maxWidth="md">
-                <DialogTitle sx={{ fontWeight: 800, display: 'flex', alignItems: 'center' }}>
+                <DialogTitle sx={{ fontWeight: 600, display: 'flex', alignItems: 'center' }}>
                     <Box sx={{ flex: 1 }}>{draft?.badgeId ? 'Edit badge' : 'Create a badge'}</Box>
                     <IconButton aria-label="Close" onClick={() => setDraft(null)}><Close /></IconButton>
                 </DialogTitle>
@@ -185,7 +185,7 @@ export const ClubBadgesManager: React.FC<{ club: Club; user: User }> = ({ club, 
                                 {draft.design.mode === 'designed' ? (
                                     <>
                                         <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', alignItems: 'center' }}>
-                                            <Typography sx={{ fontSize: '0.78rem', fontWeight: 700, width: 60 }}>Shape</Typography>
+                                            <Typography sx={{ fontSize: '0.78rem', fontWeight: 600, width: 60 }}>Shape</Typography>
                                             {SHAPES.map((sh) => (
                                                 <Box key={sh} role="button" tabIndex={0} aria-label={`${sh} shape`} aria-pressed={draft.design.shape === sh} onClick={() => setDesign({ shape: sh })}
                                                     sx={{ p: 0.5, borderRadius: '10px', cursor: 'pointer', border: draft.design.shape === sh ? '2px solid var(--indigo)' : '2px solid transparent' }}>
@@ -194,10 +194,10 @@ export const ClubBadgesManager: React.FC<{ club: Club; user: User }> = ({ club, 
                                             ))}
                                         </Box>
                                         <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', alignItems: 'center' }}>
-                                            <Typography sx={{ fontSize: '0.78rem', fontWeight: 700, width: 60 }}>Colours</Typography>
+                                            <Typography sx={{ fontSize: '0.78rem', fontWeight: 600, width: 60 }}>Colours</Typography>
                                             {PALETTES.map(([a, b]) => (
                                                 <Box key={a} role="button" tabIndex={0} aria-label={`Colours ${a} and ${b}`} onClick={() => setDesign({ color: a, color2: b })}
-                                                    sx={{ display: 'flex', width: 40, height: 24, borderRadius: '7px', overflow: 'hidden', cursor: 'pointer', border: draft.design.color === a ? '2px solid var(--ink)' : '2px solid var(--border-light)' }}>
+                                                    sx={{ display: 'flex', width: 40, height: 24, borderRadius: '7px', overflow: 'hidden', cursor: 'pointer', border: draft.design.color === a ? '1px solid var(--line-strong)' : '2px solid var(--border-light)' }}>
                                                     <Box sx={{ flex: 1, background: b }} /><Box sx={{ flex: 1, background: a }} />
                                                 </Box>
                                             ))}
@@ -205,7 +205,7 @@ export const ClubBadgesManager: React.FC<{ club: Club; user: User }> = ({ club, 
                                             <input type="color" aria-label="Light colour" value={draft.design.color2} onChange={(e) => setDesign({ color2: e.target.value })} style={{ width: 34, height: 26, border: 'none', background: 'none' }} />
                                         </Box>
                                         <Box sx={{ display: 'flex', gap: 0.3, flexWrap: 'wrap', alignItems: 'center' }}>
-                                            <Typography sx={{ fontSize: '0.78rem', fontWeight: 700, width: 60 }}>Icon</Typography>
+                                            <Typography sx={{ fontSize: '0.78rem', fontWeight: 600, width: 60 }}>Icon</Typography>
                                             {ICONS.map((ic) => (
                                                 <Box key={ic} component="button" type="button" aria-label={`Icon ${ic}`} onClick={() => setDesign({ icon: ic })}
                                                     sx={{ fontSize: '1.3rem', border: draft.design.icon === ic ? '2px solid var(--indigo)' : '2px solid transparent', borderRadius: '8px', background: 'transparent', cursor: 'pointer', p: 0.2, lineHeight: 1.2 }}>{ic}</Box>
@@ -225,11 +225,11 @@ export const ClubBadgesManager: React.FC<{ club: Club; user: User }> = ({ club, 
                             </Stack>
 
                             <Box sx={{ textAlign: 'center' }}>
-                                <Typography sx={{ fontSize: '0.75rem', fontWeight: 800, textTransform: 'uppercase', color: 'var(--text-muted)', mb: 1 }}>Preview</Typography>
+                                <Typography sx={{ fontSize: '0.75rem', fontWeight: 600, textTransform: 'uppercase', color: 'var(--text-muted)', mb: 1 }}>Preview</Typography>
                                 <Box sx={{ display: 'flex', justifyContent: 'center', p: 2, borderRadius: '14px', background: 'var(--paper)', border: '1.5px solid var(--border-light)' }}>
                                     <BadgeArt design={draft.design} size={150} title={draft.name || 'Badge'} />
                                 </Box>
-                                <Typography sx={{ fontWeight: 800, mt: 1 }}>{draft.name || 'Badge name'}</Typography>
+                                <Typography sx={{ fontWeight: 600, mt: 1 }}>{draft.name || 'Badge name'}</Typography>
                                 <Typography sx={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{club.name}</Typography>
                             </Box>
                         </Box>
@@ -317,7 +317,7 @@ const AwardDialog: React.FC<{ club: Club; badge: ClubBadge; by: { userId: string
             <DialogTitle sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                 <BadgeArt design={badge.design} size={44} title={badge.name} />
                 <Box sx={{ flex: 1 }}>
-                    <Typography sx={{ fontWeight: 800 }}>Award "{badge.name}"</Typography>
+                    <Typography sx={{ fontWeight: 600 }}>Award "{badge.name}"</Typography>
                     <Typography sx={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{badge.kind === 'TASK' && badge.task ? TASK_LABELS[badge.task.type](badge.task.count) : 'Special award: pick the winners'}</Typography>
                 </Box>
                 <IconButton aria-label="Close" onClick={() => onClose(changed)}><Close /></IconButton>
@@ -355,7 +355,7 @@ const AwardDialog: React.FC<{ club: Club; badge: ClubBadge; by: { userId: string
 
                 {awards.length > 0 && (
                     <Box sx={{ mt: 2.5 }}>
-                        <Typography sx={{ fontSize: '0.75rem', fontWeight: 800, textTransform: 'uppercase', color: 'var(--text-muted)', mb: 0.8 }}>Already awarded ({awards.length})</Typography>
+                        <Typography sx={{ fontSize: '0.75rem', fontWeight: 600, textTransform: 'uppercase', color: 'var(--text-muted)', mb: 0.8 }}>Already awarded ({awards.length})</Typography>
                         <Box sx={{ display: 'flex', gap: 0.7, flexWrap: 'wrap' }}>
                             {awards.slice(0, 60).map((a) => (
                                 <Chip key={a.id} size="small" label={`${a.studentName || 'Student'}${a.period ? ` · ${monthLabel(a.period)}` : ''}`} onDelete={() => revoke(a)} />

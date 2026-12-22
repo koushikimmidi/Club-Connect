@@ -60,6 +60,16 @@ export class UserRepository {
     }
   }
 
+  /** Find someone by the student ID on their profile (as typed, then in capitals). */
+  async getUserByCollegeId(collegeId: string): Promise<User | null> {
+    const id = collegeId.trim();
+    for (const value of Array.from(new Set([id, id.toUpperCase()]))) {
+      const snap = await getDocs(query(collection(db, this.collectionName), where('profile.collegeId', '==', value), limit(1)));
+      if (!snap.empty) return { ...snap.docs[0].data(), userId: snap.docs[0].id } as User;
+    }
+    return null;
+  }
+
   /**
    * Get a user by their email address
    * @param email - The email address of the user

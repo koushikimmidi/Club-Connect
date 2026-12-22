@@ -127,9 +127,9 @@ export const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }
                 onKeyDown={(e) => { if (e.key === 'Enter') { navigate(item.path); setMobileOpen(false); } }}
                 sx={{
                     mx: narrow ? 'auto' : 1.5, mb: small ? 0.5 : 0.6,
-                    borderRadius: '12px',
-                    border: active ? '2px solid #fff' : '2px solid transparent',
-                    boxShadow: active ? '3px 3px 0 var(--coral)' : 'none',
+                    borderRadius: '10px',
+                    border: '1px solid transparent',
+                    boxShadow: active ? 'var(--pop-shadow-sm), 0 4px 12px -6px rgba(60,20,30,0.18)' : 'none',
                     width: narrow ? 52 : 'calc(100% - 24px)',
                     justifyContent: narrow ? 'center' : 'flex-start',
                     cursor: 'pointer',
@@ -138,9 +138,8 @@ export const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }
                     transition: 'background-color .15s ease, transform .15s ease, width .25s ease',
                     '&:hover': {
                         backgroundColor: active ? 'var(--sidebar-active-bg)' : 'var(--sidebar-hover)',
-                        transform: active || narrow ? 'none' : 'translateX(4px)',
                     },
-                    '&:focus-visible': { outline: '2px solid var(--sun)', outlineOffset: 2 },
+                    '&:focus-visible': { outline: '2px solid var(--crimson)', outlineOffset: 2 },
                 }}
             >
                 <ListItemIcon sx={{
@@ -154,7 +153,7 @@ export const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }
                 {!narrow && (
                     <ListItemText
                         primary={item.text}
-                        primaryTypographyProps={{ fontSize: small ? '0.85rem' : '0.88rem', fontWeight: active ? 700 : 500, color: active ? 'var(--ink)' : 'var(--sidebar-text)', noWrap: true }}
+                        primaryTypographyProps={{ fontSize: small ? '0.85rem' : '0.88rem', fontWeight: active ? 600 : 500, color: active ? 'var(--ink)' : 'var(--sidebar-text)', noWrap: !small, lineHeight: small ? 1.25 : undefined }}
                     />
                 )}
             </ListItem>
@@ -163,8 +162,8 @@ export const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }
         return narrow ? (
             <Tooltip key={item.text} title={item.text} placement="right" arrow TransitionComponent={Zoom}
                 componentsProps={{
-                    tooltip: { sx: { background: 'var(--bg-card)', color: 'var(--ink)', border: '2px solid var(--ink)', borderRadius: '10px', boxShadow: 'var(--pop-shadow-sm)', fontWeight: 800, fontSize: '0.82rem', px: 1.4, py: 0.7 } },
-                    arrow: { sx: { color: 'var(--ink)' } },
+                    tooltip: { sx: { background: 'var(--bg-dialog)', color: 'var(--ink)', border: '1px solid var(--line-strong)', borderRadius: '10px', boxShadow: 'var(--pop-shadow-sm)', fontWeight: 600, fontSize: '0.82rem', px: 1.4, py: 0.7 } },
+                    arrow: { sx: { color: 'var(--bg-dialog)' } },
                 }}>
                 {row}
             </Tooltip>
@@ -176,25 +175,24 @@ export const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }
     const renderSidebar = () => {
         const narrow = collapsed && !isMobile;
         return (
-        <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', background: 'var(--sidebar-bg)', overflow: 'hidden' }}>
+        <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', background: 'var(--sidebar-bg)', backdropFilter: 'blur(22px) saturate(140%)', WebkitBackdropFilter: 'blur(22px) saturate(140%)', boxShadow: '1px 0 0 var(--sidebar-edge)', overflow: 'hidden' }}>
             {/* Logo + collapse */}
             <Box sx={{ px: narrow ? 0 : 2.5, py: 3, display: 'flex', flexDirection: narrow ? 'column' : 'row', alignItems: 'center', justifyContent: narrow ? 'center' : 'flex-start', gap: narrow ? 1.2 : 1.3 }}>
                 <Box sx={{
-                    width: 40, height: 40, borderRadius: '12px', background: 'var(--sun)', flexShrink: 0,
-                    border: '2px solid #fff', boxShadow: '3px 3px 0 var(--coral)',
-                    display: 'grid', placeItems: 'center', transform: 'rotate(-6deg)',
-                    fontFamily: 'var(--font-display)', fontWeight: 800, color: 'var(--ink)', fontSize: '1.05rem',
+                    width: 34, height: 34, borderRadius: '10px', background: 'var(--crimson)', flexShrink: 0,
+                    display: 'grid', placeItems: 'center',
+                    fontFamily: 'var(--font-ui)', fontWeight: 600, color: '#fff', fontSize: '0.9rem', letterSpacing: '-0.02em',
                 }}>cc</Box>
                 {!narrow && (
                     <Box sx={{ flex: 1, minWidth: 0 }}>
                         <Typography className="sidebar-logo-text" sx={{ lineHeight: 1.1 }} noWrap>ClubConnect</Typography>
-                        <Typography sx={{ color: 'var(--sun)', fontSize: '0.7rem', fontWeight: 700, mt: 0.2 }}>find your people</Typography>
+                        <Typography sx={{ color: 'var(--text-muted)', fontSize: '0.74rem', fontWeight: 400, mt: 0.2 }}>find your people</Typography>
                     </Box>
                 )}
                 {!isMobile && (
                     <Tooltip title={narrow ? 'Expand menu' : 'Collapse menu'} placement="right">
                         <IconButton aria-label={narrow ? 'Expand menu' : 'Collapse menu'} onClick={toggleCollapsed} size="small"
-                            sx={{ color: 'var(--sidebar-text)', border: '1.5px solid rgba(255,255,255,0.25)', borderRadius: '10px', '&:hover': { background: 'var(--sidebar-hover)', color: '#fff' } }}>
+                            sx={{ color: 'var(--sidebar-text)', border: '1px solid var(--line)', borderRadius: '10px', '&:hover': { background: 'var(--sidebar-hover)', color: 'var(--ink)' } }}>
                             {narrow ? <ChevronRight fontSize="small" /> : <ChevronLeft fontSize="small" />}
                         </IconButton>
                     </Tooltip>
@@ -209,8 +207,8 @@ export const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }
 
                 {isAdmin && (
                     <Box sx={{ px: narrow ? 0 : 2, mt: 1, mb: 1 }}>
-                        {narrow ? <Divider sx={{ borderColor: 'rgba(255,255,255,0.12)', mx: 2, mb: 1 }} /> : (
-                            <Typography sx={{ fontSize: '0.65rem', fontWeight: 700, letterSpacing: '1px', color: 'var(--mint)', textTransform: 'uppercase', mb: 1, px: 0.5 }}>
+                        {narrow ? <Divider sx={{ borderColor: 'var(--line)', mx: 2, mb: 1 }} /> : (
+                            <Typography sx={{ fontSize: '0.68rem', fontWeight: 500, letterSpacing: '0.06em', color: 'var(--text-muted)', textTransform: 'uppercase', mb: 1, px: 0.5 }}>
                                 Campus tools
                             </Typography>
                         )}
@@ -226,15 +224,15 @@ export const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }
             </Box>
 
             {/* Bottom */}
-            <Box sx={{ py: 2, borderTop: '1px solid rgba(255,255,255,0.08)' }}>
+            <Box sx={{ py: 2, borderTop: '1px solid var(--line)' }}>
                 <List disablePadding>
                     {(() => {
                         const row = (
                             <ListItem component="div" role="button" tabIndex={0} aria-label="Logout" onClick={signOut}
                                 onKeyDown={(e) => { if (e.key === 'Enter') signOut(); }}
-                                sx={{ mx: narrow ? 'auto' : 1.5, borderRadius: '12px', width: narrow ? 52 : 'calc(100% - 24px)', justifyContent: narrow ? 'center' : 'flex-start', cursor: 'pointer', px: narrow ? 0 : 1.5, py: 1.1, '&:hover': { backgroundColor: 'rgba(255,80,80,0.12)' } }}>
-                                <ListItemIcon sx={{ color: 'var(--coral)', minWidth: narrow ? 0 : 38, justifyContent: 'center', '& .MuiSvgIcon-root': { fontSize: '1.2rem' } }}><Logout /></ListItemIcon>
-                                {!narrow && <ListItemText primary="Logout" primaryTypographyProps={{ fontSize: '0.88rem', fontWeight: 500, color: 'var(--coral)' }} />}
+                                sx={{ mx: narrow ? 'auto' : 1.5, borderRadius: '12px', width: narrow ? 52 : 'calc(100% - 24px)', justifyContent: narrow ? 'center' : 'flex-start', cursor: 'pointer', px: narrow ? 0 : 1.5, py: 1.1, '&:hover': { backgroundColor: 'var(--crimson-50)' } }}>
+                                <ListItemIcon sx={{ color: 'var(--coral-ink)', minWidth: narrow ? 0 : 38, justifyContent: 'center', '& .MuiSvgIcon-root': { fontSize: '1.2rem' } }}><Logout /></ListItemIcon>
+                                {!narrow && <ListItemText primary="Logout" primaryTypographyProps={{ fontSize: '0.88rem', fontWeight: 500, color: 'var(--coral-ink)' }} />}
                             </ListItem>
                         );
                         return narrow ? <Tooltip title="Logout" placement="right" arrow>{row}</Tooltip> : row;
@@ -248,7 +246,7 @@ export const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }
     const themeToggle = (
         <Tooltip title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}>
             <IconButton aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'} onClick={() => setDark(!isDark)}
-                sx={{ color: 'var(--ink)', border: '2px solid var(--ink)', background: 'var(--bg-card)', boxShadow: 'var(--pop-shadow-sm)', '&:hover': { background: 'var(--sun-soft)' }, '& svg': { transition: 'transform .4s ease' }, '&:hover svg': { transform: 'rotate(40deg)' } }}>
+                sx={{ color: 'var(--ink)', border: '1px solid var(--line)', borderRadius: '10px', background: 'var(--bg-card)', '&:hover': { background: 'var(--bg-card-hover)' }, '& svg': { fontSize: '1.2rem', transition: 'transform .25s ease' }, '&:hover svg': { transform: 'rotate(20deg)' } }}>
                 {isDark ? <LightMode /> : <DarkMode />}
             </IconButton>
         </Tooltip>
@@ -259,15 +257,17 @@ export const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }
             {/* Mobile Topbar */}
             {isMobile && (
                 <AppBar position="fixed" elevation={0} sx={{
-                    background: 'var(--paper)',
-                    borderBottom: '2px solid var(--ink)',
+                    background: 'var(--topbar-bg)',
+                    backdropFilter: 'blur(16px) saturate(140%)',
+                    WebkitBackdropFilter: 'blur(16px) saturate(140%)',
+                    borderBottom: '1px solid var(--line)',
                     color: 'var(--text-main)',
                 }}>
-                    <Toolbar sx={{ gap: 2 }}>
+                    <Toolbar sx={{ gap: 1 }}>
                         <IconButton onClick={() => setMobileOpen(true)} edge="start">
                             <MenuIcon sx={{ color: 'var(--ink)' }} />
                         </IconButton>
-                        <Typography sx={{ fontWeight: 800, fontFamily: 'var(--font-display)', fontSize: '1.15rem', color: 'var(--ink)', flexGrow: 1 }}>
+                        <Typography noWrap sx={{ fontWeight: 600, fontFamily: 'var(--font-display)', fontSize: '1.1rem', letterSpacing: '-0.02em', color: 'var(--ink)', flexGrow: 1, minWidth: 0 }}>
                             ClubConnect
                         </Typography>
                         <IconButton aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'} onClick={() => setDark(!isDark)}>
@@ -283,7 +283,7 @@ export const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }
                         </IconButton>
                         <Avatar
                             src={user?.photoURL}
-                            sx={{ width: 34, height: 34, bgcolor: 'var(--coral)', color: 'var(--ink)', fontWeight: 800, border: '2px solid var(--ink)', fontSize: '0.8rem' }}
+                            sx={{ width: 34, height: 34, bgcolor: 'var(--crimson-100)', color: 'var(--crimson-700)', fontWeight: 600, fontSize: '0.8rem' }}
                         >
                             {!user?.photoURL && user?.profile?.firstName?.[0]}
                         </Avatar>
@@ -308,6 +308,7 @@ export const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }
                             width: isMobile ? DRAWER_WIDTH : drawerWidth,
                             boxSizing: 'border-box',
                             border: 'none',
+                            background: isMobile ? 'var(--bg-dialog)' : 'transparent',
                             overflowX: 'hidden',
                             transition: 'width .25s ease',
                         },
@@ -322,9 +323,10 @@ export const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }
                 {/* Top Header (Desktop) */}
                 {!isMobile && (
                     <Box sx={{
-                        background: 'color-mix(in srgb, var(--paper) 92%, transparent)',
-                        backdropFilter: 'blur(8px)',
-                        borderBottom: '2px solid var(--ink)',
+                        background: 'var(--topbar-bg)',
+                        backdropFilter: 'blur(16px) saturate(140%)',
+                        WebkitBackdropFilter: 'blur(16px) saturate(140%)',
+                        borderBottom: '1px solid var(--line)',
                         px: 4, py: 1.5,
                         display: 'flex', alignItems: 'center', gap: 2,
                         position: 'sticky', top: 0, zIndex: 100,
@@ -342,7 +344,7 @@ export const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }
                         <IconButton
                             aria-label={`Notifications${unread ? ` (${unread} unread)` : ''}`}
                             onClick={() => navigate('/notifications')}
-                            sx={{ color: 'var(--ink)', border: '2px solid var(--ink)', background: isActive('/notifications') ? 'var(--sun)' : 'var(--bg-card)', boxShadow: 'var(--pop-shadow-sm)', '&:hover': { background: 'var(--sun-soft)' } }}
+                            sx={{ color: 'var(--ink)', border: '1px solid var(--line)', borderRadius: '10px', background: isActive('/notifications') ? 'var(--sidebar-active-bg)' : 'var(--bg-card)', '&:hover': { background: 'var(--bg-card-hover)' }, '& svg': { fontSize: '1.2rem' } }}
                         >
                             <MuiBadge badgeContent={unread} color="secondary" max={99}>
                                 <NotificationsIcon sx={{ animation: unread ? 'wiggle 0.6s ease 2' : 'none' }} />
@@ -357,7 +359,7 @@ export const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }
                                 <Typography sx={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-main)', lineHeight: 1.2 }}>
                                     {user?.profile?.firstName || ''} {user?.profile?.lastName || ''}
                                 </Typography>
-                                <Typography sx={{ fontSize: '0.66rem', fontWeight: 800, color: 'var(--ink)', background: 'var(--mint)', borderRadius: '999px', px: 1, display: 'inline-block', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                                <Typography sx={{ fontSize: '0.7rem', fontWeight: 500, color: 'var(--accent-text)', background: 'var(--crimson-50)', boxShadow: 'inset 0 0 0 1px var(--crimson-100)', borderRadius: '999px', px: 1, display: 'inline-block' }}>
                                     {designation || (user?.role === 'ADMINISTRATOR' ? 'Administrator' : user?.role === 'CLUB_OFFICER' ? 'Club officer' : 'Student')}
                                 </Typography>
                             </Box>
@@ -370,9 +372,8 @@ export const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }
                                     cursor: 'pointer',
                                     width: 36,
                                     height: 36,
-                                    bgcolor: 'var(--coral)', color: 'var(--ink)',
-                                    fontSize: '0.85rem', fontWeight: 800,
-                                    border: '2px solid var(--ink)',
+                                    bgcolor: 'var(--crimson-100)', color: 'var(--crimson-700)',
+                                    fontSize: '0.85rem', fontWeight: 600,
                                 }}
                             >
                                 {!(user?.photoURL || user?.profile?.photoUrl) && `${user?.profile?.firstName?.[0] || ''}${user?.profile?.lastName?.[0] || ''}`}

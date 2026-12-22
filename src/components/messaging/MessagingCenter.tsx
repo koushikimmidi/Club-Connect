@@ -665,14 +665,14 @@ export const MessagingCenter: React.FC = () => {
             {/* Top Toolbar Header */}
             <Box sx={{ mb: 2, display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1 }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                    <Typography variant="h5" sx={{ fontWeight: 800, color: 'var(--text-main)', letterSpacing: '-0.02em' }}>
+                    <Typography variant="h5" sx={{ fontWeight: 600, color: 'var(--text-main)', letterSpacing: '-0.02em' }}>
                         Messages
                     </Typography>
                     <Chip
-                        icon={<Lock sx={{ fontSize: '12px !important', color: '#059669 !important' }} />}
+                        icon={<Lock sx={{ fontSize: '12px !important', color: '#2F7A52 !important' }} />}
                         label="Private"
                         size="small"
-                        sx={{ height: 22, fontSize: '0.7rem', fontWeight: 600, backgroundColor: '#ecfdf5', color: '#047857', border: 'none' }}
+                        sx={{ height: 22, fontSize: '0.7rem', fontWeight: 600, backgroundColor: '#ecfdf5', color: '#2F7A52', border: 'none' }}
                     />
                 </Box>
 
@@ -716,7 +716,7 @@ export const MessagingCenter: React.FC = () => {
                         <Tab
                             label="Direct Chat"
                             sx={{
-                                fontWeight: 700,
+                                fontWeight: 600,
                                 textTransform: 'none',
                                 fontSize: '0.8rem',
                                 minHeight: 28,
@@ -731,7 +731,7 @@ export const MessagingCenter: React.FC = () => {
                         <Tab
                             label="Club Community"
                             sx={{
-                                fontWeight: 700,
+                                fontWeight: 600,
                                 textTransform: 'none',
                                 fontSize: '0.8rem',
                                 minHeight: 28,
@@ -748,7 +748,7 @@ export const MessagingCenter: React.FC = () => {
                                 label="Announcements"
                                 value={2}
                                 sx={{
-                                    fontWeight: 700,
+                                    fontWeight: 600,
                                     textTransform: 'none',
                                     fontSize: '0.8rem',
                                     minHeight: 28,
@@ -826,7 +826,7 @@ export const MessagingCenter: React.FC = () => {
                                         size="small"
                                         onClick={() => setSubFilter(key)}
                                         sx={{
-                                            flex: 1, fontSize: '0.72rem', fontWeight: 700, textTransform: 'none', borderRadius: '6px', py: 0.3,
+                                            flex: 1, fontSize: '0.72rem', fontWeight: 600, textTransform: 'none', borderRadius: '6px', py: 0.3,
                                             backgroundColor: subFilter === key ? 'var(--paper-deep)' : 'transparent',
                                             color: subFilter === key ? 'var(--primary)' : 'var(--text-muted)'
                                         }}
@@ -844,7 +844,7 @@ export const MessagingCenter: React.FC = () => {
                                     sx={{
                                         flex: 1,
                                         fontSize: '0.72rem',
-                                        fontWeight: 700,
+                                        fontWeight: 600,
                                         textTransform: 'none',
                                         borderRadius: '6px',
                                         py: 0.3,
@@ -860,7 +860,7 @@ export const MessagingCenter: React.FC = () => {
                                     sx={{
                                         flex: 1,
                                         fontSize: '0.72rem',
-                                        fontWeight: 700,
+                                        fontWeight: 600,
                                         textTransform: 'none',
                                         borderRadius: '6px',
                                         py: 0.3,
@@ -903,7 +903,7 @@ export const MessagingCenter: React.FC = () => {
                                                     height: 32,
                                                     bgcolor: isSelected ? 'var(--primary)' : 'var(--border-strong)',
                                                     color: '#ffffff',
-                                                    fontWeight: 700,
+                                                    fontWeight: 600,
                                                     fontSize: '0.75rem'
                                                 }}>
                                                     {getUserInitials(u.userId)}
@@ -916,7 +916,7 @@ export const MessagingCenter: React.FC = () => {
                                                             {`${u.profile?.firstName || ''} ${u.profile?.lastName || ''}`.trim() || u.email}
                                                         </Typography>
                                                         {isJoinedMember && (
-                                                            <Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: '#10b981' }} />
+                                                            <Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: '#2F7A52' }} />
                                                         )}
                                                     </Box>
                                                 }
@@ -957,7 +957,7 @@ export const MessagingCenter: React.FC = () => {
                                         }}
                                     >
                                         <ListItemAvatar sx={{ minWidth: 40 }}>
-                                            <Avatar sx={{ width: 32, height: 32, bgcolor: 'var(--primary)', color: '#fff', fontWeight: 700, fontSize: '0.75rem' }}>
+                                            <Avatar sx={{ width: 32, height: 32, bgcolor: 'var(--primary)', color: '#fff', fontWeight: 600, fontSize: '0.75rem' }}>
                                                 {(club.name?.[0] || 'C').toUpperCase()}
                                             </Avatar>
                                         </ListItemAvatar>
@@ -989,12 +989,12 @@ export const MessagingCenter: React.FC = () => {
                         <Box sx={{ p: 1.5, borderBottom: '1px solid var(--border-light)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', backgroundColor: 'var(--bg-card)' }}>
                             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                                 {isMobile && <Button size="small" onClick={() => setMobilePane('list')} sx={{ textTransform: 'none', minWidth: 0 }}>←</Button>}
-                                <Typography variant="subtitle2" sx={{ fontWeight: 700, fontSize: '0.82rem' }}>Threads</Typography>
+                                <Typography variant="subtitle2" sx={{ fontWeight: 600, fontSize: '0.82rem' }}>Threads</Typography>
                             </Box>
                             {activeClub && (
                                 <Tooltip title="New Thread">
                                     <IconButton size="small" onClick={() => setIsCreateThreadOpen(true)}>
-                                        <AddCircle fontSize="small" sx={{ color: 'var(--primary)' }} />
+                                        <AddCircle fontSize="small" sx={{ color: 'var(--accent-text)' }} />
                                     </IconButton>
                                 </Tooltip>
                             )}
@@ -1075,11 +1075,11 @@ export const MessagingCenter: React.FC = () => {
                                     }}
                                 >
                                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                                        <Avatar sx={{ bgcolor: 'var(--primary)', width: 36, height: 36, fontWeight: 700, fontSize: '0.85rem' }}>
+                                        <Avatar sx={{ bgcolor: 'var(--primary)', width: 36, height: 36, fontWeight: 600, fontSize: '0.85rem' }}>
                                             {getUserInitials(activeDMUser.userId)}
                                         </Avatar>
                                         <Box>
-                                            <Typography variant="subtitle2" sx={{ fontWeight: 700, color: 'var(--ink)', fontSize: '0.9rem', lineHeight: 1.2 }}>
+                                            <Typography variant="subtitle2" sx={{ fontWeight: 600, color: 'var(--ink)', fontSize: '0.9rem', lineHeight: 1.2 }}>
                                                 {`${activeDMUser.profile?.firstName || ''} ${activeDMUser.profile?.lastName || ''}`.trim() || activeDMUser.email}
                                             </Typography>
                                             <Typography variant="caption" sx={{ color: 'var(--text-muted)', fontSize: '0.72rem' }}>
@@ -1094,7 +1094,7 @@ export const MessagingCenter: React.FC = () => {
                                                 <Button
                                                     size="small"
                                                     variant="outlined"
-                                                    startIcon={<FormatQuote sx={{ fontSize: '16px !important', color: 'var(--primary)' }} />}
+                                                    startIcon={<FormatQuote sx={{ fontSize: '16px !important', color: 'var(--accent-text)' }} />}
                                                     onClick={(e) => setTemplateAnchorEl(e.currentTarget)}
                                                     sx={{
                                                         borderRadius: '20px',
@@ -1122,7 +1122,7 @@ export const MessagingCenter: React.FC = () => {
                                                     PaperProps={{ sx: { borderRadius: '10px', width: 250, boxShadow: '0 4px 14px rgba(0,0,0,0.12)', mt: 1 } }}
                                                 >
                                                     <Box sx={{ p: 1.2, pb: 0.8, borderBottom: '1px solid var(--border-light)' }}>
-                                                        <Typography variant="caption" sx={{ fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-muted)', fontSize: '0.68rem' }}>
+                                                        <Typography variant="caption" sx={{ fontWeight: 600, textTransform: 'uppercase', color: 'var(--text-muted)', fontSize: '0.68rem' }}>
                                                             Select Message Template
                                                         </Typography>
                                                     </Box>
@@ -1135,7 +1135,7 @@ export const MessagingCenter: React.FC = () => {
                                                             }}
                                                             sx={{ py: 1, px: 2, display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}
                                                         >
-                                                            <Typography variant="subtitle2" sx={{ fontWeight: 700, fontSize: '0.8rem', color: 'var(--primary)' }}>
+                                                            <Typography variant="subtitle2" sx={{ fontWeight: 600, fontSize: '0.8rem', color: 'var(--accent-text)' }}>
                                                                 {tmpl.title}
                                                             </Typography>
                                                             <Typography variant="caption" sx={{ color: 'var(--text-muted)', fontSize: '0.72rem', whiteSpace: 'normal' }}>
@@ -1170,8 +1170,8 @@ export const MessagingCenter: React.FC = () => {
                                 {/* Pinned Messages Bar (if any) */}
                                 {pinnedMessages.length > 0 && (
                                     <Box sx={{ py: 1, px: 2.5, backgroundColor: 'var(--sun-soft)', borderBottom: '1px solid var(--border-light)', display: 'flex', alignItems: 'center', gap: 1 }}>
-                                        <PushPin sx={{ fontSize: 16, color: '#d97706' }} />
-                                        <Typography variant="caption" sx={{ fontWeight: 700, color: '#b45309' }}>
+                                        <PushPin sx={{ fontSize: 16, color: '#9A6A0E' }} />
+                                        <Typography variant="caption" sx={{ fontWeight: 600, color: '#9A6A0E' }}>
                                             Pinned: "{pinnedMessages[0].content.substring(0, 60)}{pinnedMessages[0].content.length > 60 ? '...' : ''}"
                                         </Typography>
                                     </Box>
@@ -1210,16 +1210,16 @@ export const MessagingCenter: React.FC = () => {
                                                         }}
                                                     >
                                                         {msg.isPinned && (
-                                                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mb: 0.5, color: isMe ? '#fef3c7' : '#d97706' }}>
+                                                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mb: 0.5, color: isMe ? '#fef3c7' : '#9A6A0E' }}>
                                                                 <PushPin sx={{ fontSize: 13 }} />
-                                                                <Typography variant="caption" sx={{ fontWeight: 700, fontSize: '0.65rem' }}>
+                                                                <Typography variant="caption" sx={{ fontWeight: 600, fontSize: '0.65rem' }}>
                                                                     PINNED MESSAGE
                                                                 </Typography>
                                                             </Box>
                                                         )}
 
                                                         {isAnnouncement && !msg.isUnsent && (
-                                                            <Typography variant="caption" sx={{ fontWeight: 700, textTransform: 'uppercase', fontSize: '0.65rem', color: '#d97706', display: 'block', mb: 0.4 }}>
+                                                            <Typography variant="caption" sx={{ fontWeight: 600, textTransform: 'uppercase', fontSize: '0.65rem', color: '#9A6A0E', display: 'block', mb: 0.4 }}>
                                                                 Official Announcement
                                                             </Typography>
                                                         )}
@@ -1270,7 +1270,7 @@ export const MessagingCenter: React.FC = () => {
 
                                                             {isMe && (
                                                                 msg.isRead ? (
-                                                                    <DoneAll sx={{ fontSize: 13, color: '#10b981' }} />
+                                                                    <DoneAll sx={{ fontSize: 13, color: '#2F7A52' }} />
                                                                 ) : (
                                                                     <CheckCircle sx={{ fontSize: 12, color: 'var(--text-dim)' }} />
                                                                 )
@@ -1333,16 +1333,16 @@ export const MessagingCenter: React.FC = () => {
                                             </MenuItem>
 
                                             <MenuItem onClick={() => handleTogglePinMessage(selectedMsg)} sx={{ fontSize: '0.82rem', py: 0.8 }}>
-                                                <PushPin sx={{ fontSize: 16, mr: 1, color: '#d97706' }} /> {selectedMsg.isPinned ? 'Unpin Message' : 'Pin to Top'}
+                                                <PushPin sx={{ fontSize: 16, mr: 1, color: '#9A6A0E' }} /> {selectedMsg.isPinned ? 'Unpin Message' : 'Pin to Top'}
                                             </MenuItem>
 
                                             {selectedMsg.senderId === user?.userId && !selectedMsg.isUnsent && (
-                                                <MenuItem onClick={() => handleUnsendMessage(selectedMsg)} sx={{ fontSize: '0.82rem', py: 0.8, color: '#dc2626' }}>
+                                                <MenuItem onClick={() => handleUnsendMessage(selectedMsg)} sx={{ fontSize: '0.82rem', py: 0.8, color: '#B42318' }}>
                                                     <Undo sx={{ fontSize: 16, mr: 1 }} /> Unsend Message
                                                 </MenuItem>
                                             )}
 
-                                            <MenuItem onClick={() => handleDeleteMessage(selectedMsg)} sx={{ fontSize: '0.82rem', py: 0.8, color: '#dc2626' }}>
+                                            <MenuItem onClick={() => handleDeleteMessage(selectedMsg)} sx={{ fontSize: '0.82rem', py: 0.8, color: '#B42318' }}>
                                                 <DeleteOutline sx={{ fontSize: 16, mr: 1 }} /> Delete Message
                                             </MenuItem>
 
@@ -1350,7 +1350,7 @@ export const MessagingCenter: React.FC = () => {
                                                 <MenuItem onClick={() => {
                                                     setReportTarget({ type: 'MESSAGE', id: selectedMsg.messageId, userId: selectedMsg.senderId, snippet: selectedMsg.content });
                                                     setMsgMenuAnchorEl(null);
-                                                }} sx={{ fontSize: '0.82rem', py: 0.8, color: '#dc2626' }}>
+                                                }} sx={{ fontSize: '0.82rem', py: 0.8, color: '#B42318' }}>
                                                     <DeleteOutline sx={{ fontSize: 16, mr: 1 }} /> Report Message
                                                 </MenuItem>
                                             )}
@@ -1424,7 +1424,7 @@ export const MessagingCenter: React.FC = () => {
                         activeThread ? (
                             <>
                                 <Box sx={{ p: 1.5, px: 2.5, borderBottom: '1px solid var(--border-light)', backgroundColor: 'var(--bg-card)' }}>
-                                    <Typography variant="subtitle2" sx={{ fontWeight: 700, display: 'flex', alignItems: 'center', gap: 1 }}>
+                                    <Typography variant="subtitle2" sx={{ fontWeight: 600, display: 'flex', alignItems: 'center', gap: 1 }}>
                                         {activeThread.isPinned && <PushPin sx={{ fontSize: 15, color: 'var(--accent-gold)' }} />}
                                         {activeThread.title || 'Untitled Thread'}
                                     </Typography>
@@ -1435,7 +1435,7 @@ export const MessagingCenter: React.FC = () => {
 
                                 <Box sx={{ flexGrow: 1, p: 2.5, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 1.5, backgroundColor: 'var(--paper)' }}>
                                     <Paper elevation={0} sx={{ p: 1.8, borderRadius: '10px', backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-light)' }}>
-                                        <Typography variant="subtitle2" sx={{ fontWeight: 700, color: 'var(--primary)', mb: 0.4, fontSize: '0.82rem' }}>
+                                        <Typography variant="subtitle2" sx={{ fontWeight: 600, color: 'var(--accent-text)', mb: 0.4, fontSize: '0.82rem' }}>
                                             {getUserName(activeThread.authorId)} (Topic Starter)
                                         </Typography>
                                         <Typography variant="body2" sx={{ fontSize: '0.85rem' }}>{activeThread.content}</Typography>
@@ -1456,7 +1456,7 @@ export const MessagingCenter: React.FC = () => {
                                                     border: isMe ? 'none' : '1px solid var(--border-light)'
                                                 }}>
                                                     {!isMe && (
-                                                        <Typography variant="caption" sx={{ fontWeight: 700, color: 'var(--accent-gold)', display: 'block', mb: 0.4 }}>
+                                                        <Typography variant="caption" sx={{ fontWeight: 600, color: 'var(--accent-gold)', display: 'block', mb: 0.4 }}>
                                                             {getUserName(reply.authorId)}
                                                         </Typography>
                                                     )}
@@ -1507,8 +1507,8 @@ export const MessagingCenter: React.FC = () => {
 
             {/* Broadcast Announcement Modal */}
             <Dialog open={isBroadcastOpen} onClose={() => setIsBroadcastOpen(false)} fullWidth maxWidth="sm" PaperProps={{ sx: { borderRadius: '12px', p: 1 } }}>
-                <DialogTitle sx={{ fontWeight: 800, fontSize: '1.05rem', display: 'flex', alignItems: 'center', gap: 1 }}>
-                    <Campaign sx={{ color: 'var(--primary)', fontSize: 22 }} />
+                <DialogTitle sx={{ fontWeight: 600, fontSize: '1.05rem', display: 'flex', alignItems: 'center', gap: 1 }}>
+                    <Campaign sx={{ color: 'var(--accent-text)', fontSize: 22 }} />
                     Broadcast Announcement
                 </DialogTitle>
                 <DialogContent>
@@ -1588,7 +1588,7 @@ export const MessagingCenter: React.FC = () => {
 
             {/* Create Thread Modal */}
             <Dialog open={isCreateThreadOpen} onClose={() => setIsCreateThreadOpen(false)} fullWidth maxWidth="sm" PaperProps={{ sx: { borderRadius: '12px' } }}>
-                <DialogTitle sx={{ fontWeight: 700, fontSize: '1rem' }}>Create Thread in {activeClub?.name || 'Club'}</DialogTitle>
+                <DialogTitle sx={{ fontWeight: 600, fontSize: '1rem' }}>Create Thread in {activeClub?.name || 'Club'}</DialogTitle>
                 <DialogContent>
                     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.8, mt: 1 }}>
                         <TextField

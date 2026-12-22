@@ -24,8 +24,8 @@ interface Row {
 const ms = (t: any) => (t?.toMillis ? t.toMillis() : t?.seconds ? t.seconds * 1000 : t ? new Date(t).getTime() : 0);
 const when = (t: number) => (t ? new Date(t).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : '');
 const STATUS: Record<RSVPStatus, { label: string; bg: string; fg: string }> = {
-    [RSVPStatus.CONFIRMED]: { label: 'Confirmed', bg: 'rgba(16,185,129,.14)', fg: '#047857' },
-    [RSVPStatus.WAITLISTED]: { label: 'Waitlist', bg: 'rgba(245,158,11,.16)', fg: '#b45309' },
+    [RSVPStatus.CONFIRMED]: { label: 'Confirmed', bg: 'rgba(16,185,129,.14)', fg: '#2F7A52' },
+    [RSVPStatus.WAITLISTED]: { label: 'Waitlist', bg: 'rgba(245,158,11,.16)', fg: '#9A6A0E' },
     [RSVPStatus.CANCELLED]: { label: 'Cancelled', bg: 'rgba(148,163,184,.2)', fg: '#475569' },
 };
 
@@ -33,7 +33,19 @@ const STATUS: Record<RSVPStatus, { label: string; bg: string; fg: string }> = {
  * Club manager → event → Registrations. Live list of everyone who registered (updates as students
  * sign up or cancel, only while this is open), with search, status filters and CSV / PDF export.
  */
-export const EventRegistrationsDialog: React.FC<{ event: Event | null; onClose: () => void }> = ({ event, onClose }) => {
+export const EventRegistrationsDialog: React.FC<{ event: Event | null; onClose: () => void; showAttendance?: boolean }> = ({ event, onClose, showAttendance }) => {
+    // Who was checked in, and when (only loaded for the admin's report).
+    const [present, setPresent] = useState<Map<string, number>>(new Map());
+    useEffect(() => {
+        setPresent(new Map());
+        if (!event || !showAttendance) return;
+        return onSnapshot(query(collection(db, 'attendance'), where('eventId', '==', event.eventId)),
+            (snap) => setPresent(new Map(snap.docs.map((d) => [String(d.data().studentId), ms(d.data().timestamp)]))),
+            (e) => console.error('Attendance listener failed:', e));
+    }, [event, showAttendance]);
+    const started = !!event && ms(event.startTime) <= Date.now();
+    const attendanceOf = (r: { studentId: string; status: RSVPStatus }) =>
+        present.has(r.studentId) ? 'Present' : started && r.status === RSVPStatus.CONFIRMED ? 'Absent' : '';
     const [regs, setRegs] = useState<Omit<Row, 'name' | 'collegeId' | 'branch' | 'email' | 'phone' | 'photo'>[] | null>(null);
     const [users, setUsers] = useState<Record<string, User>>({});
     const [filter, setFilter] = useState<Filter>('active');
@@ -100,12 +112,13 @@ export const EventRegistrationsDialog: React.FC<{ event: Event | null; onClose: 
         return !s || [r.name, r.collegeId, r.branch, r.email].some((v) => v.toLowerCase().includes(s));
     });
 
-    const HEADERS = ['S.No', 'Student ID', 'Student name', 'Branch', 'Email', 'Phone', 'Status', 'Waitlist position', 'Registered at'];
+    const HEADERS = ['S.No', 'Student ID', 'Student name', 'Branch', 'Email', 'Phone', 'Status', 'Waitlist position', 'Registered at', ...(showAttendance ? ['Attendance', 'Checked in at'] : [])];
     // A leading space keeps "+91 ..." as text in Excel (no formula, no visible apostrophe).
     const phoneCell = (p: string) => (/^\+[\d\s()-]+$/.test(p) ? ` ${p}` : p);
     const exportRows = () => shown.map((r, i) => [
         i + 1, r.collegeId, r.name, r.branch, r.email, phoneCell(r.phone), STATUS[r.status]?.label || r.status,
         r.status === RSVPStatus.WAITLISTED ? r.waitlistPosition : '', when(r.registeredMs),
+        ...(showAttendance ? [attendanceOf(r), when(present.get(r.studentId) || 0)] : []),
     ]);
     const today = new Date();
     const localDate = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
@@ -113,22 +126,22 @@ export const EventRegistrationsDialog: React.FC<{ event: Event | null; onClose: 
     const doExport = (kind: 'csv' | 'pdf') => {
         setExportAnchor(null);
         if (kind === 'csv') downloadCsv(fileBase, HEADERS, exportRows());
-        else downloadPdfTable(`${event?.name || 'Event'}: registered students (${shown.length})`, HEADERS.filter((h) => h !== 'Phone' && h !== 'Waitlist position'),
-            exportRows().map((r) => [r[0], r[1], r[2], r[3], r[4], r[6], r[8]]), `${fileBase}.pdf`);
+        else downloadPdfTable(`${event?.name || 'Event'}: registered students (${shown.length})`, HEADERS.filter((h) => h !== 'Phone' && h !== 'Waitlist position' && h !== 'Checked in at'),
+            exportRows().map((r) => [r[0], r[1], r[2], r[3], r[4], r[6], r[8], ...(showAttendance ? [r[9]] : [])]), `${fileBase}.pdf`);
     };
 
     const chip = (key: Filter, label: string, n?: number) => (
         <Chip key={key} label={n === undefined ? label : `${label} · ${n}`} onClick={() => setFilter(key)}
-            color={filter === key ? 'primary' : 'default'} variant={filter === key ? 'filled' : 'outlined'} sx={{ fontWeight: 700 }} />
+            color={filter === key ? 'primary' : 'default'} variant={filter === key ? 'filled' : 'outlined'} sx={{ fontWeight: 600 }} />
     );
 
     return (
         <Dialog open={!!event} onClose={onClose} maxWidth="lg" fullWidth scroll="paper">
             <DialogTitle sx={{ pr: 7, pb: 1 }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
-                    <Typography sx={{ fontWeight: 800, fontSize: '1.2rem' }}>Registered students</Typography>
-                    <Chip size="small" icon={<Box component="span" sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: '#ef4444', ml: '8px !important', animation: `${pulse} 1.4s ease-in-out infinite` }} />}
-                        label="Live" sx={{ fontWeight: 800, bgcolor: 'rgba(239,68,68,.1)', color: '#b91c1c' }} />
+                    <Typography sx={{ fontWeight: 600, fontSize: '1.2rem' }}>Registered students</Typography>
+                    <Chip size="small" icon={<Box component="span" sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: '#B42318', ml: '8px !important', animation: `${pulse} 1.4s ease-in-out infinite` }} />}
+                        label="Live" sx={{ fontWeight: 600, bgcolor: 'rgba(239,68,68,.1)', color: '#B42318' }} />
                 </Box>
                 <Typography sx={{ color: 'var(--text-secondary)', fontSize: '0.88rem' }}>
                     {event?.name}{event?.capacity ? ` · ${counts.CONFIRMED} of ${event.capacity} seats taken` : ''}
@@ -147,7 +160,7 @@ export const EventRegistrationsDialog: React.FC<{ event: Event | null; onClose: 
                             <Box sx={{ flex: 1 }} />
                             <TextField size="small" placeholder="Search name, ID, branch, email" value={search} onChange={(e) => setSearch(e.target.value)}
                                 InputProps={{ startAdornment: <InputAdornment position="start"><Search fontSize="small" /></InputAdornment> }} sx={{ minWidth: { xs: '100%', sm: 280 } }} />
-                            <Button variant="contained" startIcon={<Download />} disabled={!shown.length} onClick={(e) => setExportAnchor(e.currentTarget)} sx={{ textTransform: 'none', fontWeight: 800 }}>
+                            <Button variant="contained" startIcon={<Download />} disabled={!shown.length} onClick={(e) => setExportAnchor(e.currentTarget)} sx={{ textTransform: 'none', fontWeight: 600 }}>
                                 Export ({shown.length})
                             </Button>
                             <Menu anchorEl={exportAnchor} open={!!exportAnchor} onClose={() => setExportAnchor(null)}>
@@ -158,18 +171,18 @@ export const EventRegistrationsDialog: React.FC<{ event: Event | null; onClose: 
 
                         {rows.length === 0 ? (
                             <Box sx={{ p: 5, textAlign: 'center', color: 'var(--text-muted)' }}>
-                                <Typography sx={{ fontWeight: 800, mb: 0.5 }}>No registrations yet</Typography>
+                                <Typography sx={{ fontWeight: 600, mb: 0.5 }}>No registrations yet</Typography>
                                 <Typography sx={{ fontSize: '0.9rem' }}>This list updates by itself as soon as a student registers.</Typography>
                             </Box>
                         ) : shown.length === 0 ? (
                             <Typography sx={{ p: 3, textAlign: 'center', color: 'var(--text-muted)' }}>Nothing matches this filter.</Typography>
                         ) : (
-                            <TableContainer sx={{ border: '2px solid var(--ink)', borderRadius: '14px', maxHeight: '60vh' }}>
+                            <TableContainer sx={{ border: '1px solid var(--line-strong)', borderRadius: '14px', maxHeight: '60vh' }}>
                                 <Table size="small" stickyHeader>
                                     <TableHead>
                                         <TableRow>
-                                            {['#', 'Student', 'Student ID', 'Branch', 'Email', 'Status', 'Registered at'].map((h) => (
-                                                <TableCell key={h} sx={{ fontWeight: 800, bgcolor: 'var(--bg-card)', whiteSpace: 'nowrap' }}>{h}</TableCell>
+                                            {['#', 'Student', 'Student ID', 'Branch', 'Email', 'Status', 'Registered at', ...(showAttendance ? ['Attendance'] : [])].map((h) => (
+                                                <TableCell key={h} sx={{ fontWeight: 600, bgcolor: 'var(--bg-card)', whiteSpace: 'nowrap' }}>{h}</TableCell>
                                             ))}
                                         </TableRow>
                                     </TableHead>
@@ -179,9 +192,9 @@ export const EventRegistrationsDialog: React.FC<{ event: Event | null; onClose: 
                                                 <TableCell sx={{ color: 'var(--text-muted)' }}>{i + 1}</TableCell>
                                                 <TableCell>
                                                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.2 }}>
-                                                        <Avatar src={r.photo} sx={{ width: 30, height: 30, fontSize: '0.8rem', fontWeight: 800 }}>{r.name[0]}</Avatar>
-                                                        <Typography sx={{ fontWeight: 700, fontSize: '0.88rem' }}>{r.name}</Typography>
-                                                        {fresh.has(r.id) && <Chip size="small" label="New" color="success" sx={{ height: 18, fontSize: '0.65rem', fontWeight: 800 }} />}
+                                                        <Avatar src={r.photo} sx={{ width: 30, height: 30, fontSize: '0.8rem', fontWeight: 600 }}>{r.name[0]}</Avatar>
+                                                        <Typography sx={{ fontWeight: 600, fontSize: '0.88rem' }}>{r.name}</Typography>
+                                                        {fresh.has(r.id) && <Chip size="small" label="New" color="success" sx={{ height: 18, fontSize: '0.65rem', fontWeight: 600 }} />}
                                                     </Box>
                                                 </TableCell>
                                                 <TableCell sx={{ fontFamily: 'monospace' }}>{r.collegeId || '–'}</TableCell>
@@ -189,9 +202,10 @@ export const EventRegistrationsDialog: React.FC<{ event: Event | null; onClose: 
                                                 <TableCell><Tooltip title={r.phone ? `Phone: ${r.phone}` : ''}><span>{r.email || '–'}</span></Tooltip></TableCell>
                                                 <TableCell>
                                                     <Chip size="small" label={r.status === RSVPStatus.WAITLISTED && r.waitlistPosition ? `Waitlist #${r.waitlistPosition}` : STATUS[r.status]?.label || r.status}
-                                                        sx={{ fontWeight: 800, bgcolor: STATUS[r.status]?.bg, color: STATUS[r.status]?.fg }} />
+                                                        sx={{ fontWeight: 600, bgcolor: STATUS[r.status]?.bg, color: STATUS[r.status]?.fg }} />
                                                 </TableCell>
                                                 <TableCell sx={{ whiteSpace: 'nowrap' }}>{when(r.registeredMs)}</TableCell>
+                                                {showAttendance && <TableCell sx={{ fontWeight: 600, color: present.has(r.studentId) ? '#2F7A52' : 'var(--text-muted)' }}>{attendanceOf(r) || '–'}</TableCell>}
                                             </TableRow>
                                         ))}
                                     </TableBody>

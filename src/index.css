@@ -1,144 +1,202 @@
-@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Instrument+Serif:ital@1&display=swap');
 
 /*
- * "Campus Pop" design system
- * Cream paper, ink outlines, solid offset shadows, and four loud accents used on purpose.
- * Text is always ink (#141414) on light colours, or white on indigo.
+ * "Daylight" design system, in Club Connect crimson (#A3133F) and white.
+ * Warm blush paper, translucent white cards, hairline borders, soft shadows, one accent.
+ * Variable names from the old design are kept so every component picks up the new look.
  */
 :root {
   /* ── Core palette ── */
-  --ink: #141414;
-  --ink-soft: #3a3a3a;
-  --paper: #fbf7ee;
-  --paper-deep: #f3ecdc;
-  --indigo: #5b3fff;
-  --indigo-light: #7c66ff;
-  --indigo-soft: #ebe7ff;
-  --coral: #ff6b5c;
-  --coral-soft: #ffe3df;
-  --sun: #ffd966;
-  --sun-soft: #fff4cc;
-  --mint: #4ecdc4;
-  --mint-soft: #dcf7f5;
-  --lime: #b8f15a;
+  --ink: #1A1416;
+  --ink-soft: #3B3236;
+  --paper: #F8F3F4;
+  --paper-deep: #F1E8EA;
+  --line: rgba(26, 20, 22, 0.08);
+  --line-strong: rgba(26, 20, 22, 0.14);
+  --crimson: #A3133F;
+  --crimson-50: #FCEFF2;
+  --crimson-100: #F9DEE5;
+  --crimson-200: #F2BCCB;
+  --crimson-300: #E891A8;
+  --crimson-500: #BC2A52;
+  --crimson-700: #860F34;
+  --accent-text: #A3133F;
+  --on-accent: #FFFFFF;
+  --indigo: var(--crimson);
+  --indigo-light: var(--crimson-500);
+  --indigo-soft: var(--crimson-50);
+  --coral: var(--crimson-200);
+  --coral-soft: var(--crimson-50);
+  --coral-ink: #A3133F;
+  --sun: var(--crimson-100);
+  --sun-soft: #FDF5F7;
+  --sun-ink: #860F34;
+  --mint: #D3EADC;
+  --mint-soft: #EBF5EF;
+  --mint-ink: #2F7A52;
+  --lime: var(--crimson-200);
+  --success: #2F7A52;
+  --warning: #9A6A0E;
+  --danger: #B42318;
 
   /* ── Shape & depth ── */
-  --outline: 2px solid var(--ink);
-  --pop-shadow: 4px 4px 0 var(--ink);
-  --pop-shadow-lg: 6px 6px 0 var(--ink);
-  --pop-shadow-sm: 2px 2px 0 var(--ink);
-  --radius: 14px;
-  --radius-sm: 10px;
-  --font-display: 'Bricolage Grotesque', 'Plus Jakarta Sans', system-ui, sans-serif;
-  --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --shadow-card: 0 1px 1px rgba(26, 20, 22, 0.03), 0 8px 24px -14px rgba(60, 20, 30, 0.22);
+  --shadow-card-hover: 0 1px 1px rgba(26, 20, 22, 0.04), 0 14px 32px -14px rgba(60, 20, 30, 0.30);
+  --shadow-accent: 0 10px 22px -12px rgba(163, 19, 63, 0.85);
+  --card-inset: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --outline: 1px solid var(--line);
+  --pop-shadow: var(--shadow-card);
+  --pop-shadow-lg: var(--shadow-card-hover);
+  --pop-shadow-sm: 0 1px 2px rgba(26, 20, 22, 0.06);
+  --radius: 20px;
+  --radius-sm: 12px;
+  --font-ui: 'Geist', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-serif: 'Instrument Serif', Georgia, serif;
+  --font-display: var(--font-ui);
+  --font-body: var(--font-ui);
 
-  /* ── Sidebar ── */
-  --sidebar-bg: var(--ink);
-  --sidebar-hover: rgba(255, 255, 255, 0.08);
-  --sidebar-active: var(--sun);
-  --sidebar-active-bg: var(--sun);
-  --sidebar-text: rgba(255, 255, 255, 0.86);
-  --sidebar-text-dim: rgba(255, 255, 255, 0.55);
+  /* ── Sidebar (frosted) ── */
+  --sidebar-bg: rgba(255, 255, 255, 0.40);
+  --sidebar-edge: rgba(255, 255, 255, 0.65);
+  --sidebar-hover: rgba(255, 255, 255, 0.55);
+  --sidebar-active: var(--ink);
+  --sidebar-active-bg: rgba(255, 255, 255, 0.90);
+  --sidebar-text: #5E5458;
+  --sidebar-text-dim: #776B70;
+  --topbar-bg: rgba(248, 243, 244, 0.74);
 
   /* ── Content area ── */
-  --bg-page: var(--paper);
-  --bg-card: #ffffff;
-  --bg-card-hover: #fffdf8;
+  --bg-page: transparent;
+  --bg-card: rgba(255, 255, 255, 0.74);
+  --bg-card-solid: #FFFFFF;
+  --bg-card-hover: rgba(255, 255, 255, 0.88);
+  --bg-dialog: #FFFCFC;
+  --bg-input: rgba(255, 255, 255, 0.9);
 
   /* ── Brand (names kept for existing components) ── */
-  --primary: var(--indigo);
-  --primary-light: var(--indigo-light);
-  --primary-dark: #4027d9;
-  --accent-gold: #f5a524;
-  --accent-gold-light: var(--sun);
+  --primary: var(--crimson);
+  --primary-light: var(--crimson-500);
+  --primary-dark: var(--crimson-700);
+  --accent-gold: #B07A12;
+  --accent-gold-light: var(--crimson-100);
 
   /* ── Text ── */
   --text-main: var(--ink);
-  --text-secondary: #4a4740;
-  --text-muted: #6f6a5f;
-  --text-dim: #9a9488;
+  --text-secondary: #5E5458;
+  --text-muted: #776B70;
+  --text-dim: #8E8287;
 
   /* ── Borders & shadows ── */
-  --border-light: #e7e1d3;
-  --border-card: #ece6d8;
+  --border-light: var(--line);
+  --border-card: var(--line);
+  --border-strong: var(--line-strong);
   --shadow-sm: var(--pop-shadow-sm);
-  --shadow-md: var(--pop-shadow);
-  --shadow-lg: var(--pop-shadow-lg);
-  --shadow-card-hover: var(--pop-shadow-lg);
+  --shadow-md: var(--shadow-card);
+  --shadow-lg: var(--shadow-card-hover);
 
-  /* ── Stat accents ── */
-  --stat-points: var(--accent-gold);
-  --stat-events: var(--indigo);
-  --stat-badges: var(--coral);
-  --stat-rank: #1fa89f;
+  /* ── Stat accents (shades of crimson) ── */
+  --stat-points: #A3133F;
+  --stat-events: #BC2A52;
+  --stat-badges: #860F34;
+  --stat-rank: #D5587A;
 
   /* ── Backward-compatible aliases ── */
-  --bg-deep: var(--bg-page);
+  --bg-deep: var(--paper);
   --bg-main: var(--paper);
-  --bg-surface: #ffffff;
-  --bg-surface-glass: #ffffff;
-  --secondary: var(--coral);
-  --secondary-glow: var(--coral-soft);
-  --accent: var(--accent-gold);
-  --accent-glow: var(--sun-soft);
-  --primary-glow: var(--indigo-soft);
-  --border-glass: var(--border-light);
-  --border-glow: var(--indigo-soft);
+  --bg-surface: var(--bg-card);
+  --bg-surface-glass: var(--bg-card);
+  --secondary: var(--crimson-500);
+  --secondary-glow: var(--crimson-50);
+  --accent: var(--crimson);
+  --accent-glow: var(--crimson-50);
+  --primary-glow: var(--crimson-50);
+  --border-glass: var(--line);
+  --border-glow: var(--crimson-100);
   --dark-text: var(--ink);
-  --dark-border: var(--ink);
-  --dark-card: #ffffff;
+  --dark-border: var(--line-strong);
+  --dark-card: var(--bg-card);
   --light-gray: var(--paper-deep);
   --gray: var(--text-muted);
-  --card-shadow: var(--pop-shadow);
+  --card-shadow: var(--shadow-card);
   --border-radius-lg: var(--radius);
 
-  font-family: var(--font-body);
+  --page-washes:
+    radial-gradient(60% 55% at 92% -6%, rgba(232, 145, 168, 0.40), transparent 70%),
+    radial-gradient(50% 50% at 22% -12%, rgba(242, 188, 203, 0.55), transparent 70%),
+    radial-gradient(45% 45% at -6% 88%, rgba(249, 222, 229, 0.80), transparent 70%),
+    radial-gradient(50% 45% at 100% 104%, rgba(242, 188, 203, 0.38), transparent 70%);
+  --grain-opacity: 0.045;
+  --hero-glow-1: rgba(232, 145, 168, 0.45);
+  --hero-glow-2: rgba(242, 188, 203, 0.5);
+
+  font-family: var(--font-ui);
   font-size: 15px;
-  line-height: 1.6;
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   color-scheme: light;
 }
 
-:root { --border-strong: #d9d1bf; }
-
-/* ─── Dark mode (set by the theme switch: <html data-theme="dark">) ───
-   Light "ink" for text and outlines, deep surfaces, and darker accent fills so light text stays readable. */
+/* ─── Dusk (dark): deep plum-ink with a crimson glow. Set by <html data-theme="dark">. ─── */
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --ink: #f1ece2;
-  --ink-soft: #d8d2c6;
-  --paper: #121116;
-  --paper-deep: #1b1a21;
-  --indigo: #7c66ff;
-  --indigo-light: #9a8aff;
-  --indigo-soft: #2a2547;
-  --coral: #c2493d;
-  --coral-soft: #3a2321;
-  --sun: #8f6f0a;
-  --sun-soft: #2e2715;
-  --mint: #1f8f87;
-  --mint-soft: #16302e;
-  --lime: #5f8a1f;
-  --pop-shadow: 4px 4px 0 #000;
-  --pop-shadow-lg: 6px 6px 0 #000;
-  --pop-shadow-sm: 2px 2px 0 #000;
-  --sidebar-bg: #0b0b0e;
-  --bg-card: #1c1b22;
-  --bg-card-hover: #232229;
-  --primary-dark: #6a52ff;
-  --accent-gold: #d99a1e;
-  --text-secondary: #cfc8bb;
-  --text-muted: #a59f93;
-  --text-dim: #7d776c;
-  --border-light: #2e2c35;
-  --border-card: #34323b;
-  --border-strong: #4a4752;
-  --stat-rank: #3fb8ae;
+  --ink: #F7EEF1;
+  --ink-soft: #DCCFD4;
+  --paper: #130B0F;
+  --paper-deep: #1C1117;
+  --line: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.14);
+  --crimson: #C9325F;
+  --crimson-50: rgba(242, 160, 182, 0.10);
+  --crimson-100: rgba(242, 160, 182, 0.16);
+  --crimson-200: rgba(242, 160, 182, 0.24);
+  --crimson-300: #E891A8;
+  --crimson-500: #D9466F;
+  --crimson-700: #F2A0B6;
+  --accent-text: #F5AFC2;
+  --coral-ink: #F5AFC2;
+  --sun-soft: rgba(242, 160, 182, 0.07);
+  --sun-ink: #F5AFC2;
+  --mint: rgba(127, 203, 160, 0.18);
+  --mint-soft: rgba(127, 203, 160, 0.10);
+  --mint-ink: #8FD3AC;
+  --success: #7FCBA0;
+  --warning: #E2B65A;
+  --danger: #FF8A80;
+  --shadow-card: 0 1px 1px rgba(0, 0, 0, 0.25), 0 10px 28px -16px rgba(0, 0, 0, 0.7);
+  --shadow-card-hover: 0 1px 1px rgba(0, 0, 0, 0.3), 0 16px 34px -16px rgba(0, 0, 0, 0.8);
+  --shadow-accent: 0 10px 24px -12px rgba(201, 50, 95, 0.7);
+  --card-inset: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --pop-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --sidebar-bg: rgba(255, 255, 255, 0.03);
+  --sidebar-edge: rgba(255, 255, 255, 0.06);
+  --sidebar-hover: rgba(255, 255, 255, 0.05);
+  --sidebar-active-bg: rgba(255, 255, 255, 0.09);
+  --sidebar-text: #CDBEC4;
+  --sidebar-text-dim: #A8989E;
+  --topbar-bg: rgba(19, 11, 15, 0.80);
+  --bg-card: rgba(255, 255, 255, 0.05);
+  --bg-card-solid: #1C1117;
+  --bg-card-hover: rgba(255, 255, 255, 0.08);
+  --bg-dialog: #1C1117;
+  --bg-input: rgba(255, 255, 255, 0.06);
+  --primary-dark: #A82650;
+  --accent-gold: #E2B65A;
+  --text-secondary: #CDBEC4;
+  --text-muted: #A8989E;
+  --text-dim: #8A7B81;
+  --stat-points: #F2A0B6;
+  --stat-events: #E891A8;
+  --stat-badges: #F5AFC2;
+  --stat-rank: #D9466F;
+  --page-washes:
+    radial-gradient(60% 55% at 90% -8%, rgba(163, 19, 63, 0.42), transparent 70%),
+    radial-gradient(50% 50% at 8% 0%, rgba(232, 145, 168, 0.14), transparent 70%),
+    radial-gradient(60% 50% at 60% 112%, rgba(163, 19, 63, 0.20), transparent 70%);
+  --grain-opacity: 0.06;
+  --hero-glow-1: rgba(163, 19, 63, 0.45);
+  --hero-glow-2: rgba(201, 50, 95, 0.22);
 }
-:root[data-theme='dark'] body {
-  background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
-}
-:root[data-theme='dark'] ::-webkit-scrollbar-thumb { background: #4a4752; border-color: var(--paper); }
+:root[data-theme='dark'] ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.18); border-color: transparent; }
 
 *,
 *::before,
@@ -150,17 +208,28 @@
 
 body {
   background-color: var(--paper);
-  /* subtle dotted paper texture (pure CSS, no image download) */
-  background-image: radial-gradient(rgba(20, 20, 20, 0.07) 1px, transparent 1px);
-  background-size: 22px 22px;
+  background-image: var(--page-washes);
+  background-attachment: fixed;
   color: var(--text-main);
   min-height: 100vh;
   overflow-x: hidden;
 }
 
+/* Very faint film grain over the whole page */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: var(--grain-opacity);
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+#root { position: relative; z-index: 1; }
+
 ::selection {
-  background: var(--sun);
-  color: var(--ink);
+  background: rgba(163, 19, 63, 0.22);
 }
 
 /* ─── Motion ──────────────────────────────────────── */
@@ -171,7 +240,7 @@ button,
 }
 
 @keyframes pop-in {
-  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+  from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: none; }
 }
 
@@ -188,7 +257,7 @@ button,
 
 /* Children of .stagger animate in one after another */
 .stagger > * {
-  animation: pop-in 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  animation: pop-in 0.22s ease-out both;
 }
 .stagger > *:nth-child(2) { animation-delay: 0.05s; }
 .stagger > *:nth-child(3) { animation-delay: 0.1s; }
@@ -204,40 +273,52 @@ button,
 /* ─── Typography ──────────────────────────────────── */
 h1, h2, h3, h4, h5, h6,
 .MuiTypography-h1, .MuiTypography-h2, .MuiTypography-h3, .MuiTypography-h4, .MuiTypography-h5 {
-  font-family: var(--font-display) !important;
-  font-weight: 800;
+  font-family: var(--font-ui) !important;
+  font-weight: 600;
   color: var(--text-main);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
 }
 
+/* One accent phrase per hero */
+.font-serif-accent {
+  font-family: var(--font-serif) !important;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+/* Long words and names wrap instead of spilling out of cards */
+.MuiTypography-root { overflow-wrap: break-word; }
+.MuiTypography-noWrap { overflow-wrap: normal; }
+
 a {
-  color: var(--primary);
+  color: var(--accent-text);
   text-decoration: none;
 }
 
 /* Highlighter-style underline for key words in headings */
 .marker {
-  background: linear-gradient(transparent 58%, var(--sun) 58%);
+  background: linear-gradient(transparent 62%, var(--crimson-100) 62%);
   padding: 0 2px;
 }
 
 /* ─── Focus ───────────────────────────────────────── */
 :focus-visible {
-  outline: 3px solid var(--indigo);
+  outline: 2px solid var(--crimson);
   outline-offset: 2px;
 }
 
 /* ─── Scrollbar ───────────────────────────────────── */
 ::-webkit-scrollbar { width: 10px; height: 10px; }
-::-webkit-scrollbar-track { background: var(--paper); }
-::-webkit-scrollbar-thumb { background: var(--ink); border-radius: 10px; border: 3px solid var(--paper); }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(26, 20, 22, 0.18); border-radius: 10px; border: 3px solid transparent; background-clip: padding-box; }
 
 /* ─── Sidebar ─────────────────────────────────────── */
 .sidebar-logo-text {
-  color: white;
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 1.3rem;
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 1.05rem;
   letter-spacing: -0.02em;
 }
 

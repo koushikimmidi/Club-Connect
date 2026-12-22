@@ -17,6 +17,7 @@
  * Cron: "* /10 * * * *" catalog + reminders + push · "30 20 * * *" badges, challenges,
  *       leaderboard, analytics, certificates (02:00 IST) · "0 3 * * 1" weekly AI digest
  */
+import { sendAdminMorningBrief } from './adminBrief.ts';
 import { AuthError, requireUser, VerifiedUser } from './auth.ts';
 import { FirestoreRest, W, quotePath } from './firestore.ts';
 import { collectPushBatches, emailHtml, escapeHtml, issueCertificates, refreshEventCounts, sendEmails, sendEventReminders, sendPushBatch } from './jobs.ts';
@@ -517,6 +518,8 @@ async function runInternal(env: Env, path: string, body: any): Promise<unknown> 
       return { ok: true };
     case '/internal/tick': {
       const reminders = await sendEventReminders(env, fs);
+      // Before collecting pushes, so the admins' morning briefing goes out in this same run.
+      const brief = await sendAdminMorningBrief(fs).catch((e) => ({ sent: 0, events: 0, skipped: String(e?.message || e) }));
       const batches = await collectPushBatches(fs);
       // Campus announcements use whatever push budget is left this run.
       const room = Math.max(0, 38 - batches.length) * 40;
@@ -524,7 +527,7 @@ async function runInternal(env: Env, path: string, body: any): Promise<unknown> 
       for (let i = 0; i < broadcast.length; i += 40) batches.push(broadcast.slice(i, i + 40));
       // Each batch of 40 pushes is its own run (free plan: 50 outgoing requests per run).
       await Promise.all(batches.slice(0, 40).map((batch) => runJob(env, '/internal/push', { batch })));
-      return { reminders, pushBatches: batches.length, broadcastPushes: broadcast.length };
+      return { reminders, brief, pushBatches: batches.length, broadcastPushes: broadcast.length };
     }
     case '/internal/push':
       return sendPushBatch(env, fs, fcmToken(env), (body?.batch || []) as PushMessage[]);

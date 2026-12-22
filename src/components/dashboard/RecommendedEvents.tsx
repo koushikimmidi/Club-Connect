@@ -45,8 +45,8 @@ export const RecommendedEvents: React.FC<{ user: User; excludeEventIds?: string[
 
     return (
         <GlassCard sx={{ p: 3, mb: 3 }}>
-            <Typography variant="h6" sx={{ fontWeight: 800, mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
-                <AutoAwesome sx={{ color: 'var(--primary)' }} /> Recommended for you
+            <Typography variant="h6" sx={{ fontWeight: 600, mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
+                <AutoAwesome sx={{ color: 'var(--accent-text)' }} /> Recommended for you
             </Typography>
             <Grid container spacing={2}>
                 {(recs ?? Array.from({ length: 3 })).map((rec: any, i: number) => (

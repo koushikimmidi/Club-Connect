@@ -7,7 +7,7 @@ import { POINTS_PER_BADGE, POINTS_PER_CHALLENGE, POINTS_PER_EVENT } from '../../
 import { PageLoader } from '../shared/PageLoader';
 const KIND: Record<PointsKind, { label: string; icon: React.ReactNode; rule: string; bg: string; per: number }> = {
     event: { label: 'Events', icon: <EventAvailable fontSize="small" />, rule: `+${POINTS_PER_EVENT} per event, any club`, bg: 'var(--sun-soft)', per: POINTS_PER_EVENT },
-    badge: { label: 'Badges', icon: <MilitaryTech fontSize="small" />, rule: `+${POINTS_PER_BADGE} per badge`, bg: 'rgba(124, 58, 237, 0.12)', per: POINTS_PER_BADGE },
+    badge: { label: 'Badges', icon: <MilitaryTech fontSize="small" />, rule: `+${POINTS_PER_BADGE} per badge`, bg: 'rgba(163, 19, 63, 0.12)', per: POINTS_PER_BADGE },
     challenge: { label: 'Challenges', icon: <Flag fontSize="small" />, rule: `+${POINTS_PER_CHALLENGE} per challenge`, bg: 'rgba(5, 150, 105, 0.12)', per: POINTS_PER_CHALLENGE },
 };
 
@@ -24,11 +24,11 @@ export const PointsBreakdownDialog: React.FC<{ open: boolean; onClose: () => voi
         return Array.from(m.entries()).sort((a, b) => b[1] - a[1]);
     }, [data]);
     const shown = (data?.items || []).filter((it) => (kind === 'all' || it.kind === kind) && (club === 'all' || it.clubName === club));
-    const card = { background: 'var(--bg-card)', border: '2px solid var(--ink)', borderRadius: '14px' };
+    const card = { background: 'var(--bg-card)', border: '1px solid var(--line-strong)', borderRadius: '14px' };
 
     return (
         <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth scroll="paper">
-            <DialogTitle sx={{ fontWeight: 800, display: 'flex', alignItems: 'center', gap: 1, pr: 6 }}>
+            <DialogTitle sx={{ fontWeight: 600, display: 'flex', alignItems: 'center', gap: 1, pr: 6 }}>
                 <EmojiEvents /> Your points
                 <IconButton aria-label="Close" onClick={onClose} sx={{ position: 'absolute', right: 12, top: 12 }}><Close /></IconButton>
             </DialogTitle>
@@ -36,7 +36,7 @@ export const PointsBreakdownDialog: React.FC<{ open: boolean; onClose: () => voi
                 {loading || !data ? <PageLoader inline minHeight={160} /> : (
                     <>
                         <Box sx={{ textAlign: 'center', mb: 2 }}>
-                            <Typography sx={{ fontFamily: 'var(--font-display)', fontSize: '2.6rem', fontWeight: 800, lineHeight: 1 }}>{data.total}</Typography>
+                            <Typography sx={{ fontFamily: 'var(--font-display)', fontSize: '2.6rem', fontWeight: 600, lineHeight: 1 }}>{data.total}</Typography>
                             <Typography sx={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>total points</Typography>
                         </Box>
 
@@ -44,8 +44,8 @@ export const PointsBreakdownDialog: React.FC<{ open: boolean; onClose: () => voi
                             {(Object.keys(KIND) as PointsKind[]).map((k) => (
                                 <Box key={k} role="button" tabIndex={0} onClick={() => setKind(kind === k ? 'all' : k)} onKeyDown={(e) => { if (e.key === 'Enter') setKind(kind === k ? 'all' : k); }}
                                     sx={{ ...card, p: { xs: 1, sm: 1.2 }, minWidth: 0, background: KIND[k].bg, cursor: 'pointer', outline: kind === k ? '3px solid var(--indigo)' : 'none' }}>
-                                    <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, alignItems: { xs: 'flex-start', sm: 'center' }, gap: 0.5, fontWeight: 800, fontSize: { xs: '0.72rem', sm: '0.78rem' } }}>{KIND[k].icon}{KIND[k].label}</Box>
-                                    <Typography sx={{ fontWeight: 800, fontSize: '1.3rem' }}>{data.byKind[k].points}</Typography>
+                                    <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, alignItems: { xs: 'flex-start', sm: 'center' }, gap: 0.5, fontWeight: 600, fontSize: { xs: '0.72rem', sm: '0.78rem' } }}>{KIND[k].icon}{KIND[k].label}</Box>
+                                    <Typography sx={{ fontWeight: 600, fontSize: '1.3rem' }}>{data.byKind[k].points}</Typography>
                                     <Typography sx={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{data.byKind[k].count} × {KIND[k].per} pts</Typography>
                                 </Box>
                             ))}
@@ -57,18 +57,18 @@ export const PointsBreakdownDialog: React.FC<{ open: boolean; onClose: () => voi
 
                         {clubs.length > 0 && (
                             <Box sx={{ mb: 2 }}>
-                                <Typography sx={{ fontWeight: 800, fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)', mb: 0.8 }}>By club</Typography>
+                                <Typography sx={{ fontWeight: 600, fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)', mb: 0.8 }}>By club</Typography>
                                 <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.8 }}>
                                     {clubs.map(([name, pts]) => (
                                         <Chip key={name} label={`${name} · ${pts}`} onClick={() => setClub(club === name ? 'all' : name)}
-                                            color={club === name ? 'primary' : 'default'} variant={club === name ? 'filled' : 'outlined'} sx={{ fontWeight: 700 }} />
+                                            color={club === name ? 'primary' : 'default'} variant={club === name ? 'filled' : 'outlined'} sx={{ fontWeight: 600 }} />
                                     ))}
                                 </Box>
                             </Box>
                         )}
 
                         <Box sx={{ display: 'flex', gap: 1, mb: 1.5, alignItems: 'center' }}>
-                            <Typography sx={{ fontWeight: 800, flex: 1 }}>Details ({shown.length})</Typography>
+                            <Typography sx={{ fontWeight: 600, flex: 1 }}>Details ({shown.length})</Typography>
                             <TextField select size="small" value={kind} onChange={(e) => setKind(e.target.value as any)} sx={{ minWidth: 150 }}>
                                 <MenuItem value="all">Everything</MenuItem>
                                 {(Object.keys(KIND) as PointsKind[]).map((k) => <MenuItem key={k} value={k}>{KIND[k].label}</MenuItem>)}
@@ -83,12 +83,12 @@ export const PointsBreakdownDialog: React.FC<{ open: boolean; onClose: () => voi
                             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
                                 {shown.map((it) => (
                                     <Box key={it.id} sx={{ ...card, borderWidth: '1.5px', p: 1.2, display: 'flex', alignItems: 'center', gap: 1.2 }}>
-                                        <Box sx={{ width: 36, height: 36, borderRadius: '10px', display: 'grid', placeItems: 'center', background: KIND[it.kind].bg, border: '1.5px solid var(--ink)', flexShrink: 0 }}>{KIND[it.kind].icon}</Box>
+                                        <Box sx={{ width: 36, height: 36, borderRadius: '10px', display: 'grid', placeItems: 'center', background: KIND[it.kind].bg, border: '1px solid var(--line-strong)', flexShrink: 0 }}>{KIND[it.kind].icon}</Box>
                                         <Box sx={{ flex: 1, minWidth: 0 }}>
-                                            <Typography noWrap sx={{ fontWeight: 700, fontSize: '0.9rem' }}>{it.title}</Typography>
+                                            <Typography noWrap sx={{ fontWeight: 600, fontSize: '0.9rem' }}>{it.title}</Typography>
                                             <Typography noWrap sx={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>{it.clubName}{it.detail ? ` · ${it.detail}` : ''}{it.at ? ` · earned ${dateStr(it.at)}` : ''}</Typography>
                                         </Box>
-                                        <Typography sx={{ fontWeight: 800, color: '#059669', whiteSpace: 'nowrap' }}>+{it.points}</Typography>
+                                        <Typography sx={{ fontWeight: 600, color: '#2F7A52', whiteSpace: 'nowrap' }}>+{it.points}</Typography>
                                     </Box>
                                 ))}
                             </Box>

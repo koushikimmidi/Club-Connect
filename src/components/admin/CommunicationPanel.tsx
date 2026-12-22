@@ -81,7 +81,7 @@ export const CommunicationPanel: React.FC = () => {
         <Grid container spacing={2}>
             <Grid item xs={12} md={6}>
                 <GlassCard sx={{ p: 2.5 }}>
-                    <Typography sx={{ fontWeight: 800, display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}><Campaign sx={{ color: 'var(--primary)' }} /> New announcement</Typography>
+                    <Typography sx={{ fontWeight: 600, display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}><Campaign sx={{ color: 'var(--accent-text)' }} /> New announcement</Typography>
                     {msg && <Alert severity={msg.ok ? 'success' : 'error'} sx={{ mb: 2 }} onClose={() => setMsg(null)}>{msg.text}</Alert>}
                     <TextField fullWidth label="Title" value={title} onChange={(e) => setTitle(e.target.value)} sx={{ mb: 1.5 }} inputProps={{ maxLength: 100 }} />
                     <TextField fullWidth multiline minRows={4} label="Message" value={body} onChange={(e) => setBody(e.target.value)} inputProps={{ maxLength: 1000 }} />
@@ -127,12 +127,12 @@ export const CommunicationPanel: React.FC = () => {
             </Grid>
             <Grid item xs={12} md={6}>
                 <GlassCard sx={{ p: 2.5 }}>
-                    <Typography sx={{ fontWeight: 800, mb: 1.5 }}>Recent announcements</Typography>
+                    <Typography sx={{ fontWeight: 600, mb: 1.5 }}>Recent announcements</Typography>
                     {list.length === 0 && <Typography sx={{ color: 'var(--text-muted)' }}>None yet.</Typography>}
                     {list.map((a) => (
                         <Box key={a.id} sx={{ py: 1.2, borderBottom: '1px solid var(--border-light)' }}>
                             <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 1 }}>
-                                <Typography sx={{ fontWeight: 700 }}>{a.title}</Typography>
+                                <Typography sx={{ fontWeight: 600 }}>{a.title}</Typography>
                                 <Tooltip title="Delete"><IconButton size="small" onClick={() => remove(a)}><Delete fontSize="small" /></IconButton></Tooltip>
                             </Box>
                             <Typography sx={{ fontSize: '0.84rem', color: 'var(--text-secondary)', whiteSpace: 'pre-wrap' }}>{a.body}</Typography>

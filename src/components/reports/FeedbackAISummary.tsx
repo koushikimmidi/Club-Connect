@@ -35,10 +35,10 @@ export const FeedbackAISummary: React.FC<{ items: Item[]; scopeLabel: string }> 
     };
 
     return (
-        <Box sx={{ p: 2.5, mb: 2, borderRadius: '12px', border: '1px dashed var(--border-light)', bgcolor: 'rgba(91,63,255,0.02)' }}>
+        <Box sx={{ p: 2.5, mb: 2, borderRadius: '12px', border: '1px dashed var(--border-light)', bgcolor: 'rgba(163, 19, 63,0.02)' }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
-                <Typography sx={{ fontWeight: 800, display: 'flex', alignItems: 'center', gap: 1 }}>
-                    <AutoAwesome sx={{ color: 'var(--primary)' }} /> AI feedback summary
+                <Typography sx={{ fontWeight: 600, display: 'flex', alignItems: 'center', gap: 1 }}>
+                    <AutoAwesome sx={{ color: 'var(--accent-text)' }} /> AI feedback summary
                 </Typography>
                 <Button size="small" variant="outlined" disabled={busy || usable.length === 0} onClick={run} sx={{ textTransform: 'none' }}>
                     {busy ? 'Summarising…' : usable.length === 0 ? 'No comments yet' : `Summarise ${usable.length} comment${usable.length > 1 ? 's' : ''}`}

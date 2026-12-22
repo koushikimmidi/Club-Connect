@@ -67,7 +67,7 @@ export const InteractiveBadge: React.FC<{
             {hover && !locked && SPARKS.map((s, i) => (
                 <Box key={`${i}-${spinKey}`} aria-hidden sx={{
                     position: 'absolute', left: '50%', top: '50%', ml: '-6px', mt: '-6px', width: 12, height: 12, pointerEvents: 'none',
-                    color: i % 2 ? '#f59e0b' : '#a855f7', fontSize: 12, lineHeight: '12px', textAlign: 'center',
+                    color: i % 2 ? '#B07A12' : '#BC2A52', fontSize: 12, lineHeight: '12px', textAlign: 'center',
                     ['--tx' as any]: `calc(${s.tx} * ${size / 84})`, ['--ty' as any]: `calc(${s.ty} * ${size / 84})`,
                     animation: `${twinkle} 1.4s ease-out ${s.d}s infinite`,
                 }}>✦</Box>

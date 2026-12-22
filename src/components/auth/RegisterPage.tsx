@@ -413,7 +413,7 @@ export const RegisterPage: React.FC<{ mode?: 'student' | 'officer' }> = ({ mode 
 
                     <Typography variant="body2" sx={{ mt: 4, color: 'var(--text-muted)' }}>
                         Already have an account? {' '}
-                        <Link href={isOfficerApplicant ? '/login/clubofficer' : '/login'} sx={{ color: 'var(--indigo)', fontWeight: 800 }}>
+                        <Link href={isOfficerApplicant ? '/login/clubofficer' : '/login'} sx={{ color: 'var(--accent-text)', fontWeight: 600 }}>
                             Sign In
                         </Link>
                     </Typography>

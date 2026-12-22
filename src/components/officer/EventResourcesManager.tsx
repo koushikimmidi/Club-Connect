@@ -107,8 +107,8 @@ export const EventResourcesManager: React.FC<{ club: Club; user: User }> = ({ cl
 
     return (
         <Box>
-            <Box sx={{ background: 'var(--bg-card)', border: '2px solid var(--ink)', borderRadius: '16px', boxShadow: 'var(--pop-shadow)', p: 2.5, mb: 3 }}>
-                <Typography sx={{ fontWeight: 800, mb: 0.5 }}>Share event resources with students</Typography>
+            <Box sx={{ background: 'var(--bg-card)', border: '1px solid var(--line-strong)', borderRadius: '16px', boxShadow: 'var(--pop-shadow)', p: 2.5, mb: 3 }}>
+                <Typography sx={{ fontWeight: 600, mb: 0.5 }}>Share event resources with students</Typography>
                 <Typography sx={{ fontSize: '0.82rem', color: 'var(--text-muted)', mb: 2 }}>
                     1. Pick a completed event · 2. Upload the file · 3. Share. Every student sees it on {club.name}'s page under Documents.
                 </Typography>
@@ -146,15 +146,15 @@ export const EventResourcesManager: React.FC<{ club: Club; user: User }> = ({ cl
                 <Typography sx={{ color: 'var(--text-muted)' }}>Nothing shared with students yet.</Typography>
             ) : grouped.map(([key, g]) => (
                 <Box key={key} sx={{ mb: 2.5 }}>
-                    <Typography sx={{ fontWeight: 800, fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)', mb: 1, display: 'flex', alignItems: 'center', gap: 0.6 }}>
+                    <Typography sx={{ fontWeight: 600, fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)', mb: 1, display: 'flex', alignItems: 'center', gap: 0.6 }}>
                         <Public sx={{ fontSize: 15 }} /> {g.name}
                     </Typography>
                     <Stack spacing={1}>
                         {g.items.map((d) => (
                             <Box key={d.documentId} sx={{ display: 'flex', alignItems: 'center', gap: 1.5, p: 1.5, background: 'var(--bg-card)', border: '2px solid var(--border-light)', borderRadius: '12px' }}>
-                                <Description sx={{ color: 'var(--indigo)' }} />
+                                <Description sx={{ color: 'var(--accent-text)' }} />
                                 <Box sx={{ flex: 1, minWidth: 0 }}>
-                                    <Typography noWrap sx={{ fontWeight: 700 }}>{d.title}</Typography>
+                                    <Typography noWrap sx={{ fontWeight: 600 }}>{d.title}</Typography>
                                     <Typography sx={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
                                         {d.note ? `${d.note} · ` : ''}{fmtSize(d.fileSize)} · {new Date(ms(d.uploadedAt)).toLocaleDateString()}
                                     </Typography>

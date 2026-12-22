@@ -56,21 +56,21 @@ export const VerifyEmailPage: React.FC = () => {
     return (
         <Box sx={{
             minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center',
-            background: 'linear-gradient(135deg, var(--sidebar-bg) 0%, #7c66ff 100%)', p: 2,
+            background: 'linear-gradient(135deg, var(--sidebar-bg) 0%, #BC2A52 100%)', p: 2,
         }}>
             <Container maxWidth="sm">
                 <GlassCard sx={{ p: { xs: 3, sm: 5 }, textAlign: 'center' }}>
-                    <MarkEmailRead sx={{ fontSize: '3.2rem', color: 'var(--primary)', mb: 1.5 }} />
-                    <Typography variant="h5" sx={{ fontWeight: 700, mb: 1 }}>Verify your email</Typography>
+                    <MarkEmailRead sx={{ fontSize: '3.2rem', color: 'var(--accent-text)', mb: 1.5 }} />
+                    <Typography variant="h5" sx={{ fontWeight: 600, mb: 1 }}>Verify your email</Typography>
                     <Typography sx={{ color: 'var(--text-muted)', fontSize: '0.92rem', mb: 3 }}>
                         We sent a verification link to <strong>{email}</strong>. Click it to activate your ClubConnect account.
                     </Typography>
 
                     {message && (
-                        <Typography sx={{ color: '#166534', fontSize: '0.85rem', mb: 2 }}>{message}</Typography>
+                        <Typography sx={{ color: '#245F40', fontSize: '0.85rem', mb: 2 }}>{message}</Typography>
                     )}
                     {error && (
-                        <Typography sx={{ color: '#dc2626', fontSize: '0.85rem', mb: 2 }}>{error}</Typography>
+                        <Typography sx={{ color: '#B42318', fontSize: '0.85rem', mb: 2 }}>{error}</Typography>
                     )}
 
                     <GradientButton fullWidth disabled={busy} onClick={checkAgain} sx={{ mb: 1.5 }}>

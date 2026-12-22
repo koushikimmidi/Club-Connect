@@ -42,14 +42,14 @@ export const SettingsPanel: React.FC = () => {
 
     return (
         <GlassCard sx={{ p: 3 }}>
-            <Typography sx={{ fontWeight: 800, display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}><Settings sx={{ color: 'var(--primary)' }} /> Settings</Typography>
+            <Typography sx={{ fontWeight: 600, display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}><Settings sx={{ color: 'var(--accent-text)' }} /> Settings</Typography>
             {msg && <Alert severity={msg.ok ? 'success' : 'error'} sx={{ mb: 2 }} onClose={() => setMsg(null)}>{msg.text}</Alert>}
 
-            <Typography sx={{ fontWeight: 700, mb: 1 }}>Sign-up</Typography>
+            <Typography sx={{ fontWeight: 600, mb: 1 }}>Sign-up</Typography>
             <TextField fullWidth label="Allowed college email domains" placeholder="youruniversity.edu, students.youruniversity.edu" value={domains} onChange={(e) => setDomains(e.target.value)}
                 helperText="New accounts must use one of these. Leave empty to allow any email (not recommended for launch)." sx={{ mb: 3 }} />
 
-            <Typography sx={{ fontWeight: 700, mb: 1 }}>AI requests per person per day</Typography>
+            <Typography sx={{ fontWeight: 600, mb: 1 }}>AI requests per person per day</Typography>
             <Grid container spacing={2} sx={{ mb: 1 }}>
                 <Grid item xs={6} sm={3}><TextField fullWidth type="number" label="Students" value={cfg.aiLimits.STUDENT ?? ''} onChange={(e) => setLimit('STUDENT', e.target.value)} /></Grid>
                 <Grid item xs={6} sm={3}><TextField fullWidth type="number" label="Officers" value={cfg.aiLimits.CLUB_OFFICER ?? ''} onChange={(e) => setLimit('CLUB_OFFICER', e.target.value)} /></Grid>
@@ -60,14 +60,14 @@ export const SettingsPanel: React.FC = () => {
                 Keep the campus total about 10% below your Gemini free-tier daily cap (see Google AI Studio → rate limits).
             </Typography>
 
-            <Typography sx={{ fontWeight: 700, mb: 1 }}>Features</Typography>
+            <Typography sx={{ fontWeight: 600, mb: 1 }}>Features</Typography>
             <Box sx={{ display: 'flex', flexDirection: 'column', mb: 3 }}>
                 <FormControlLabel control={<Switch checked={cfg.features.ai} onChange={(e) => setFeature('ai', e.target.checked)} />} label="AI features for students and officers" />
                 <FormControlLabel control={<Switch checked={cfg.features.selfCheckIn} onChange={(e) => setFeature('selfCheckIn', e.target.checked)} />} label="Student self check-in (rotating QR)" />
                 <FormControlLabel control={<Switch checked={cfg.features.emailReminders} onChange={(e) => setFeature('emailReminders', e.target.checked)} />} label="Email reminders and certificate emails" />
             </Box>
 
-            <Typography sx={{ fontWeight: 700, mb: 1 }}>Academic term</Typography>
+            <Typography sx={{ fontWeight: 600, mb: 1 }}>Academic term</Typography>
             <Grid container spacing={2} sx={{ mb: 3 }}>
                 <Grid item xs={12} sm={4}><TextField fullWidth label="Name" placeholder="Odd semester 2026" value={cfg.term.name} onChange={(e) => setCfg({ ...cfg, term: { ...cfg.term, name: e.target.value } })} /></Grid>
                 <Grid item xs={6} sm={4}><TextField fullWidth type="date" label="Starts" InputLabelProps={{ shrink: true }} value={cfg.term.start} onChange={(e) => setCfg({ ...cfg, term: { ...cfg.term, start: e.target.value } })} /></Grid>

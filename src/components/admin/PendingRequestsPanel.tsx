@@ -14,9 +14,9 @@ import { GlassCard } from '../shared/DesignSystem';
 import { PageLoader } from '../shared/PageLoader';
 // ─── Status chip colours ────────────────────────────────────────────────────
 const statusConfig: Record<RequestStatus, { label: string; color: string; bg: string }> = {
-    [RequestStatus.PENDING]: { label: 'Pending', color: '#f5a524', bg: 'rgba(245,165,36,0.12)' },
-    [RequestStatus.APPROVED]: { label: 'Approved', color: '#16a34a', bg: 'rgba(22,163,74,0.10)' },
-    [RequestStatus.REJECTED]: { label: 'Rejected', color: '#dc2626', bg: 'rgba(220,38,38,0.10)' },
+    [RequestStatus.PENDING]: { label: 'Pending', color: '#B07A12', bg: 'rgba(245,165,36,0.12)' },
+    [RequestStatus.APPROVED]: { label: 'Approved', color: '#2F7A52', bg: 'rgba(22,163,74,0.10)' },
+    [RequestStatus.REJECTED]: { label: 'Rejected', color: '#B42318', bg: 'rgba(220,38,38,0.10)' },
 };
 
 interface Props {
@@ -119,7 +119,7 @@ export const PendingRequestsPanel: React.FC<Props> = ({ onPendingCountChange, fi
             {toast && (
                 <Box sx={{
                     position: 'fixed', top: 24, right: 24, zIndex: 9999,
-                    background: toast.type === 'success' ? '#166534' : '#991b1b',
+                    background: toast.type === 'success' ? '#245F40' : '#991b1b',
                     color: '#fff', px: 3, py: 1.5, borderRadius: '10px',
                     boxShadow: '0 4px 20px rgba(0,0,0,0.25)',
                     fontSize: '0.88rem', fontWeight: 500,
@@ -131,7 +131,7 @@ export const PendingRequestsPanel: React.FC<Props> = ({ onPendingCountChange, fi
 
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
                 <Box>
-                    <Typography variant="h5" sx={{ fontWeight: 700, color: 'var(--text-main)' }}>
+                    <Typography variant="h5" sx={{ fontWeight: 600, color: 'var(--text-main)' }}>
                         {isRejectedView ? 'Rejected Applications' : 'Club Officer Applications'}
                     </Typography>
                     <Typography variant="body2" sx={{ color: 'var(--text-muted)', mt: 0.3 }}>
@@ -141,7 +141,7 @@ export const PendingRequestsPanel: React.FC<Props> = ({ onPendingCountChange, fi
                     </Typography>
                 </Box>
                 <Tooltip title="Refresh">
-                    <IconButton onClick={fetchRequests} sx={{ color: 'var(--primary)' }}>
+                    <IconButton onClick={fetchRequests} sx={{ color: 'var(--accent-text)' }}>
                         <Refresh />
                     </IconButton>
                 </Tooltip>
@@ -166,10 +166,10 @@ export const PendingRequestsPanel: React.FC<Props> = ({ onPendingCountChange, fi
                     <TableContainer>
                         <Table>
                             <TableHead>
-                                <TableRow sx={{ background: 'rgba(91,63,255,0.04)' }}>
+                                <TableRow sx={{ background: 'rgba(163, 19, 63,0.04)' }}>
                                     {['Request ID', 'Manager Name', 'Email', 'Club Name', 'Request Date', 'Status', 'Actions'].map(h => (
                                         <TableCell key={h} sx={{
-                                            fontWeight: 700, fontSize: '0.76rem', color: 'var(--text-muted)',
+                                            fontWeight: 600, fontSize: '0.76rem', color: 'var(--text-muted)',
                                             textTransform: 'uppercase', letterSpacing: '0.5px',
                                             borderBottom: '2px solid var(--border-light)',
                                             py: 1.5,
@@ -188,7 +188,7 @@ export const PendingRequestsPanel: React.FC<Props> = ({ onPendingCountChange, fi
                                         <TableRow
                                             key={req.requestId}
                                             sx={{
-                                                '&:hover': { background: 'rgba(91,63,255,0.03)' },
+                                                '&:hover': { background: 'rgba(163, 19, 63,0.03)' },
                                                 transition: 'background 0.15s',
                                             }}
                                         >
@@ -228,8 +228,8 @@ export const PendingRequestsPanel: React.FC<Props> = ({ onPendingCountChange, fi
                                                     label={req.clubType ? `${req.clubName} · ${req.clubType}` : req.clubName}
                                                     size="small"
                                                     sx={{
-                                                        background: 'rgba(91,63,255,0.08)',
-                                                        color: 'var(--primary)', fontWeight: 600,
+                                                        background: 'rgba(163, 19, 63,0.08)',
+                                                        color: 'var(--accent-text)', fontWeight: 600,
                                                         fontSize: '0.78rem', height: 24,
                                                     }}
                                                 />
@@ -249,7 +249,7 @@ export const PendingRequestsPanel: React.FC<Props> = ({ onPendingCountChange, fi
                                                         display: 'inline-flex', alignItems: 'center', gap: 0.6,
                                                         background: cfg.bg, color: cfg.color,
                                                         px: 1.5, py: 0.4, borderRadius: '20px',
-                                                        fontSize: '0.75rem', fontWeight: 700,
+                                                        fontSize: '0.75rem', fontWeight: 600,
                                                         textTransform: 'uppercase', letterSpacing: '0.4px',
                                                         width: 'fit-content'
                                                     }}>
@@ -287,13 +287,13 @@ export const PendingRequestsPanel: React.FC<Props> = ({ onPendingCountChange, fi
                                                                     disabled={busy}
                                                                     onClick={() => handleApprove(req)}
                                                                     sx={{
-                                                                        color: '#16a34a',
+                                                                        color: '#2F7A52',
                                                                         background: 'rgba(22,163,74,0.08)',
                                                                         '&:hover': { background: 'rgba(22,163,74,0.18)' },
                                                                         borderRadius: '8px', p: 0.8,
                                                                     }}
                                                                 >
-                                                                    {busy ? <CircularProgress size={16} sx={{ color: '#16a34a' }} /> : <CheckCircle fontSize="small" />}
+                                                                    {busy ? <CircularProgress size={16} sx={{ color: '#2F7A52' }} /> : <CheckCircle fontSize="small" />}
                                                                 </IconButton>
                                                             </span>
                                                         </Tooltip>
@@ -304,7 +304,7 @@ export const PendingRequestsPanel: React.FC<Props> = ({ onPendingCountChange, fi
                                                                     disabled={busy}
                                                                     onClick={() => openRejectDialog(req)}
                                                                     sx={{
-                                                                        color: '#dc2626',
+                                                                        color: '#B42318',
                                                                         background: 'rgba(220,38,38,0.08)',
                                                                         '&:hover': { background: 'rgba(220,38,38,0.18)' },
                                                                         borderRadius: '8px', p: 0.8,
@@ -340,7 +340,7 @@ export const PendingRequestsPanel: React.FC<Props> = ({ onPendingCountChange, fi
 
             {/* Reject Dialog */}
             <Dialog open={rejectDialog.open} onClose={() => setRejectDialog({ open: false, request: null })} maxWidth="sm" fullWidth>
-                <DialogTitle sx={{ fontWeight: 700, color: 'var(--text-main)' }}>
+                <DialogTitle sx={{ fontWeight: 600, color: 'var(--text-main)' }}>
                     {decision === 'approve' ? 'Approve application' : 'Reject application'}
                 </DialogTitle>
                 <DialogContent>
@@ -365,7 +365,7 @@ export const PendingRequestsPanel: React.FC<Props> = ({ onPendingCountChange, fi
                     <Button
                         variant="contained"
                         onClick={handleDecision}
-                        sx={{ background: decision === 'approve' ? '#16a34a' : '#dc2626', '&:hover': { background: decision === 'approve' ? '#15803d' : '#b91c1c' }, borderRadius: '8px', textTransform: 'none', fontWeight: 600 }}
+                        sx={{ background: decision === 'approve' ? '#2F7A52' : '#B42318', '&:hover': { background: decision === 'approve' ? '#15803d' : '#B42318' }, borderRadius: '8px', textTransform: 'none', fontWeight: 600 }}
                     >
                         {decision === 'approve' ? 'Approve and send' : 'Reject and send'}
                     </Button>

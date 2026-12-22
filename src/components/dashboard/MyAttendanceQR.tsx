@@ -26,7 +26,7 @@ export const MyAttendanceQR: React.FC<{ user: User }> = ({ user }) => {
     return (
         <>
             <Box sx={{
-                height: '100%', background: 'var(--bg-card)', border: '2px solid var(--ink)', borderRadius: '18px', boxShadow: 'var(--pop-shadow)',
+                height: '100%', background: 'var(--bg-card)', border: '1px solid var(--line-strong)', borderRadius: '18px', boxShadow: 'var(--pop-shadow)',
                 p: 2.5, display: 'flex', gap: 2, alignItems: 'center',
             }}>
                 <Box
@@ -35,17 +35,17 @@ export const MyAttendanceQR: React.FC<{ user: User }> = ({ user }) => {
                     aria-label="Show my attendance QR full screen"
                     onClick={() => token && setBig(true)}
                     onKeyDown={(e) => { if (e.key === 'Enter' && token) setBig(true); }}
-                    sx={{ p: 1, border: '2px solid var(--ink)', borderRadius: '14px', background: 'var(--bg-card)', cursor: token ? 'zoom-in' : 'default', flexShrink: 0, lineHeight: 0 }}
+                    sx={{ p: 1, border: '1px solid var(--line-strong)', borderRadius: '14px', background: 'var(--bg-card)', cursor: token ? 'zoom-in' : 'default', flexShrink: 0, lineHeight: 0 }}
                 >
                     {token ? <QRCodeSVG value={studentQRValue(token)} size={112} level="M" /> : error
                         ? <Box sx={{ width: 112, height: 112, display: 'grid', placeItems: 'center' }}><QrCode2 sx={{ fontSize: 48, color: 'var(--text-dim)' }} /></Box>
                         : <Skeleton variant="rectangular" width={112} height={112} />}
                 </Box>
                 <Box sx={{ minWidth: 0 }}>
-                    <Typography sx={{ fontSize: '0.72rem', fontWeight: 800, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--text-muted)' }}>
+                    <Typography sx={{ fontSize: '0.72rem', fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--text-muted)' }}>
                         My attendance QR
                     </Typography>
-                    <Typography sx={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: '1.15rem', lineHeight: 1.2 }}>{name}</Typography>
+                    <Typography sx={{ fontFamily: 'var(--font-display)', fontWeight: 600, fontSize: '1.15rem', lineHeight: 1.2 }}>{name}</Typography>
                     {user.profile?.collegeId && (
                         <Typography sx={{ fontSize: '0.8rem', color: 'var(--text-secondary)', fontWeight: 600 }}>ID {user.profile.collegeId}</Typography>
                     )}
@@ -63,11 +63,11 @@ export const MyAttendanceQR: React.FC<{ user: User }> = ({ user }) => {
             <Dialog open={big} onClose={() => setBig(false)} fullWidth maxWidth="xs">
                 <DialogContent sx={{ textAlign: 'center', p: 3, position: 'relative' }}>
                     <IconButton aria-label="Close" onClick={() => setBig(false)} sx={{ position: 'absolute', top: 8, right: 8 }}><Close /></IconButton>
-                    <Typography sx={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: '1.3rem', mb: 2 }}>Show this to the officer</Typography>
-                    <Box sx={{ display: 'inline-block', p: 2, background: 'var(--bg-card)', border: '2px solid var(--ink)', borderRadius: '18px', lineHeight: 0 }}>
+                    <Typography sx={{ fontFamily: 'var(--font-display)', fontWeight: 600, fontSize: '1.3rem', mb: 2 }}>Show this to the officer</Typography>
+                    <Box sx={{ display: 'inline-block', p: 2, background: 'var(--bg-card)', border: '1px solid var(--line-strong)', borderRadius: '18px', lineHeight: 0 }}>
                         {token && <QRCodeSVG value={studentQRValue(token)} size={260} level="M" />}
                     </Box>
-                    <Typography sx={{ fontWeight: 800, mt: 2 }}>{name}</Typography>
+                    <Typography sx={{ fontWeight: 600, mt: 2 }}>{name}</Typography>
                     {user.profile?.collegeId && <Typography sx={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>ID {user.profile.collegeId}</Typography>}
                     <Typography sx={{ fontSize: '0.78rem', color: 'var(--text-muted)', mt: 1.5 }}>
                         Turn your screen brightness up for faster scanning. This QR is yours only, so don't share it.

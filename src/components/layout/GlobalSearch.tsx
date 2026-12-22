@@ -101,8 +101,8 @@ export const GlobalSearch: React.FC<{ autoFocus?: boolean; onNavigate?: () => vo
                 <Box ref={anchor} sx={{
                     display: 'flex', alignItems: 'center', gap: 1,
                     background: 'var(--bg-card)', borderRadius: '999px',
-                    border: '2px solid var(--ink)', boxShadow: 'var(--pop-shadow-sm)',
-                    '&:focus-within': { boxShadow: '3px 3px 0 var(--indigo)' },
+                    border: '1px solid var(--line-strong)', boxShadow: 'var(--pop-shadow-sm)',
+                    '&:focus-within': { boxShadow: 'var(--shadow-card)' },
                     px: 2, py: 0.8,
                 }}>
                     <SearchIcon sx={{ color: 'var(--text-muted)', fontSize: '1.1rem' }} />
@@ -117,10 +117,10 @@ export const GlobalSearch: React.FC<{ autoFocus?: boolean; onNavigate?: () => vo
                         inputProps={{ 'aria-label': 'Search clubs and events' }}
                         sx={{ fontSize: '0.88rem', color: 'var(--text-secondary)', flex: 1 }}
                     />
-                    <Box sx={{ display: { xs: 'none', md: 'block' }, fontSize: '0.7rem', fontWeight: 800, border: '1.5px solid var(--border-light)', borderRadius: '6px', px: 0.7, color: 'var(--text-dim)' }}>/</Box>
+                    <Box sx={{ display: { xs: 'none', md: 'block' }, fontSize: '0.7rem', fontWeight: 600, border: '1.5px solid var(--border-light)', borderRadius: '6px', px: 0.7, color: 'var(--text-dim)' }}>/</Box>
                 </Box>
                 <Popper open={open && q.trim().length >= 2} anchorEl={anchor.current} placement="bottom-start" style={{ zIndex: 1400, width: anchor.current?.offsetWidth ? Math.max(anchor.current.offsetWidth, 300) : 320 }}>
-                    <Paper sx={{ mt: 1, border: '2px solid var(--ink)', boxShadow: 'var(--pop-shadow)', borderRadius: '14px', overflow: 'hidden', maxHeight: 420, overflowY: 'auto' }}>
+                    <Paper sx={{ mt: 1, background: 'var(--bg-dialog)', backdropFilter: 'none', border: '1px solid var(--line)', boxShadow: '0 18px 40px -18px rgba(20,10,14,0.45)', borderRadius: '14px', overflow: 'hidden', maxHeight: 420, overflowY: 'auto' }}>
                         {results.length === 0 ? (
                             <Typography sx={{ p: 2, fontSize: '0.85rem', color: 'var(--text-muted)' }}>
                                 {loaded && (clubs.length || events.length) ? `No clubs or events match "${q.trim()}".` : 'Loading…'}
@@ -137,14 +137,14 @@ export const GlobalSearch: React.FC<{ autoFocus?: boolean; onNavigate?: () => vo
                                 }}
                             >
                                 <Box sx={{
-                                    width: 32, height: 32, borderRadius: '10px', border: '2px solid var(--ink)', flexShrink: 0,
+                                    width: 32, height: 32, borderRadius: '10px', border: '1px solid var(--line-strong)', flexShrink: 0,
                                     display: 'grid', placeItems: 'center',
                                     background: r.kind === 'club' ? 'var(--mint)' : 'var(--indigo)', color: r.kind === 'club' ? 'var(--ink)' : '#fff',
                                 }}>
                                     {r.kind === 'club' ? <Groups sx={{ fontSize: 18 }} /> : <EventIcon sx={{ fontSize: 18 }} />}
                                 </Box>
                                 <Box sx={{ minWidth: 0 }}>
-                                    <Typography noWrap sx={{ fontWeight: 700, fontSize: '0.88rem', color: 'var(--ink)' }}>{r.title}</Typography>
+                                    <Typography noWrap sx={{ fontWeight: 600, fontSize: '0.88rem', color: 'var(--ink)' }}>{r.title}</Typography>
                                     <Typography noWrap sx={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>{r.kind === 'club' ? 'Club' : 'Event'} · {r.sub}</Typography>
                                 </Box>
                             </Box>

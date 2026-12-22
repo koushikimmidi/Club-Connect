@@ -67,8 +67,8 @@ export const ModerationPanel: React.FC = () => {
     return (
         <GlassCard sx={{ p: 3 }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-                <Typography variant="h6" sx={{ fontWeight: 800, display: 'flex', alignItems: 'center', gap: 1 }}>
-                    <Flag sx={{ color: '#dc2626' }} /> Reported content
+                <Typography variant="h6" sx={{ fontWeight: 600, display: 'flex', alignItems: 'center', gap: 1 }}>
+                    <Flag sx={{ color: '#B42318' }} /> Reported content
                     {reports.length > 0 && <Chip size="small" color="error" label={reports.length} />}
                 </Typography>
                 <Button size="small" startIcon={<Refresh />} onClick={load} sx={{ textTransform: 'none' }}>Refresh</Button>

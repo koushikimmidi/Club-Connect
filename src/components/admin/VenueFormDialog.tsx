@@ -59,7 +59,7 @@ export const VenueFormDialog: React.FC<{ open: boolean; venue: Venue | null; onC
 
     return (
         <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm">
-            <DialogTitle sx={{ fontWeight: 800 }}>{venue ? 'Edit venue' : 'Add venue'}</DialogTitle>
+            <DialogTitle sx={{ fontWeight: 600 }}>{venue ? 'Edit venue' : 'Add venue'}</DialogTitle>
             <DialogContent>
                 {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
                 <Grid container spacing={2} sx={{ mt: 0 }}>

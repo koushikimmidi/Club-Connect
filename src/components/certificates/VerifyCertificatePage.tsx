@@ -27,10 +27,10 @@ export const VerifyCertificatePage: React.FC = () => {
                         <CircularProgress />
                     ) : cert ? (
                         <>
-                            <Verified sx={{ fontSize: '3.5rem', color: '#16a34a' }} />
-                            <Typography variant="h5" sx={{ fontWeight: 800, mt: 1 }}>Certificate verified</Typography>
+                            <Verified sx={{ fontSize: '3.5rem', color: '#2F7A52' }} />
+                            <Typography variant="h5" sx={{ fontWeight: 600, mt: 1 }}>Certificate verified</Typography>
                             <Typography sx={{ color: 'var(--text-muted)', mb: 3 }}>Issued through ClubConnect</Typography>
-                            <Typography sx={{ fontWeight: 700, fontSize: '1.2rem' }}>{cert.studentName}</Typography>
+                            <Typography sx={{ fontWeight: 600, fontSize: '1.2rem' }}>{cert.studentName}</Typography>
                             <Typography sx={{ mt: 1 }}>participated in <strong>{cert.eventName}</strong></Typography>
                             {cert.clubName && <Typography>organised by {cert.clubName}</Typography>}
                             <Typography sx={{ color: 'var(--text-muted)', mt: 1 }}>
@@ -42,8 +42,8 @@ export const VerifyCertificatePage: React.FC = () => {
                         </>
                     ) : (
                         <>
-                            <ErrorOutline sx={{ fontSize: '3.5rem', color: '#dc2626' }} />
-                            <Typography variant="h5" sx={{ fontWeight: 800, mt: 1 }}>Certificate not found</Typography>
+                            <ErrorOutline sx={{ fontSize: '3.5rem', color: '#B42318' }} />
+                            <Typography variant="h5" sx={{ fontWeight: 600, mt: 1 }}>Certificate not found</Typography>
                             <Typography sx={{ color: 'var(--text-muted)' }}>This link doesn't match any certificate issued by ClubConnect.</Typography>
                         </>
                     )}

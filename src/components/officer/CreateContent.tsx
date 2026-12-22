@@ -31,6 +31,7 @@ import { useToast } from '../../context/ToastContext';
 import { conflictDetectionService } from '../../services/conflictDetectionService';
 import { aiService } from '../../services/aiService';
 import { useLocation } from 'react-router-dom';
+import { CAMPUS_CLUB_ID, CAMPUS_CLUB_NAME } from '../../utils/calendarImportHelpers';
 
 interface TabPanelProps {
     children?: React.ReactNode;
@@ -57,6 +58,15 @@ function TabPanel(props: TabPanelProps) {
     );
 }
 
+
+const EVENT_TYPE_OPTIONS = [
+    { value: EventType.SOCIAL_GATHERING, label: 'Cultural / Social' },
+    { value: EventType.WORKSHOP, label: 'Workshop' },
+    { value: EventType.SEMINAR, label: 'Seminar' },
+    { value: EventType.COMPETITION, label: 'Competition' },
+    { value: EventType.HACKATHON, label: 'Hackathon' },
+    { value: EventType.MEETING, label: 'Meeting' },
+];
 
 const ENGAGEMENT_TYPE_OPTIONS = [
     { value: EngagementType.SURVEY, label: '📝 Survey' },
@@ -133,9 +143,16 @@ export const CreateContent: React.FC = () => {
     const [aiLoading, setAiLoading] = useState(false);
     const [aiPollLoading, setAiPollLoading] = useState(false);
 
+    // Student Affairs events belong to no club; only admins can create them.
+    const isCampus = isAdmin && eventForm.clubId === CAMPUS_CLUB_ID;
+    const chooseOrganiser = (clubId: string) => setEventForm(prev => ({
+        ...prev, clubId, type: clubId === CAMPUS_CLUB_ID ? EventType.SOCIAL_GATHERING : EventType.WORKSHOP,
+    }));
+
     useEffect(() => {
         const fetchData = async () => {
             if (!user) return;
+            if (isAdmin) setEventForm(prev => (prev.clubId ? prev : { ...prev, clubId: CAMPUS_CLUB_ID, type: EventType.SOCIAL_GATHERING }));
             try {
                 const clubs = isAdmin ? await clubRepository.getAllClubs() : await clubRepository.getClubsByOfficer(user.userId);
                 setMyClubs(clubs);
@@ -143,7 +160,7 @@ export const CreateContent: React.FC = () => {
                 setVenues(allVenues);
                 
                 if (clubs.length > 0) {
-                    setEventForm(prev => ({ ...prev, clubId: clubs[0].clubId }));
+                    if (!isAdmin) setEventForm(prev => ({ ...prev, clubId: clubs[0].clubId }));
                     setEngagementForm(prev => ({ ...prev, clubId: clubs[0].clubId }));
                 }
             } catch (error) {
@@ -220,6 +237,20 @@ export const CreateContent: React.FC = () => {
             showToast('End time must be after start time', 'error');
             return;
         }
+        if (isCampus) {
+            if (start.getTime() <= Date.now()) {
+                showToast('Choose a start time in the future so students can register.', 'error');
+                return;
+            }
+            if (!(Number(eventForm.capacity) >= 1)) {
+                showToast('Enter how many students can register.', 'error');
+                return;
+            }
+            if (eventForm.registrationDeadline && new Date(eventForm.registrationDeadline) > start) {
+                showToast('Registration must close before the event starts.', 'error');
+                return;
+            }
+        }
         setLoading(true);
         try {
             // Venue chosen? Make sure it's free first; otherwise show alternatives.
@@ -237,7 +268,7 @@ export const CreateContent: React.FC = () => {
             const selectedClub = myClubs.find(c => c.clubId === eventForm.clubId);
             const eventData: any = {
                 clubId: eventForm.clubId,
-                clubName: selectedClub?.name || 'Unknown Club',
+                clubName: isCampus ? CAMPUS_CLUB_NAME : selectedClub?.name || 'Unknown Club',
                 name: eventForm.name,
                 description: eventForm.description,
                 type: eventForm.type,
@@ -524,12 +555,12 @@ export const CreateContent: React.FC = () => {
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
                     <Box sx={{ 
                         width: 44, height: 44, borderRadius: '12px', 
-                        bgcolor: 'rgba(91,63,255,0.1)', 
+                        bgcolor: 'rgba(163, 19, 63,0.1)', 
                         display: 'flex', alignItems: 'center', justifyContent: 'center' 
                     }}>
-                        <AddCircle sx={{ color: 'var(--primary)', fontSize: '1.8rem' }} />
+                        <AddCircle sx={{ color: 'var(--accent-text)', fontSize: '1.8rem' }} />
                     </Box>
-                    <Typography variant="h5" sx={{ fontWeight: 800, color: 'var(--primary)', letterSpacing: '-0.5px' }}>
+                    <Typography variant="h5" sx={{ fontWeight: 600, color: 'var(--accent-text)', letterSpacing: '-0.5px' }}>
                         Create New Content
                     </Typography>
                 </Box>
@@ -537,7 +568,7 @@ export const CreateContent: React.FC = () => {
                 {user && (
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
                         <Box sx={{ textAlign: 'right' }}>
-                            <Typography variant="subtitle2" sx={{ fontWeight: 800, color: 'var(--text-main)', lineHeight: 1.2 }}>
+                            <Typography variant="subtitle2" sx={{ fontWeight: 600, color: 'var(--text-main)', lineHeight: 1.2 }}>
                                 {`${user.profile?.firstName || ''} ${user.profile?.lastName || ''}`.trim() || user.displayName || user.email}
                             </Typography>
                             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, justifyContent: 'flex-end', mt: 0.2 }}>
@@ -548,7 +579,7 @@ export const CreateContent: React.FC = () => {
                                     label={isAdmin ? 'Admin' : ROLE_LABELS[clubRoleOf(myClubs[0], user.userId) || ''] || 'Officer'} 
                                     size="small" 
                                     sx={{ 
-                                        height: 18, fontSize: '0.6rem', fontWeight: 900,
+                                        height: 18, fontSize: '0.6rem', fontWeight: 600,
                                         bgcolor: '#d4a373', color: 'white', borderRadius: '4px'
                                     }} 
                                 />
@@ -558,8 +589,8 @@ export const CreateContent: React.FC = () => {
                             src={user.photoURL} 
                             sx={{ 
                                 width: 44, height: 44, 
-                                border: '2px solid rgba(91,63,255,0.2)',
-                                bgcolor: '#4027d9' // Match dark avatar background in screenshot
+                                border: '2px solid rgba(163, 19, 63,0.2)',
+                                bgcolor: '#860F34' // Match dark avatar background in screenshot
                             }}
                         >
                             <Person />
@@ -571,13 +602,13 @@ export const CreateContent: React.FC = () => {
             {/* Access Notice */}
             <Box sx={{ 
                 p: 2.5, mb: 4, borderRadius: '12px', 
-                backgroundColor: 'rgba(91,63,255,0.05)',
+                backgroundColor: 'rgba(163, 19, 63,0.05)',
                 borderLeft: '5px solid var(--primary)',
                 display: 'flex', alignItems: 'center', gap: 2
             }}>
-                <Security sx={{ color: 'var(--primary)', fontSize: '1.6rem' }} />
+                <Security sx={{ color: 'var(--accent-text)', fontSize: '1.6rem' }} />
                 <Typography variant="body2" sx={{ color: 'var(--text-main)', fontWeight: 500, lineHeight: 1.6 }}>
-                    <strong style={{ color: 'var(--primary)' }}>{isAdmin ? 'Administrator' : ROLE_LABELS[clubRoleOf(myClubs[0], user?.userId) || ''] || 'Officer'} access:</strong> {isAdmin ? 'You can manage every club.' : 'You manage content for your registered club. What you can do depends on your role.'}
+                    <strong style={{ color: 'var(--accent-text)' }}>{isAdmin ? 'Administrator' : ROLE_LABELS[clubRoleOf(myClubs[0], user?.userId) || ''] || 'Officer'} access:</strong> {isAdmin ? 'You can manage every club.' : 'You manage content for your registered club. What you can do depends on your role.'}
                 </Typography>
             </Box>
 
@@ -593,12 +624,12 @@ export const CreateContent: React.FC = () => {
                         variant="fullWidth"
                         sx={{
                             '& .MuiTab-root': { 
-                                py: 2.5, fontWeight: 800, fontSize: '0.8rem', 
+                                py: 2.5, fontWeight: 600, fontSize: '0.8rem', 
                                 color: 'var(--text-muted)', textTransform: 'uppercase',
                                 letterSpacing: '0.5px'
                             },
-                            '& .Mui-selected': { color: '#4027d9 !important' },
-                            '& .MuiTabs-indicator': { backgroundColor: '#4027d9', height: 4 }
+                            '& .Mui-selected': { color: '#860F34 !important' },
+                            '& .MuiTabs-indicator': { backgroundColor: '#860F34', height: 4 }
                         }}
                     >
                         <Tab icon={<Groups sx={{ fontSize: '1.2rem' }} />} iconPosition="start" label="Club Details" />
@@ -627,14 +658,15 @@ export const CreateContent: React.FC = () => {
                         <form onSubmit={handleEventSubmit}>
                             <Grid container spacing={3}>
                                 <Grid item xs={12}>
-                                    <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 700, color: 'var(--text-main)' }}>Club</Typography>
+                                    <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 600, color: 'var(--text-main)' }}>{isAdmin ? 'Organised by' : 'Club'}</Typography>
                                     {isAdmin ? (
                                         <StyledInput
                                             fullWidth select required
                                             value={eventForm.clubId}
-                                            onChange={e => setEventForm({ ...eventForm, clubId: e.target.value })}
+                                            onChange={e => chooseOrganiser(e.target.value)}
+                                            helperText={isCampus ? 'Not tied to any club. Every student can see it and register, without joining a club.' : 'Only members of this club can register.'}
                                         >
-                                            <MenuItem value="">Select club</MenuItem>
+                                            <MenuItem value={CAMPUS_CLUB_ID}>{CAMPUS_CLUB_NAME} (campus event, no club)</MenuItem>
                                             {myClubs.map(c => <MenuItem key={c.clubId} value={c.clubId}>{c.name}</MenuItem>)}
                                         </StyledInput>
                                     ) : (
@@ -646,8 +678,8 @@ export const CreateContent: React.FC = () => {
                                 </Grid>
 
                                 <Grid item xs={12}>
-                                    <Box sx={{ p: 2.5, border: '1px dashed #5b3fff', borderRadius: '12px', bgcolor: 'rgba(30, 60, 114, 0.03)' }}>
-                                        <Typography variant="subtitle2" sx={{ fontWeight: 800, color: '#5b3fff', mb: 1, display: 'flex', alignItems: 'center', gap: 1 }}>
+                                    <Box sx={{ p: 2.5, border: '1px dashed #A3133F', borderRadius: '12px', bgcolor: 'rgba(30, 60, 114, 0.03)' }}>
+                                        <Typography variant="subtitle2" sx={{ fontWeight: 600, color: '#A3133F', mb: 1, display: 'flex', alignItems: 'center', gap: 1 }}>
                                             ✨ Gemini AI Event Wizard
                                         </Typography>
                                         <Typography variant="caption" sx={{ display: 'block', color: 'var(--text-muted)', mb: 2 }}>
@@ -666,8 +698,8 @@ export const CreateContent: React.FC = () => {
                                                 onClick={handleGenerateEventAI}
                                                 sx={{ 
                                                     textTransform: 'none', borderRadius: '8px', px: 3, 
-                                                    bgcolor: '#5b3fff', color: 'white', fontWeight: 700,
-                                                    boxShadow: 'none', '&:hover': { bgcolor: '#7c66ff' }
+                                                    bgcolor: '#A3133F', color: 'white', fontWeight: 600,
+                                                    boxShadow: 'none', '&:hover': { bgcolor: '#BC2A52' }
                                                 }}
                                             >
                                                 {aiLoading ? 'Drafting...' : 'Generate'}
@@ -676,7 +708,7 @@ export const CreateContent: React.FC = () => {
                                     </Box>
                                 </Grid>
                                 <Grid item xs={12}>
-                                    <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 700, color: 'var(--text-main)' }}>Event Name</Typography>
+                                    <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 600, color: 'var(--text-main)' }}>Event Name</Typography>
                                     <StyledInput 
                                         fullWidth required 
                                         placeholder="Annual Hackathon"
@@ -685,7 +717,7 @@ export const CreateContent: React.FC = () => {
                                     />
                                 </Grid>
                                 <Grid item xs={12}>
-                                    <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 700, color: 'var(--text-main)' }}>Description</Typography>
+                                    <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 600, color: 'var(--text-main)' }}>Description</Typography>
                                     <StyledInput 
                                         fullWidth required multiline rows={4}
                                         placeholder="Details about the event..."
@@ -694,8 +726,28 @@ export const CreateContent: React.FC = () => {
                                     />
                                 </Grid>
                                 
+                                {isCampus && (
+                                    <>
+                                        <Grid item xs={12} md={6}>
+                                            <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 600, color: 'var(--text-main)' }}>Event Type</Typography>
+                                            <StyledInput fullWidth select value={eventForm.type} onChange={e => setEventForm({ ...eventForm, type: e.target.value as EventType })}>
+                                                {EVENT_TYPE_OPTIONS.map(o => <MenuItem key={o.value} value={o.value}>{o.label}</MenuItem>)}
+                                            </StyledInput>
+                                        </Grid>
+                                        <Grid item xs={12} md={6}>
+                                            <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 600, color: 'var(--text-main)' }}>Registration Closes (optional)</Typography>
+                                            <StyledInput
+                                                fullWidth type="datetime-local"
+                                                value={eventForm.registrationDeadline}
+                                                onChange={e => setEventForm({ ...eventForm, registrationDeadline: e.target.value })}
+                                                helperText="Left empty, registration closes when the event starts."
+                                            />
+                                        </Grid>
+                                    </>
+                                )}
+
                                 <Grid item xs={12} md={6}>
-                                    <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 700, color: 'var(--text-main)' }}>Start Date</Typography>
+                                    <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 600, color: 'var(--text-main)' }}>Start Date</Typography>
                                     <StyledInput 
                                         fullWidth type="date" required
                                         value={eventForm.startTime.split('T')[0] || ''}
@@ -706,7 +758,7 @@ export const CreateContent: React.FC = () => {
                                     />
                                 </Grid>
                                 <Grid item xs={12} md={6}>
-                                    <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 700, color: 'var(--text-main)' }}>Start Time</Typography>
+                                    <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 600, color: 'var(--text-main)' }}>Start Time</Typography>
                                     <StyledInput 
                                         fullWidth type="time" required
                                         value={eventForm.startTime.split('T')[1]?.substring(0, 5) || ''}
@@ -718,7 +770,7 @@ export const CreateContent: React.FC = () => {
                                 </Grid>
 
                                 <Grid item xs={12} md={6}>
-                                    <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 700, color: 'var(--text-main)' }}>End Date</Typography>
+                                    <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 600, color: 'var(--text-main)' }}>End Date</Typography>
                                     <StyledInput 
                                         fullWidth type="date" required
                                         value={eventForm.endTime.split('T')[0] || ''}
@@ -729,7 +781,7 @@ export const CreateContent: React.FC = () => {
                                     />
                                 </Grid>
                                 <Grid item xs={12} md={6}>
-                                    <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 700, color: 'var(--text-main)' }}>End Time</Typography>
+                                    <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 600, color: 'var(--text-main)' }}>End Time</Typography>
                                     <StyledInput 
                                         fullWidth type="time" required
                                         value={eventForm.endTime.split('T')[1]?.substring(0, 5) || ''}
@@ -743,23 +795,23 @@ export const CreateContent: React.FC = () => {
                                 <Grid item xs={12} sx={{ mt: 2 }}>
                                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
                                         <Security sx={{ color: 'var(--text-main)', fontSize: '1.4rem' }} />
-                                        <Typography variant="h6" sx={{ fontWeight: 700 }}>Venue Booking</Typography>
+                                        <Typography variant="h6" sx={{ fontWeight: 600 }}>Venue Booking</Typography>
                                     </Box>
                                 </Grid>
 
                                 <Grid item xs={12} md={6}>
-                                    <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 700, color: 'var(--text-main)' }}>Venue</Typography>
+                                    <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 600, color: 'var(--text-main)' }}>Venue</Typography>
                                     <StyledInput 
                                         fullWidth select
                                         value={eventForm.venueId}
                                         onChange={e => setEventForm({ ...eventForm, venueId: e.target.value })}
                                     >
-                                        <MenuItem value="">Select venue</MenuItem>
+                                        <MenuItem value="">{isCampus ? 'No listed venue' : 'Select venue'}</MenuItem>
                                         {uniqueVenues.map(v => <MenuItem key={v.venueId} value={v.venueId}>{v.name}{v.capacity ? ` (${v.capacity} seats)` : ''}</MenuItem>)}
                                     </StyledInput>
                                 </Grid>
                                 <Grid item xs={12} md={6}>
-                                    <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 700, color: 'var(--text-main)' }}>Seats to Block</Typography>
+                                    <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 600, color: 'var(--text-main)' }}>{isCampus ? 'Seats for Registration' : 'Seats to Block'}</Typography>
                                     <StyledInput 
                                         fullWidth type="number"
                                         value={eventForm.capacity}
@@ -767,13 +819,25 @@ export const CreateContent: React.FC = () => {
                                     />
                                 </Grid>
 
+                                {isCampus && !eventForm.venueId && (
+                                    <Grid item xs={12}>
+                                        <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 600, color: 'var(--text-main)' }}>Place (optional)</Typography>
+                                        <StyledInput
+                                            fullWidth placeholder="e.g. Main ground"
+                                            value={eventForm.location}
+                                            onChange={e => setEventForm({ ...eventForm, location: e.target.value })}
+                                            helperText="Use this when the place isn't in the venue list."
+                                        />
+                                    </Grid>
+                                )}
+
                                 <Grid item xs={12}>
                                     <Button 
                                         variant="contained" startIcon={<Search />}
                                         onClick={handleCheckEventVenueAvailability}
                                         sx={{ 
                                             textTransform: 'none', borderRadius: '8px', px: 3, py: 1,
-                                            bgcolor: 'var(--primary)', boxShadow: '0 4px 12px rgba(91,63,255,0.2)'
+                                            bgcolor: 'var(--primary)', boxShadow: '0 4px 12px rgba(163, 19, 63,0.2)'
                                         }}
                                     >
                                         Check Availability
@@ -783,12 +847,12 @@ export const CreateContent: React.FC = () => {
                                 <Grid item xs={12}>
                                     <FormControlLabel 
                                         control={<Checkbox checked={eventForm.notifyMembers} onChange={e => setEventForm({ ...eventForm, notifyMembers: e.target.checked })} />}
-                                        label="Notify all members about this event"
+                                        label={isCampus ? 'Announce this event to all students' : 'Notify all members about this event'}
                                         sx={{ '& .MuiTypography-root': { fontSize: '0.9rem', fontWeight: 500 } }}
                                     />
                                 </Grid>
                                 <Grid item xs={12} sx={{ mt: 2 }}>
-                                    <GradientButton type="submit" sx={{ px: 4 }} disabled={loading || myClubs.length === 0} startIcon={loading ? <CircularProgress size={18} color="inherit" /> : undefined}>
+                                    <GradientButton type="submit" sx={{ px: 4 }} disabled={loading || (!isAdmin && myClubs.length === 0)} startIcon={loading ? <CircularProgress size={18} color="inherit" /> : undefined}>
                                         {needsPresidentApproval(myClubs.find(c => c.clubId === eventForm.clubId), user?.userId, isAdmin) ? 'Send for approval' : 'Create Event'}
                                     </GradientButton>
                                 </Grid>
@@ -801,7 +865,7 @@ export const CreateContent: React.FC = () => {
                         <form onSubmit={handleEngagementSubmit}>
                             <Grid container spacing={3}>
                                 <Grid item xs={12}>
-                                    <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 700, color: 'var(--text-main)' }}>Club</Typography>
+                                    <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 600, color: 'var(--text-main)' }}>Club</Typography>
                                     {isAdmin ? (
                                         <StyledInput
                                             fullWidth select required
@@ -816,7 +880,7 @@ export const CreateContent: React.FC = () => {
                                     )}
                                 </Grid>
                                 <Grid item xs={12}>
-                                    <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 700, color: 'var(--text-main)' }}>Engagement Type</Typography>
+                                    <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 600, color: 'var(--text-main)' }}>Engagement Type</Typography>
                                     <StyledInput 
                                         fullWidth select
                                         value={engagementForm.type}
@@ -827,7 +891,7 @@ export const CreateContent: React.FC = () => {
                                     </StyledInput>
                                 </Grid>
                                 <Grid item xs={12}>
-                                    <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 700, color: 'var(--text-main)' }}>Title</Typography>
+                                    <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 600, color: 'var(--text-main)' }}>Title</Typography>
                                     <StyledInput 
                                         fullWidth required
                                         placeholder="What should our next workshop be about?"
@@ -836,7 +900,7 @@ export const CreateContent: React.FC = () => {
                                     />
                                 </Grid>
                                 <Grid item xs={12}>
-                                    <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 700, color: 'var(--text-main)' }}>Description</Typography>
+                                    <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 600, color: 'var(--text-main)' }}>Description</Typography>
                                     <StyledInput 
                                         fullWidth required multiline rows={4}
                                         placeholder="Provide details about this engagement activity..."
@@ -847,7 +911,7 @@ export const CreateContent: React.FC = () => {
 
                                 {engagementForm.type === EngagementType.CHALLENGE && (
                                     <Grid item xs={12}>
-                                        <Typography variant="subtitle2" sx={{ mb: 1.5, fontWeight: 700, color: 'var(--text-main)' }}>Challenge goal (tracked automatically)</Typography>
+                                        <Typography variant="subtitle2" sx={{ mb: 1.5, fontWeight: 600, color: 'var(--text-main)' }}>Challenge goal (tracked automatically)</Typography>
                                         <Grid container spacing={2}>
                                             <Grid item xs={12} sm={4}>
                                                 <StyledInput
@@ -885,7 +949,7 @@ export const CreateContent: React.FC = () => {
 
                                 {engagementForm.type === EngagementType.POLL && (
                                     <Grid item xs={12}>
-                                        <Typography variant="subtitle2" sx={{ mb: 1.5, fontWeight: 700, color: 'var(--text-main)' }}>Poll Options</Typography>
+                                        <Typography variant="subtitle2" sx={{ mb: 1.5, fontWeight: 600, color: 'var(--text-main)' }}>Poll Options</Typography>
                                         <Stack spacing={2}>
                                             {engagementForm.pollOptions.map((opt, idx) => (
                                                 <Box key={idx} sx={{ display: 'flex', gap: 1 }}>
@@ -925,11 +989,11 @@ export const CreateContent: React.FC = () => {
                                                     sx={{ 
                                                         textTransform: 'none',
                                                         borderRadius: '8px',
-                                                        bgcolor: '#5b3fff',
+                                                        bgcolor: '#A3133F',
                                                         color: 'white',
-                                                        fontWeight: 700,
+                                                        fontWeight: 600,
                                                         boxShadow: 'none',
-                                                        '&:hover': { bgcolor: '#7c66ff' }
+                                                        '&:hover': { bgcolor: '#BC2A52' }
                                                     }}
                                                 >
                                                     {aiPollLoading ? 'Generating...' : '✨ Suggest Options with AI'}
@@ -942,12 +1006,12 @@ export const CreateContent: React.FC = () => {
                                 <Grid item xs={12} sx={{ mt: 2 }}>
                                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
                                         <Security sx={{ color: 'var(--text-main)', fontSize: '1.4rem' }} />
-                                        <Typography variant="h6" sx={{ fontWeight: 700 }}>Venue Booking (Optional)</Typography>
+                                        <Typography variant="h6" sx={{ fontWeight: 600 }}>Venue Booking (Optional)</Typography>
                                     </Box>
                                 </Grid>
 
                                 <Grid item xs={12}>
-                                    <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 700, color: 'var(--text-main)' }}>Venue</Typography>
+                                    <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 600, color: 'var(--text-main)' }}>Venue</Typography>
                                     <StyledInput 
                                         fullWidth select
                                         value={engagementForm.venueId}
@@ -958,7 +1022,7 @@ export const CreateContent: React.FC = () => {
                                     </StyledInput>
                                 </Grid>
                                 <Grid item xs={12} md={6}>
-                                    <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 700, color: 'var(--text-main)' }}>Date</Typography>
+                                    <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 600, color: 'var(--text-main)' }}>Date</Typography>
                                     <StyledInput 
                                         fullWidth type="date"
                                         autoComplete="off"
@@ -968,7 +1032,7 @@ export const CreateContent: React.FC = () => {
                                     />
                                 </Grid>
                                 <Grid item xs={12} md={6}>
-                                    <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 700, color: 'var(--text-main)' }}>Time</Typography>
+                                    <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 600, color: 'var(--text-main)' }}>Time</Typography>
                                     <StyledInput 
                                         fullWidth type="time"
                                         autoComplete="off"
@@ -984,7 +1048,7 @@ export const CreateContent: React.FC = () => {
                                         onClick={handleCheckEngagementVenueAvailability}
                                         sx={{ 
                                             textTransform: 'none', borderRadius: '8px', px: 3, py: 1,
-                                            bgcolor: 'var(--primary)', boxShadow: '0 4px 12px rgba(91,63,255,0.2)'
+                                            bgcolor: 'var(--primary)', boxShadow: '0 4px 12px rgba(163, 19, 63,0.2)'
                                         }}
                                     >
                                         Check Availability
@@ -992,7 +1056,7 @@ export const CreateContent: React.FC = () => {
                                 </Grid>
 
                                 <Grid item xs={12}>
-                                    <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 700, color: 'var(--text-main)' }}>Deadline (if applicable)</Typography>
+                                    <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 600, color: 'var(--text-main)' }}>Deadline (if applicable)</Typography>
                                     <StyledInput 
                                         fullWidth type="datetime-local"
                                         autoComplete="off"

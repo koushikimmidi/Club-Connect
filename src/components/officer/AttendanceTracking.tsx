@@ -28,6 +28,7 @@ import { useToast } from '../../context/ToastContext';
 import { Event, User, RSVP, RSVPStatus, AttendanceRecord, UserRole } from '../../types';
 import { Timestamp } from 'firebase/firestore';
 
+import { isCampusEvent } from '../../utils/eventUtils';
 import { PageLoader } from '../shared/PageLoader';
 export const AttendanceTracking: React.FC = () => {
     const { user } = useAuth();
@@ -230,7 +231,7 @@ export const AttendanceTracking: React.FC = () => {
             try {
                 found = value.includes('@')
                     ? (await userRepository.getUserByEmail(value.toLowerCase())) || (await userRepository.getUserByEmail(value)) || undefined
-                    : (await userRepository.getUserById(value)) || undefined;
+                    : (await userRepository.getUserByCollegeId(value)) || (await userRepository.getUserById(value)) || undefined;
                 if (found) {
                     const extra = found;
                     setAllStudents(prev => (prev.some(p => p.userId === extra.userId) ? prev : [...prev, extra]));
@@ -259,15 +260,16 @@ export const AttendanceTracking: React.FC = () => {
             await handleCheckIn(sid);
         } else {
             // Auto Walk-in registration
-            await handleWalkInCheckIn(sid);
+            await handleWalkInCheckIn(sid, found);
         }
         setInstantInput('');
     };
 
-    const handleWalkInCheckIn = async (studentId: string) => {
+    const handleWalkInCheckIn = async (studentId: string, known?: User) => {
         if (!eventId || !user || !studentId) return;
         try {
-            const student = allStudents.find(s => s.userId === studentId);
+            // `known` is a student just looked up, who isn't in the loaded club list yet.
+            const student = known || allStudents.find(s => s.userId === studentId);
             if (!student) return;
 
             // 1. Create RSVP
@@ -329,11 +331,11 @@ export const AttendanceTracking: React.FC = () => {
             {/* Header */}
             <Box sx={{ mb: 4, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                    <IconButton onClick={() => navigate('/officer/events')} sx={{ color: 'var(--text-main)', border: '1px solid var(--border-glass)' }}>
+                    <IconButton onClick={() => navigate(user?.role === UserRole.ADMINISTRATOR ? '/admin/events' : '/officer/events')} sx={{ color: 'var(--text-main)', border: '1px solid var(--border-glass)' }}>
                         <ArrowBack />
                     </IconButton>
                     <Box>
-                        <Typography variant="h4" sx={{ fontWeight: 800, mb: 0.5 }}>Event Attendance Center</Typography>
+                        <Typography variant="h4" sx={{ fontWeight: 600, mb: 0.5 }}>Event Attendance Center</Typography>
                         <Typography variant="body2" sx={{ color: 'var(--text-muted)' }}>
                             {event.name} &nbsp;·&nbsp; {event.startTime.toDate().toLocaleDateString(undefined, { dateStyle: 'long' })}
                         </Typography>
@@ -356,7 +358,7 @@ export const AttendanceTracking: React.FC = () => {
             <Grid container spacing={3} sx={{ mb: 4 }}>
                 <Grid item xs={12} sm={4}>
                     <GlassCard sx={{ p: 2.5, textAlign: 'center', border: '1px solid var(--border-glass)' }}>
-                        <Typography variant="h3" sx={{ fontWeight: 800, color: 'var(--primary)', mb: 0.5 }}>
+                        <Typography variant="h3" sx={{ fontWeight: 600, color: 'var(--accent-text)', mb: 0.5 }}>
                             {checkedInCount} / {rsvps.length}
                         </Typography>
                         <Typography variant="body2" sx={{ color: 'var(--text-muted)', fontWeight: 600 }}>Total Checked In</Typography>
@@ -369,7 +371,7 @@ export const AttendanceTracking: React.FC = () => {
                 </Grid>
                 <Grid item xs={12} sm={4}>
                     <GlassCard sx={{ p: 2.5, textAlign: 'center', border: '1px solid var(--border-glass)' }}>
-                        <Typography variant="h3" sx={{ fontWeight: 800, color: 'var(--accent-gold)', mb: 0.5 }}>
+                        <Typography variant="h3" sx={{ fontWeight: 600, color: 'var(--accent-gold)', mb: 0.5 }}>
                             {walkinCount}
                         </Typography>
                         <Typography variant="body2" sx={{ color: 'var(--text-muted)', fontWeight: 600 }}>Walk-In Attendees</Typography>
@@ -378,7 +380,7 @@ export const AttendanceTracking: React.FC = () => {
                 </Grid>
                 <Grid item xs={12} sm={4}>
                     <GlassCard sx={{ p: 2.5, textAlign: 'center', border: '1px solid var(--border-glass)' }}>
-                        <Typography variant="h3" sx={{ fontWeight: 800, color: '#16a34a', mb: 0.5 }}>
+                        <Typography variant="h3" sx={{ fontWeight: 600, color: '#2F7A52', mb: 0.5 }}>
                             {rsvpConversion}%
                         </Typography>
                         <Typography variant="body2" sx={{ color: 'var(--text-muted)', fontWeight: 600 }}>Attendance Rate</Typography>
@@ -395,8 +397,8 @@ export const AttendanceTracking: React.FC = () => {
                         {/* Instant check-in slot */}
                         <GlassCard sx={{ p: 3, border: '1px solid var(--border-glass)' }}>
                             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
-                                <Input sx={{ color: 'var(--primary)' }} />
-                                <Typography variant="h6" sx={{ fontWeight: 700 }}>Instant ID / Email Check-In</Typography>
+                                <Input sx={{ color: 'var(--accent-text)' }} />
+                                <Typography variant="h6" sx={{ fontWeight: 600 }}>Instant ID / Email Check-In</Typography>
                             </Box>
                             <form onSubmit={handleInstantCheckIn}>
                                 <Typography variant="body2" sx={{ color: 'var(--text-secondary)', mb: 2 }}>
@@ -415,11 +417,11 @@ export const AttendanceTracking: React.FC = () => {
                             </form>
                         </GlassCard>
 
-                        {/* Walk-in slot */}
-                        <GlassCard sx={{ p: 3, border: '1px solid var(--border-glass)' }}>
+                        {/* Walk-in slot: lists the club's members, so it doesn't apply to campus events (use the box above). */}
+                        {!isCampusEvent(event) && <GlassCard sx={{ p: 3, border: '1px solid var(--border-glass)' }}>
                             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
-                                <HowToReg sx={{ color: 'var(--primary)' }} />
-                                <Typography variant="h6" sx={{ fontWeight: 700 }}>Walk-In Registration</Typography>
+                                <HowToReg sx={{ color: 'var(--accent-text)' }} />
+                                <Typography variant="h6" sx={{ fontWeight: 600 }}>Walk-In Registration</Typography>
                             </Box>
                             <Typography variant="body2" sx={{ color: 'var(--text-secondary)', mb: 2 }}>
                                 Register and check in walk-in students who did not RSVP beforehand.
@@ -447,7 +449,7 @@ export const AttendanceTracking: React.FC = () => {
                                 sx={{ 
                                     textTransform: 'none', 
                                     bgcolor: 'var(--accent-gold)', 
-                                    fontWeight: 700, 
+                                    fontWeight: 600, 
                                     borderRadius: '8px',
                                     color: 'white',
                                     '&:hover': { bgcolor: 'rgba(245,165,36,0.9)' }
@@ -455,7 +457,7 @@ export const AttendanceTracking: React.FC = () => {
                             >
                                 Register & Check In
                             </Button>
-                        </GlassCard>
+                        </GlassCard>}
                     </Stack>
                 </Grid>
 
@@ -509,16 +511,16 @@ export const AttendanceTracking: React.FC = () => {
                                                                 label={isWalkin ? "Walk-In" : "Checked-In"} 
                                                                 size="small" 
                                                                 color="success" 
-                                                                sx={{ fontWeight: 700, fontSize: '0.65rem', height: 20 }} 
+                                                                sx={{ fontWeight: 600, fontSize: '0.65rem', height: 20 }} 
                                                             />
-                                                            <IconButton disabled sx={{ color: '#16a34a' }}>
+                                                            <IconButton disabled sx={{ color: '#2F7A52' }}>
                                                                 <CheckCircle />
                                                             </IconButton>
                                                         </Box>
                                                     ) : (
                                                         <IconButton 
                                                             onClick={() => handleCheckIn(rsvp.studentId)} 
-                                                            sx={{ color: 'var(--text-dim)', '&:hover': { color: 'var(--primary)' } }}
+                                                            sx={{ color: 'var(--text-dim)', '&:hover': { color: 'var(--accent-text)' } }}
                                                             title="Mark Present"
                                                         >
                                                             <RadioButtonUnchecked />
@@ -530,7 +532,7 @@ export const AttendanceTracking: React.FC = () => {
                                                     <Avatar sx={{ 
                                                         bgcolor: isCheckedIn ? 'var(--primary-glow)' : 'rgba(0,0,0,0.03)', 
                                                         color: isCheckedIn ? 'var(--primary)' : 'var(--text-dim)',
-                                                        fontWeight: 700
+                                                        fontWeight: 600
                                                     }}>
                                                         {student?.profile.firstName ? student.profile.firstName[0].toUpperCase() : '?'}
                                                     </Avatar>
@@ -539,7 +541,7 @@ export const AttendanceTracking: React.FC = () => {
                                                     primary={`${student?.profile.firstName} ${student?.profile.lastName}`}
                                                     secondary={student?.email}
                                                     primaryTypographyProps={{ 
-                                                        fontWeight: 700, 
+                                                        fontWeight: 600, 
                                                         color: isCheckedIn ? 'var(--text-dim)' : 'var(--text-main)',
                                                         fontSize: '0.92rem'
                                                     }}
@@ -570,7 +572,7 @@ export const AttendanceTracking: React.FC = () => {
                 maxWidth="sm"
                 PaperProps={{ sx: { borderRadius: 4, background: 'var(--bg-main)', border: '1px solid var(--border-glass)' } }}
             >
-                <DialogTitle sx={{ fontWeight: 800, color: 'var(--text-main)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <DialogTitle sx={{ fontWeight: 600, color: 'var(--text-main)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     Scan student QR
                     <IconButton onClick={() => setScannerOpen(false)}><Close /></IconButton>
                 </DialogTitle>

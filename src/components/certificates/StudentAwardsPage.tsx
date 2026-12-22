@@ -18,7 +18,7 @@ const dateStr = (t: any) => (ms(t) ? new Date(ms(t)).toLocaleDateString([], { da
 /** Club names copied onto awards can differ in spacing/case, so compare a cleaned-up version. */
 const norm = (s?: string) => (s || '').replace(/\s+/g, ' ').trim().toLowerCase();
 const rise = keyframes`from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}`;
-const CLUB_COLORS = ['#5b3fff', '#ef4444', '#0ea5e9', '#10b981', '#f59e0b', '#a855f7', '#ec4899'];
+const CLUB_COLORS = ['#A3133F', '#B42318', '#0ea5e9', '#2F7A52', '#B07A12', '#BC2A52', '#D5587A'];
 const colorFor = (key: string) => CLUB_COLORS[Array.from(key).reduce((a, c) => a + c.charCodeAt(0), 0) % CLUB_COLORS.length];
 
 type ClubGroup = { key: string; name: string; logo?: string };
@@ -116,22 +116,22 @@ export const StudentAwardsPage: React.FC = () => {
         else navigator.clipboard.writeText(url).then(() => showToast('Verification link copied.', 'success')).catch(() => showToast('Could not copy the link.', 'error'));
     };
 
-    const card = { background: 'var(--bg-card)', border: '2px solid var(--ink)', borderRadius: '18px', boxShadow: 'var(--pop-shadow-sm)' };
+    const card = { background: 'var(--bg-card)', border: '1px solid var(--line-strong)', borderRadius: '18px', boxShadow: 'var(--pop-shadow-sm)' };
     const panelTitle = (icon: React.ReactNode, text: string) => (
-        <Typography sx={{ fontWeight: 800, fontSize: '0.95rem', display: 'flex', alignItems: 'center', gap: 0.8, mb: 1.4 }}>{icon}{text}</Typography>
+        <Typography sx={{ fontWeight: 600, fontSize: '0.95rem', display: 'flex', alignItems: 'center', gap: 0.8, mb: 1.4 }}>{icon}{text}</Typography>
     );
 
     const clubHeader = (key: string, n: number, noun: string) => {
         const info = clubInfo(key);
         const color = colorFor(key);
         return (
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.4, px: 2, py: 1.4, borderBottom: '2px solid var(--ink)', background: `linear-gradient(90deg, ${color}22, transparent 70%)` }}>
-                <Avatar src={info.logo} alt={info.name} sx={{ width: 38, height: 38, bgcolor: color, fontWeight: 800, border: '2px solid var(--ink)' }}>{info.name[0]?.toUpperCase()}</Avatar>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.4, px: 2, py: 1.4, borderBottom: '1px solid var(--line-strong)', background: `linear-gradient(90deg, ${color}22, transparent 70%)` }}>
+                <Avatar src={info.logo} alt={info.name} sx={{ width: 38, height: 38, bgcolor: color, fontWeight: 600, border: '1px solid var(--line-strong)' }}>{info.name[0]?.toUpperCase()}</Avatar>
                 <Box sx={{ flex: 1, minWidth: 0 }}>
-                    <Typography noWrap sx={{ fontWeight: 800, fontSize: '1.05rem', lineHeight: 1.2 }}>{info.name}</Typography>
+                    <Typography noWrap sx={{ fontWeight: 600, fontSize: '1.05rem', lineHeight: 1.2 }}>{info.name}</Typography>
                     <Typography sx={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>{n} {noun}{n === 1 ? '' : 's'}</Typography>
                 </Box>
-                {club === 'all' && <Button size="small" onClick={() => setClub(key)} sx={{ textTransform: 'none', fontWeight: 700 }}>Only this club</Button>}
+                {club === 'all' && <Button size="small" onClick={() => setClub(key)} sx={{ textTransform: 'none', fontWeight: 600 }}>Only this club</Button>}
             </Box>
         );
     };
@@ -139,13 +139,13 @@ export const StudentAwardsPage: React.FC = () => {
     const badgeTile = (b: BadgeAward, i: number) => (
         <Box key={b.id} role="button" tabIndex={0} onClick={() => setOpen(b)} onKeyDown={(e) => { if (e.key === 'Enter') setOpen(b); }}
             sx={{
-                p: 2, borderRadius: '14px', border: '2px solid var(--ink)', background: 'var(--bg-card)', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 0.8,
+                p: 2, borderRadius: '14px', border: '1px solid var(--line-strong)', background: 'var(--bg-card)', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 0.8,
                 cursor: 'pointer', animation: `${rise} .35s ease ${Math.min(i, 8) * 0.05}s both`, transition: 'transform .18s, box-shadow .18s',
                 '&:hover': { transform: 'translateY(-4px) rotate(-1deg)', boxShadow: 'var(--pop-shadow-sm)' },
             }}>
             <InteractiveBadge design={b.design} size={80} title={b.badgeName} spinOnClick={false} />
-            <Typography sx={{ fontWeight: 800, fontSize: '0.88rem', lineHeight: 1.2 }}>{b.badgeName}</Typography>
-            <Chip size="small" label={b.kind === 'TASK' ? 'Task' : 'Special'} sx={{ height: 20, fontSize: '0.65rem', fontWeight: 800, background: b.kind === 'TASK' ? 'rgba(16,185,129,.15)' : 'rgba(168,85,247,.15)' }} />
+            <Typography sx={{ fontWeight: 600, fontSize: '0.88rem', lineHeight: 1.2 }}>{b.badgeName}</Typography>
+            <Chip size="small" label={b.kind === 'TASK' ? 'Task' : 'Special'} sx={{ height: 20, fontSize: '0.65rem', fontWeight: 600, background: b.kind === 'TASK' ? 'rgba(16,185,129,.15)' : 'rgba(168,85,247,.15)' }} />
             <Typography sx={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{b.period ? monthLabel(b.period) : dateStr(b.earnedAt)}</Typography>
         </Box>
     );
@@ -161,11 +161,11 @@ export const StudentAwardsPage: React.FC = () => {
 
     const certRow = (c: Certificate, i: number) => (
         <Box key={c.certificateId} sx={{ display: 'flex', alignItems: 'center', gap: 1.5, p: 1.6, flexWrap: 'wrap', borderTop: i ? '1.5px dashed var(--border-light, #e2e8f0)' : 'none', animation: `${rise} .35s ease ${Math.min(i, 8) * 0.05}s both` }}>
-            <Box sx={{ width: 52, height: 40, borderRadius: '8px', display: 'grid', placeItems: 'center', background: 'linear-gradient(135deg, var(--sun-soft), #fff)', border: '1.5px solid var(--ink)', flexShrink: 0, position: 'relative' }}>
+            <Box sx={{ width: 52, height: 40, borderRadius: '8px', display: 'grid', placeItems: 'center', background: 'linear-gradient(135deg, var(--sun-soft), #fff)', border: '1px solid var(--line-strong)', flexShrink: 0, position: 'relative' }}>
                 <CardMembership fontSize="small" />
             </Box>
             <Box sx={{ minWidth: 180, flex: 1 }}>
-                <Typography sx={{ fontWeight: 800, lineHeight: 1.25 }}>{c.eventName || 'Certificate of Participation'}</Typography>
+                <Typography sx={{ fontWeight: 600, lineHeight: 1.25 }}>{c.eventName || 'Certificate of Participation'}</Typography>
                 <Typography sx={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: 0.6, flexWrap: 'wrap' }}>
                     {dateStr(c.eventDate || c.generatedAt)}
                     {c.verificationCode && <><span>·</span><VerifiedUser sx={{ fontSize: 13 }} /> {c.verificationCode}</>}
@@ -187,8 +187,8 @@ export const StudentAwardsPage: React.FC = () => {
 
     const empty = (icon: React.ReactNode, title: string, text: string, action?: React.ReactNode) => (
         <Box sx={{ ...card, p: { xs: 3, md: 5 }, textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1 }}>
-            <Box sx={{ width: 64, height: 64, borderRadius: '18px', display: 'grid', placeItems: 'center', background: 'var(--sun-soft)', border: '2px solid var(--ink)', mb: 1, '& svg': { fontSize: 32 } }}>{icon}</Box>
-            <Typography sx={{ fontWeight: 800, fontSize: '1.1rem' }}>{title}</Typography>
+            <Box sx={{ width: 64, height: 64, borderRadius: '18px', display: 'grid', placeItems: 'center', background: 'var(--sun-soft)', border: '1px solid var(--line-strong)', mb: 1, '& svg': { fontSize: 32 } }}>{icon}</Box>
+            <Typography sx={{ fontWeight: 600, fontSize: '1.1rem' }}>{title}</Typography>
             <Typography sx={{ color: 'var(--text-secondary)', maxWidth: 420 }}>{text}</Typography>
             {action}
         </Box>
@@ -205,18 +205,18 @@ export const StudentAwardsPage: React.FC = () => {
             {tab === 'badges' && latestBadge && (
                 <Box role="button" tabIndex={0} onClick={() => setOpen(latestBadge)} onKeyDown={(e) => { if (e.key === 'Enter') setOpen(latestBadge); }}
                     sx={{ ...card, p: 2.2, cursor: 'pointer', textAlign: 'center', background: 'linear-gradient(160deg, var(--sun-soft), var(--bg-card) 65%)', position: 'relative', overflow: 'hidden' }}>
-                    <Chip size="small" icon={<AutoAwesome sx={{ fontSize: 14 }} />} label="Latest badge" sx={{ fontWeight: 800, mb: 1.5, background: 'var(--bg-card)', border: '1.5px solid var(--ink)' }} />
+                    <Chip size="small" icon={<AutoAwesome sx={{ fontSize: 14 }} />} label="Latest badge" sx={{ fontWeight: 600, mb: 1.5, background: 'var(--bg-card)', border: '1px solid var(--line-strong)' }} />
                     <Box sx={{ display: 'flex', justifyContent: 'center', mb: 1 }}><InteractiveBadge design={latestBadge.design} size={110} title={latestBadge.badgeName} spinOnClick={false} /></Box>
-                    <Typography sx={{ fontWeight: 800, fontSize: '1.05rem' }}>{latestBadge.badgeName}</Typography>
+                    <Typography sx={{ fontWeight: 600, fontSize: '1.05rem' }}>{latestBadge.badgeName}</Typography>
                     <Typography sx={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{clubInfo(badgeKey(latestBadge)).name} · {dateStr(latestBadge.earnedAt)}</Typography>
                 </Box>
             )}
             {tab === 'certificates' && latestCert && (
                 <Box sx={{ ...card, p: 2.2, background: 'linear-gradient(160deg, var(--sun-soft), var(--bg-card) 65%)' }}>
-                    <Chip size="small" icon={<AutoAwesome sx={{ fontSize: 14 }} />} label="Latest certificate" sx={{ fontWeight: 800, mb: 1.5, background: 'var(--bg-card)', border: '1.5px solid var(--ink)' }} />
-                    <Box sx={{ border: '2px solid var(--ink)', borderRadius: '10px', p: 2, textAlign: 'center', background: 'var(--bg-card)', backgroundImage: 'repeating-linear-gradient(45deg, transparent 0 10px, rgba(245,158,11,.06) 10px 20px)' }}>
-                        <Typography sx={{ fontSize: '0.65rem', letterSpacing: '0.15em', fontWeight: 800, color: 'var(--text-muted)' }}>CERTIFICATE OF PARTICIPATION</Typography>
-                        <Typography sx={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: '1.05rem', my: 0.6 }}>{latestCert.eventName}</Typography>
+                    <Chip size="small" icon={<AutoAwesome sx={{ fontSize: 14 }} />} label="Latest certificate" sx={{ fontWeight: 600, mb: 1.5, background: 'var(--bg-card)', border: '1px solid var(--line-strong)' }} />
+                    <Box sx={{ border: '1px solid var(--line-strong)', borderRadius: '10px', p: 2, textAlign: 'center', background: 'var(--bg-card)', backgroundImage: 'repeating-linear-gradient(45deg, transparent 0 10px, rgba(245,158,11,.06) 10px 20px)' }}>
+                        <Typography sx={{ fontSize: '0.65rem', letterSpacing: '0.15em', fontWeight: 600, color: 'var(--text-muted)' }}>CERTIFICATE OF PARTICIPATION</Typography>
+                        <Typography sx={{ fontFamily: 'var(--font-display)', fontWeight: 600, fontSize: '1.05rem', my: 0.6 }}>{latestCert.eventName}</Typography>
                         <Typography sx={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>{clubInfo(certKey(latestCert)).name} · {dateStr(latestCert.eventDate || latestCert.generatedAt)}</Typography>
                     </Box>
                     <Button fullWidth size="small" variant="contained" startIcon={<Download />} onClick={() => download(latestCert)} sx={{ mt: 1.5 }}>Download</Button>
@@ -229,7 +229,7 @@ export const StudentAwardsPage: React.FC = () => {
                     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.3 }}>
                         {perClub.map(([key, list]) => (
                             <Box key={key}>
-                                <Box sx={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', fontWeight: 700, mb: 0.4 }}>
+                                <Box sx={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', fontWeight: 600, mb: 0.4 }}>
                                     <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{clubInfo(key).name}</span><span>{list.length}</span>
                                 </Box>
                                 <LinearProgress variant="determinate" value={(list.length / maxPer) * 100}
@@ -253,7 +253,7 @@ export const StudentAwardsPage: React.FC = () => {
                                 <Box key={b.badgeId} sx={{ display: 'flex', alignItems: 'center', gap: 1.3 }}>
                                     <Box sx={{ flexShrink: 0 }}><InteractiveBadge design={b.design} size={44} title={b.name} locked idle={false} tilt={30} /></Box>
                                     <Box sx={{ minWidth: 0 }}>
-                                        <Typography noWrap sx={{ fontWeight: 800, fontSize: '0.85rem' }}>{b.name}</Typography>
+                                        <Typography noWrap sx={{ fontWeight: 600, fontSize: '0.85rem' }}>{b.name}</Typography>
                                         <Typography sx={{ fontSize: '0.72rem', color: 'var(--text-secondary)', lineHeight: 1.3 }}>
                                             {b.kind === 'TASK' && b.task ? TASK_LABELS[b.task.type](b.task.count) : 'Special award from the club managers'} · {clubInfo(b.clubId).name}
                                         </Typography>
@@ -279,7 +279,7 @@ export const StudentAwardsPage: React.FC = () => {
                         <li>Certificates arrive after the club marks your attendance.</li>
                     </>)}
                 </Box>
-                <Button size="small" startIcon={tab === 'badges' ? <EmojiEvents /> : <QrCode2 />} onClick={() => navigate(tab === 'badges' ? '/leaderboard' : '/events')} sx={{ mt: 1.2, textTransform: 'none', fontWeight: 800 }}>
+                <Button size="small" startIcon={tab === 'badges' ? <EmojiEvents /> : <QrCode2 />} onClick={() => navigate(tab === 'badges' ? '/leaderboard' : '/events')} sx={{ mt: 1.2, textTransform: 'none', fontWeight: 600 }}>
                     {tab === 'badges' ? 'See the leaderboard' : 'Find events to attend'}
                 </Button>
             </Box>
@@ -289,9 +289,9 @@ export const StudentAwardsPage: React.FC = () => {
     const tile = (icon: React.ReactNode, value: number | string, label: string, bg: string, onClick?: () => void) => (
         <Box role={onClick ? 'button' : undefined} tabIndex={onClick ? 0 : undefined} onClick={onClick} onKeyDown={(e) => { if (onClick && e.key === 'Enter') onClick(); }}
             sx={{ ...card, p: 1.8, display: 'flex', alignItems: 'center', gap: 1.4, background: bg, cursor: onClick ? 'pointer' : 'default', transition: 'transform .15s', '&:hover': onClick ? { transform: 'translateY(-3px)' } : undefined }}>
-            <Box sx={{ width: 44, height: 44, borderRadius: '12px', display: 'grid', placeItems: 'center', background: 'var(--bg-card)', border: '2px solid var(--ink)', flexShrink: 0 }}>{icon}</Box>
+            <Box sx={{ width: 44, height: 44, borderRadius: '12px', display: 'grid', placeItems: 'center', background: 'var(--bg-card)', border: '1px solid var(--line-strong)', flexShrink: 0 }}>{icon}</Box>
             <Box sx={{ minWidth: 0 }}>
-                <Typography sx={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: '1.5rem', lineHeight: 1 }}>{value}</Typography>
+                <Typography sx={{ fontFamily: 'var(--font-display)', fontWeight: 600, fontSize: '1.5rem', lineHeight: 1 }}>{value}</Typography>
                 <Typography noWrap sx={{ fontSize: '0.75rem', color: 'var(--text-secondary)', mt: 0.3 }}>{label}</Typography>
             </Box>
         </Box>
@@ -303,7 +303,7 @@ export const StudentAwardsPage: React.FC = () => {
         <Box sx={{ maxWidth: 1240, mx: 'auto' }}>
             <Box sx={{ display: 'flex', alignItems: 'flex-end', gap: 2, flexWrap: 'wrap', mb: 2.5 }}>
                 <Box sx={{ flex: 1, minWidth: 240 }}>
-                    <Typography variant="h4" sx={{ fontWeight: 800 }}>Badges & Certificates</Typography>
+                    <Typography variant="h4" sx={{ fontWeight: 600 }}>Badges & Certificates</Typography>
                     <Typography sx={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>Badges your clubs awarded you and your event certificates.</Typography>
                 </Box>
                 <TextField select size="small" label="Club" value={club} onChange={(e) => setClub(e.target.value)} sx={{ minWidth: 220 }}>
@@ -350,7 +350,7 @@ export const StudentAwardsPage: React.FC = () => {
                         <IconButton aria-label="Close" onClick={() => setOpen(null)} sx={{ position: 'absolute', top: 8, right: 8 }}><Close /></IconButton>
                         <Box sx={{ display: 'flex', justifyContent: 'center', mt: 1, mb: 0.5 }}><InteractiveBadge design={open.design} size={170} title={open.badgeName} tilt={28} /></Box>
                         <Typography sx={{ fontSize: '0.7rem', color: 'var(--text-muted)', mb: 1.5 }}>Move over the badge to tilt it · tap to spin</Typography>
-                        <Typography sx={{ fontWeight: 800, fontSize: '1.3rem' }}>{open.badgeName}</Typography>
+                        <Typography sx={{ fontWeight: 600, fontSize: '1.3rem' }}>{open.badgeName}</Typography>
                         <Typography sx={{ color: 'var(--text-secondary)', mb: 1 }}>{clubInfo(badgeKey(open)).name}{open.period ? ` · ${monthLabel(open.period)}` : ''}</Typography>
                         {open.description && <Typography sx={{ fontSize: '0.9rem', mb: 1 }}>{open.description}</Typography>}
                         <Typography sx={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>Awarded {dateStr(open.earnedAt)}{open.awardedByName ? ` by ${open.awardedByName}` : ''}</Typography>

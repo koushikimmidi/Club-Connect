@@ -26,7 +26,7 @@ export class ErrorBoundary extends React.Component<{ children: React.ReactNode }
         return (
             <Box sx={{ minHeight: '60vh', display: 'flex', alignItems: 'center', justifyContent: 'center', p: 3, textAlign: 'center' }}>
                 <Box>
-                    <Typography variant="h5" sx={{ fontWeight: 800, mb: 1 }}>
+                    <Typography variant="h5" sx={{ fontWeight: 600, mb: 1 }}>
                         {this.state.isChunkError ? 'ClubConnect was updated' : 'Something went wrong'}
                     </Typography>
                     <Typography sx={{ color: 'var(--text-muted)', mb: 3 }}>

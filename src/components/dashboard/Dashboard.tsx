@@ -30,14 +30,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { Event, UserRole, Badge, RSVPStatus, ClubRole, RSVP, Engagement, EngagementResponse, EngagementType } from '../../types';
 import { useNavigate } from 'react-router-dom';
-import { isEventCompleted, isEventStarted, toMs } from '../../utils/eventUtils';
-
-const STAT_BG: Record<string, string> = {
-    points: 'var(--sun-soft)',
-    events: 'var(--indigo-soft)',
-    badges: 'var(--coral-soft)',
-    rank: 'var(--mint-soft)',
-};
+import { isCampusEvent, isEventCompleted, isEventStarted, toMs } from '../../utils/eventUtils';
 
 const greeting = () => {
     const h = new Date().getHours();
@@ -64,19 +57,19 @@ const StatCard: React.FC<StatCardProps> = ({ icon, label, value, variant, onClic
         alignItems: { xs: 'flex-start', sm: 'center' },
         gap: { xs: 1.5, sm: 2.5 },
         height: '100%',
-        background: STAT_BG[variant],
+        minWidth: 0,
     }}>
         <StatIconBox variant={variant}>
             {icon}
         </StatIconBox>
-        <Box>
-            <Typography sx={{ fontSize: '0.78rem', color: 'var(--ink-soft)', fontWeight: 700, mb: 0.3 }}>
+        <Box sx={{ minWidth: 0 }}>
+            <Typography sx={{ fontSize: '0.82rem', color: 'var(--text-muted)', fontWeight: 500, mb: 0.4, lineHeight: 1.25 }}>
                 {label}
             </Typography>
-            <Typography sx={{ fontFamily: 'var(--font-display)', fontSize: { xs: '1.6rem', sm: '2rem' }, fontWeight: 800, color: 'var(--ink)', lineHeight: 1 }}>
+            <Typography sx={{ fontSize: { xs: '1.75rem', sm: '2.25rem' }, fontWeight: 600, color: 'var(--ink)', lineHeight: 1, letterSpacing: '-0.04em', fontVariantNumeric: 'tabular-nums' }}>
                 {value}
             </Typography>
-            {hint && <Typography sx={{ fontSize: '0.7rem', color: 'var(--ink-soft)', fontWeight: 700, mt: 0.5, textDecoration: 'underline' }}>{hint}</Typography>}
+            {hint && <Typography sx={{ fontSize: '0.74rem', color: 'var(--accent-text)', fontWeight: 500, mt: 0.6, lineHeight: 1.3 }}>{hint}{'\u00a0→'}</Typography>}
         </Box>
     </GlassCard>
 );
@@ -335,27 +328,27 @@ export const Dashboard: React.FC = () => {
                 <Grid item xs={12} lg={user?.role === UserRole.STUDENT ? 8 : 12}>
                     <Box sx={{
                         position: 'relative', overflow: 'hidden', height: '100%',
-                        background: 'var(--indigo)', color: '#fff',
-                        border: '2px solid var(--ink)', boxShadow: 'var(--pop-shadow-lg)', borderRadius: '20px',
+                        background: 'var(--bg-card)', color: 'var(--ink)', backdropFilter: 'blur(18px) saturate(140%)',
+                        border: '1px solid var(--line)', boxShadow: 'var(--shadow-card), var(--card-inset)', borderRadius: '20px',
                         p: { xs: 2.5, sm: 4 },
                     }}>
-                        <Box sx={{ position: 'absolute', width: 200, height: 200, borderRadius: '50%', background: 'var(--sun)', border: '2px solid var(--ink)', right: -50, top: -80 }} />
-                        <Box sx={{ position: 'absolute', width: 110, height: 110, borderRadius: '30px', background: 'var(--coral)', border: '2px solid var(--ink)', right: 120, bottom: -60, transform: 'rotate(20deg)', display: { xs: 'none', sm: 'block' } }} />
+                        <Box sx={{ position: 'absolute', width: 260, height: 260, borderRadius: '50%', background: 'radial-gradient(circle, var(--hero-glow-1), transparent 68%)', right: -70, top: -110, pointerEvents: 'none' }} />
+                        <Box sx={{ position: 'absolute', width: 180, height: 180, borderRadius: '50%', background: 'radial-gradient(circle, var(--hero-glow-2), transparent 70%)', right: 120, bottom: -100, pointerEvents: 'none', display: { xs: 'none', sm: 'block' } }} />
                         <Box sx={{ position: 'relative', maxWidth: 620 }}>
-                            <Box sx={{ display: 'inline-block', background: 'var(--mint)', color: 'var(--ink)', border: '2px solid var(--ink)', borderRadius: '999px', px: 1.4, py: 0.2, fontSize: '0.75rem', fontWeight: 800, mb: 1.2 }}>
+                            <Box sx={{ display: 'inline-block', background: 'var(--crimson-50)', color: 'var(--accent-text)', boxShadow: 'inset 0 0 0 1px var(--crimson-100)', borderRadius: '999px', px: 1.4, py: 0.3, fontSize: '0.78rem', fontWeight: 500, mb: 1.4 }}>
                                 {new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'short' })}
                             </Box>
-                            <Typography variant="h4" sx={{ color: '#fff !important', fontSize: { xs: '1.7rem', sm: '2.3rem' }, lineHeight: 1.1, mb: 0.8 }}>
-                                {greeting()}, {user?.profile?.firstName || 'there'}
+                            <Typography variant="h4" sx={{ color: 'var(--ink)', fontSize: { xs: '1.75rem', sm: '2.4rem' }, lineHeight: 1.1, mb: 0.8 }}>
+                                {greeting()}, <span className="font-serif-accent" style={{ color: 'var(--accent-text)' }}>{user?.profile?.firstName || 'there'}</span>
                             </Typography>
-                            <Typography sx={{ color: 'rgba(255,255,255,0.88)', fontSize: '0.98rem', mb: 2 }}>
+                            <Typography sx={{ color: 'var(--text-secondary)', fontSize: '0.98rem', mb: 2.2 }}>
                                 Here's what's happening in your clubs today.
                             </Typography>
                             <Box sx={{ display: 'flex', gap: 1.2, flexWrap: 'wrap' }}>
-                                <GradientButton onClick={() => navigate('/events')} sx={{ background: 'var(--sun)', color: 'var(--ink)', '&:hover': { background: '#ffe38a' } }}>
+                                <GradientButton onClick={() => navigate('/events')}>
                                     Browse events
                                 </GradientButton>
-                                <GradientButton onClick={() => navigate('/clubs')} sx={{ background: 'var(--bg-card)', color: 'var(--ink)', '&:hover': { background: 'var(--paper)' } }}>
+                                <GradientButton onClick={() => navigate('/clubs')} sx={{ background: 'var(--bg-card-solid)', color: 'var(--ink)', boxShadow: 'inset 0 0 0 1px var(--line-strong)', '&:hover': { background: 'var(--bg-card-solid)', boxShadow: 'inset 0 0 0 1px var(--line-strong)' } }}>
                                     Find clubs
                                 </GradientButton>
                             </Box>
@@ -425,7 +418,7 @@ export const Dashboard: React.FC = () => {
                 <Grid item xs={12} md={8}>
                     {user?.role === UserRole.STUDENT && (
                         <Box sx={{ mb: 4 }}>
-                            <Typography sx={{ fontWeight: 700, fontSize: '1.05rem', mb: 2, color: 'var(--text-main)' }}>
+                            <Typography sx={{ fontWeight: 600, fontSize: '1.05rem', mb: 2, color: 'var(--text-main)' }}>
                                 Your Registered Events
                             </Typography>
                             <GlassCard sx={{ p: 0, overflow: 'hidden' }}>
@@ -452,7 +445,7 @@ export const Dashboard: React.FC = () => {
                                                     >
                                                         <Box sx={{
                                                             width: 44, height: 44, borderRadius: '10px',
-                                                            background: 'var(--mint)', border: '2px solid var(--ink)',
+                                                            background: 'var(--mint)', border: '1px solid var(--line-strong)',
                                                             display: 'flex', alignItems: 'center', justifyContent: 'center',
                                                             flexShrink: 0,
                                                         }}>
@@ -532,7 +525,7 @@ export const Dashboard: React.FC = () => {
                     {/* Active Club Engagements */}
                     {user?.role === UserRole.STUDENT && (
                         <Box sx={{ mb: 4 }}>
-                            <Typography sx={{ fontWeight: 700, fontSize: '1.05rem', mb: 2, color: 'var(--text-main)' }}>
+                            <Typography sx={{ fontWeight: 600, fontSize: '1.05rem', mb: 2, color: 'var(--text-main)' }}>
                                 Active Club Engagements
                             </Typography>
                             <GlassCard sx={{ p: 0, overflow: 'hidden' }}>
@@ -571,7 +564,7 @@ export const Dashboard: React.FC = () => {
                                                         <Box sx={{ display: 'flex', gap: 2, alignItems: 'flex-start', mb: 2 }}>
                                                             <Box sx={{
                                                                 width: 40, height: 40, borderRadius: '8px',
-                                                                background: 'var(--sun)', border: '2px solid var(--ink)',
+                                                                background: 'var(--sun)', border: '1px solid var(--line-strong)',
                                                                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                                                                 flexShrink: 0, color: 'var(--accent-gold)'
                                                             }}>
@@ -579,7 +572,7 @@ export const Dashboard: React.FC = () => {
                                                             </Box>
                                                             <Box sx={{ flex: 1 }}>
                                                                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap', mb: 0.5 }}>
-                                                                    <Typography sx={{ fontWeight: 700, fontSize: '0.95rem', color: 'var(--text-main)' }}>
+                                                                    <Typography sx={{ fontWeight: 600, fontSize: '0.95rem', color: 'var(--text-main)' }}>
                                                                         {eng.title}
                                                                     </Typography>
                                                                     <Chip 
@@ -592,7 +585,7 @@ export const Dashboard: React.FC = () => {
                                                                     <Chip 
                                                                         label={eng.clubName || 'Club Announcement'} 
                                                                         size="small" 
-                                                                        sx={{ bgcolor: 'rgba(91,63,255,0.06)', color: 'var(--primary)', fontWeight: 600, fontSize: '0.68rem', height: 20 }} 
+                                                                        sx={{ bgcolor: 'rgba(163, 19, 63,0.06)', color: 'var(--accent-text)', fontWeight: 600, fontSize: '0.68rem', height: 20 }} 
                                                                     />
                                                                 </Box>
                                                                 <Typography sx={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
@@ -613,7 +606,7 @@ export const Dashboard: React.FC = () => {
                                                         <Box sx={{ pl: 7 }}>
                                                             {hasResponded ? (
                                                                 <Box sx={{ p: 2, borderRadius: 2, bgcolor: 'rgba(16,185,129,0.04)', border: '1px solid rgba(16,185,129,0.1)' }}>
-                                                                    <Typography sx={{ fontSize: '0.82rem', color: '#10b981', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 0.5, mb: 1.5 }}>
+                                                                    <Typography sx={{ fontSize: '0.82rem', color: '#2F7A52', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 0.5, mb: 1.5 }}>
                                                                         ✓ You responded to this activity
                                                                     </Typography>
 
@@ -652,7 +645,7 @@ export const Dashboard: React.FC = () => {
                                                                 </Box>
                                                             ) : isExpired ? (
                                                                 <Box sx={{ p: 2, borderRadius: 2, bgcolor: 'rgba(239,68,68,0.04)', border: '1px solid rgba(239,68,68,0.1)' }}>
-                                                                    <Typography sx={{ fontSize: '0.82rem', color: '#ef4444', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 0.5, mb: isPoll ? 1.5 : 0 }}>
+                                                                    <Typography sx={{ fontSize: '0.82rem', color: '#B42318', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 0.5, mb: isPoll ? 1.5 : 0 }}>
                                                                         ✕ The deadline for this activity has passed. Responses are no longer accepted.
                                                                     </Typography>
                                                                     {isPoll && eng.options ? (
@@ -780,7 +773,7 @@ export const Dashboard: React.FC = () => {
                         </Box>
                     )}
 
-                    <Typography sx={{ fontWeight: 700, fontSize: '1.05rem', mb: 2, color: 'var(--text-main)' }}>
+                    <Typography sx={{ fontWeight: 600, fontSize: '1.05rem', mb: 2, color: 'var(--text-main)' }}>
                         Upcoming Events
                     </Typography>
                     <GlassCard sx={{ p: 0, overflow: 'hidden' }}>
@@ -791,7 +784,8 @@ export const Dashboard: React.FC = () => {
                         ) : events.length > 0 ? (
                             <Box>
                                 {events.map((event, idx) => {
-                                    const hasJoined = myJoinedClubs.includes(event.clubId);
+                                    const campus = isCampusEvent(event);
+                                    const hasJoined = campus || myJoinedClubs.includes(event.clubId);
                                     const rsvpStatus = registeredEvents[event.eventId];
                                     const isRegistered = rsvpStatus === RSVPStatus.CONFIRMED || rsvpStatus === RSVPStatus.WAITLISTED;
                                     const isStudent = user?.role === UserRole.STUDENT;
@@ -811,11 +805,11 @@ export const Dashboard: React.FC = () => {
                                             >
                                                 <Box sx={{
                                                     width: 44, height: 44, borderRadius: '10px',
-                                                    background: 'var(--indigo-soft)', border: '2px solid var(--ink)',
+                                                    background: 'var(--indigo-soft)', border: '1px solid var(--line-strong)',
                                                     display: 'flex', alignItems: 'center', justifyContent: 'center',
                                                     flexShrink: 0,
                                                 }}>
-                                                    <EventIcon sx={{ color: 'var(--primary)', fontSize: '1.2rem' }} />
+                                                    <EventIcon sx={{ color: 'var(--accent-text)', fontSize: '1.2rem' }} />
                                                 </Box>
                                                 <Box sx={{ flex: 1 }}>
                                                     <Typography sx={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--text-main)' }}>
@@ -834,9 +828,9 @@ export const Dashboard: React.FC = () => {
                                                             {hasJoined ? (
                                                                 <>
                                                                     <Chip 
-                                                                        label="Joined Club" 
+                                                                        label={campus ? 'Open to all' : 'Joined Club'} 
                                                                         size="small" 
-                                                                        sx={{ bgcolor: 'var(--mint)', color: 'var(--ink)', border: '1.5px solid var(--ink)', fontWeight: 700, fontSize: '0.72rem' }} 
+                                                                        sx={{ bgcolor: 'var(--mint)', color: 'var(--ink)', border: '1px solid var(--line-strong)', fontWeight: 600, fontSize: '0.72rem' }} 
                                                                     />
                                                                     {isRegistered ? (
                                                                         <Chip 
@@ -851,7 +845,7 @@ export const Dashboard: React.FC = () => {
                                                                             size="small" 
                                                                             onClick={() => handleRegisterEvent(event)}
                                                                             disabled={actionLoadingMap[event.eventId]}
-                                                                            sx={{ textTransform: 'none', fontWeight: 600, fontSize: '0.75rem', color: 'var(--primary)' }}
+                                                                            sx={{ textTransform: 'none', fontWeight: 600, fontSize: '0.75rem', color: 'var(--accent-text)' }}
                                                                         >
                                                                             {actionLoadingMap[event.eventId] ? 'Registering...' : 'Register for Event'}
                                                                         </Button>
@@ -922,11 +916,11 @@ export const Dashboard: React.FC = () => {
                                 {/* Calendar Illustration */}
                                 <Box sx={{
                                     width: 90, height: 90, borderRadius: '50%',
-                                    background: 'var(--sun)', border: '2px solid var(--ink)',
+                                    background: 'var(--sun)', border: '1px solid var(--line-strong)',
                                     display: 'flex', alignItems: 'center', justifyContent: 'center',
                                     mb: 2.5,
                                 }}>
-                                    <CalendarIcon sx={{ fontSize: '2.5rem', color: 'var(--primary)' }} />
+                                    <CalendarIcon sx={{ fontSize: '2.5rem', color: 'var(--accent-text)' }} />
                                 </Box>
                                 <Typography sx={{ fontWeight: 600, color: 'var(--text-secondary)', mb: 0.5, fontSize: '0.95rem' }}>
                                     No upcoming events found.
@@ -941,7 +935,7 @@ export const Dashboard: React.FC = () => {
 
                 {/* Recent Achievements */}
                 <Grid item xs={12} md={4}>
-                    <Typography sx={{ fontWeight: 700, fontSize: '1.05rem', mb: 2, color: 'var(--text-main)' }}>
+                    <Typography sx={{ fontWeight: 600, fontSize: '1.05rem', mb: 2, color: 'var(--text-main)' }}>
                         Recent Achievements
                     </Typography>
                     <GlassCard>
@@ -954,7 +948,7 @@ export const Dashboard: React.FC = () => {
                                     {/* Badge Icon Circle */}
                                     <Box sx={{
                                         width: 80, height: 80, borderRadius: '50%',
-                                        background: 'var(--coral)', border: '2px solid var(--ink)',
+                                        background: 'var(--coral)', border: '1px solid var(--line-strong)',
                                         display: 'flex', alignItems: 'center', justifyContent: 'center',
                                         mb: 2,
                                         boxShadow: 'var(--pop-shadow)',
@@ -965,7 +959,7 @@ export const Dashboard: React.FC = () => {
                                             <BadgeIcon sx={{ color: 'white', fontSize: '2.2rem' }} />
                                         )}
                                     </Box>
-                                    <Typography sx={{ fontWeight: 700, fontSize: '1rem', color: 'var(--text-main)', mb: 0.5 }}>
+                                    <Typography sx={{ fontWeight: 600, fontSize: '1rem', color: 'var(--text-main)', mb: 0.5 }}>
                                         {recentBadge.name}
                                     </Typography>
                                     <Typography sx={{ fontSize: '0.82rem', color: 'var(--text-muted)', mb: 2.5, px: 2 }}>
@@ -977,7 +971,7 @@ export const Dashboard: React.FC = () => {
                                     {/* Trophy Circle */}
                                     <Box sx={{
                                         width: 80, height: 80, borderRadius: '50%',
-                                        background: 'var(--sun)', border: '2px solid var(--ink)',
+                                        background: 'var(--sun)', border: '1px solid var(--line-strong)',
                                         display: 'flex', alignItems: 'center', justifyContent: 'center',
                                         mb: 2.5,
                                         boxShadow: 'var(--pop-shadow)',
@@ -998,12 +992,12 @@ export const Dashboard: React.FC = () => {
 
                     {/* Quick Links */}
                     <GlassCard sx={{ mt: 2.5 }}>
-                        <Typography sx={{ fontWeight: 700, fontSize: '0.88rem', mb: 2, color: 'var(--text-main)' }}>
+                        <Typography sx={{ fontWeight: 600, fontSize: '0.88rem', mb: 2, color: 'var(--text-main)' }}>
                             Quick Actions
                         </Typography>
                         {[
                             { label: 'Browse Events', color: 'var(--stat-events)', path: '/events' },
-                            { label: 'Join a Club', color: 'var(--primary)', path: '/clubs' },
+                            { label: 'Join a Club', color: 'var(--accent-text)', path: '/clubs' },
                             { label: 'Notifications', color: 'var(--stat-badges)', path: '/notifications' },
                         ].map((item) => (
                             <Box

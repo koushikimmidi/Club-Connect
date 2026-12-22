@@ -38,14 +38,14 @@ export const ClubManagement: React.FC = () => {
         <Box>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
                 <Box>
-                    <Typography variant="h5" sx={{ fontWeight: 700 }}>Club Management</Typography>
+                    <Typography variant="h5" sx={{ fontWeight: 600 }}>Club Management</Typography>
                     <Typography variant="body2" sx={{ color: 'var(--text-muted)', mt: 0.3 }}>
                         View and manage all registered university clubs
                     </Typography>
                 </Box>
                 <Box sx={{ display: 'flex', gap: 1.5 }}>
                     <Tooltip title="Refresh">
-                        <IconButton onClick={fetchClubs} sx={{ color: 'var(--primary)' }}>
+                        <IconButton onClick={fetchClubs} sx={{ color: 'var(--accent-text)' }}>
                             <Refresh />
                         </IconButton>
                     </Tooltip>
@@ -68,10 +68,10 @@ export const ClubManagement: React.FC = () => {
                     <TableContainer>
                         <Table>
                             <TableHead>
-                                <TableRow sx={{ background: 'rgba(91,63,255,0.04)' }}>
+                                <TableRow sx={{ background: 'rgba(163, 19, 63,0.04)' }}>
                                     {['Club', 'Category', 'Members', 'Officers', 'Created', 'Actions'].map(h => (
                                         <TableCell key={h} sx={{
-                                            fontWeight: 700, fontSize: '0.76rem', color: 'var(--text-muted)',
+                                            fontWeight: 600, fontSize: '0.76rem', color: 'var(--text-muted)',
                                             textTransform: 'uppercase', letterSpacing: '0.5px',
                                             borderBottom: '2px solid var(--border-light)', py: 1.5,
                                         }}>
@@ -84,11 +84,11 @@ export const ClubManagement: React.FC = () => {
                                 {clubs.map(club => (
                                     <TableRow
                                         key={club.clubId}
-                                        sx={{ '&:hover': { background: 'rgba(91,63,255,0.03)' }, transition: 'background 0.15s' }}
+                                        sx={{ '&:hover': { background: 'rgba(163, 19, 63,0.03)' }, transition: 'background 0.15s' }}
                                     >
                                         <TableCell>
                                             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                                                <Avatar sx={{ bgcolor: 'rgba(91,63,255,0.10)', color: 'var(--primary)', fontWeight: 700, width: 36, height: 36 }}>
+                                                <Avatar sx={{ bgcolor: 'rgba(163, 19, 63,0.10)', color: 'var(--accent-text)', fontWeight: 600, width: 36, height: 36 }}>
                                                     {club.name[0]}
                                                 </Avatar>
                                                 <Box>

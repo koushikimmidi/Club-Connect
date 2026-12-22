@@ -86,8 +86,8 @@ export const CertificateTemplateEditor: React.FC = () => {
 
     return (
         <Box>
-            <Typography variant="h5" sx={{ fontWeight: 700, mb: 0.5, display: 'flex', alignItems: 'center', gap: 1 }}>
-                <CardMembership sx={{ color: 'var(--primary)' }} /> Certificates
+            <Typography variant="h5" sx={{ fontWeight: 600, mb: 0.5, display: 'flex', alignItems: 'center', gap: 1 }}>
+                <CardMembership sx={{ color: 'var(--accent-text)' }} /> Certificates
             </Typography>
             <Typography variant="body2" sx={{ color: 'var(--text-muted)', mb: 3 }}>
                 Students who check in to an event get a certificate automatically the night after it ends (with an email link).
@@ -149,9 +149,9 @@ export const CertificateTemplateEditor: React.FC = () => {
                 <Grid item xs={12} md={5}>
                     <GlassCard sx={{ p: 3, borderTop: `6px solid ${t.accentColor || '#6b0f1a'}` }}>
                         <Typography sx={{ fontSize: '0.75rem', color: 'var(--text-muted)', letterSpacing: 1 }}>{(t.institutionName || '').toUpperCase()}</Typography>
-                        <Typography variant="h6" sx={{ fontWeight: 800, color: t.accentColor, mt: 1 }}>{t.title}</Typography>
+                        <Typography variant="h6" sx={{ fontWeight: 600, color: t.accentColor, mt: 1 }}>{t.title}</Typography>
                         <Typography sx={{ fontSize: '0.8rem', color: 'var(--text-muted)', mt: 2 }}>This certificate is presented to</Typography>
-                        <Typography variant="h6" sx={{ fontWeight: 800 }}>{SAMPLE.studentName}</Typography>
+                        <Typography variant="h6" sx={{ fontWeight: 600 }}>{SAMPLE.studentName}</Typography>
                         <Typography sx={{ fontSize: '0.88rem', mt: 1.5 }}>{fillBody(t, SAMPLE as any)}</Typography>
                         <Typography sx={{ fontSize: '0.8rem', mt: 3, textAlign: 'right' }}>
                             <strong>{t.signatoryName || '—'}</strong><br />{t.signatoryTitle}

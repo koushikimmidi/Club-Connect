@@ -111,6 +111,13 @@ export class RegistrationService {
     const event = { eventId, ...eventSnap.data() } as Event;
     if (isRegistrationClosed(event)) throw new RegistrationError('Registrations are closed for this event.');
 
+    // Only student accounts register; club managers and admins run events instead.
+    const person = await getDoc(doc(db, 'users', studentId));
+    const role = person.exists() ? (person.data().role as string | undefined) : undefined;
+    if (role && role !== 'STUDENT') {
+      throw new RegistrationError("Club managers and admins don't register for events.");
+    }
+
     if (event.clubId && event.clubId !== 'unassigned') {
       const club = await getDoc(doc(db, 'clubs', event.clubId));
       const memberIds: string[] = (club.data()?.memberIds as string[]) || [];

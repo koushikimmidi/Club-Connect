@@ -150,12 +150,12 @@ export async function uploadImage(
   return uploadToCloudinary(compressed, folder, 'image');
 }
 
-/** Upload a document (PDF, DOCX, etc.). */
-export async function uploadDocument(file: File, folder: string): Promise<UploadResult> {
+/** Upload a document (PDF, DOCX, etc.). `keepOriginal` stores photos and scans untouched instead of shrinking them. */
+export async function uploadDocument(file: File, folder: string, options: { keepOriginal?: boolean } = {}): Promise<UploadResult> {
   if (file.size > MAX_DOCUMENT_BYTES) {
     throw new UploadError('File is too large (max 100 MB).');
   }
-  if (file.type.startsWith('image/')) return uploadImage(file, folder);
+  if (file.type.startsWith('image/') && !options.keepOriginal) return uploadImage(file, folder);
   if (file.size <= CLOUDINARY_FILE_LIMIT) return uploadToCloudinary(file, folder, 'raw', file.name);
   return uploadInParts(file, folder);
 }

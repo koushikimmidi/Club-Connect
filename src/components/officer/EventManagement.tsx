@@ -15,6 +15,7 @@ import { GlassCard, Badge, GradientButton } from '../shared/DesignSystem';
 import { useAuth } from '../../context/AuthContext';
 import { clubRepository } from '../../repositories/clubRepository';
 import { eventRepository } from '../../repositories/eventRepository';
+import { catalogService } from '../../services/catalogService';
 import { Event, EventType } from '../../types';
 import { collection, query, where, onSnapshot } from 'firebase/firestore';
 import { db } from '../../services/firebase';
@@ -139,6 +140,7 @@ export const EventManagement: React.FC = () => {
         setDeleting(true);
         try {
             await eventRepository.deleteEvent(deleteTarget.eventId);
+            catalogService.refreshShared().catch(() => undefined);
             setDeleteTarget(null);
             showAlert('success', `"${deleteTarget.name}" deleted.`);
             await fetchData();
@@ -157,7 +159,7 @@ export const EventManagement: React.FC = () => {
             {/* Header */}
             <Box sx={{ mb: 4, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>
                 <Box>
-                    <Typography variant="h4" sx={{ fontWeight: 800, mb: 0.5 }}>Event Management</Typography>
+                    <Typography variant="h4" sx={{ fontWeight: 600, mb: 0.5 }}>Event Management</Typography>
                     <Typography variant="body2" sx={{ color: 'var(--text-muted)' }}>
                         Schedule and manage events for <strong>{activeClub?.name ?? '—'}</strong>
                     </Typography>
@@ -201,11 +203,11 @@ export const EventManagement: React.FC = () => {
                         const upcoming = isUpcoming(event);
                         
                         // Pick gradient colors based on event type
-                        let bannerGradient = 'linear-gradient(135deg, #5b3fff 0%, #7c66ff 100%)';
-                        if (event.type === EventType.WORKSHOP) bannerGradient = 'linear-gradient(135deg, #0d9488 0%, #14b8a6 100%)';
-                        else if (event.type === EventType.SEMINAR) bannerGradient = 'linear-gradient(135deg, #4f46e5 0%, #6366f1 100%)';
-                        else if (event.type === EventType.COMPETITION) bannerGradient = 'linear-gradient(135deg, #b45309 0%, #f59e0b 100%)';
-                        else if (event.type === EventType.SOCIAL_GATHERING) bannerGradient = 'linear-gradient(135deg, #db2777 0%, #ec4899 100%)';
+                        let bannerGradient = 'linear-gradient(135deg, #A3133F 0%, #BC2A52 100%)';
+                        if (event.type === EventType.WORKSHOP) bannerGradient = 'linear-gradient(135deg, #2F7A52 0%, #3E8F64 100%)';
+                        else if (event.type === EventType.SEMINAR) bannerGradient = 'linear-gradient(135deg, #A3133F 0%, #A3133F 100%)';
+                        else if (event.type === EventType.COMPETITION) bannerGradient = 'linear-gradient(135deg, #9A6A0E 0%, #B07A12 100%)';
+                        else if (event.type === EventType.SOCIAL_GATHERING) bannerGradient = 'linear-gradient(135deg, #BC2A52 0%, #D5587A 100%)';
                         else if (event.type === EventType.MEETING) bannerGradient = 'linear-gradient(135deg, var(--text-secondary) 0%, var(--text-muted) 100%)';
 
                         const formattedDate = event.startTime?.toDate 
@@ -238,7 +240,7 @@ export const EventManagement: React.FC = () => {
                                         alignItems: 'flex-start', 
                                         justifyContent: 'space-between' 
                                     }}>
-                                        <Badge color="primary" sx={{ bgcolor: 'rgba(255,255,255,0.2)', color: 'white', fontWeight: 800 }}>
+                                        <Badge color="primary" sx={{ bgcolor: 'rgba(255,255,255,0.2)', color: 'white', fontWeight: 600 }}>
                                             {event.type.replace('_', ' ')}
                                         </Badge>
                                         <Chip 
@@ -247,7 +249,7 @@ export const EventManagement: React.FC = () => {
                                             sx={{ 
                                                 bgcolor: upcoming ? '#4CAF50' : '#718096', 
                                                 color: 'white', 
-                                                fontWeight: 800,
+                                                fontWeight: 600,
                                                 fontSize: '0.65rem',
                                                 height: 20
                                             }} 
@@ -256,19 +258,19 @@ export const EventManagement: React.FC = () => {
 
                                     {/* Event Details */}
                                     <Box sx={{ p: 2.5, flexGrow: 1, display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-                                        <Typography variant="h6" sx={{ fontWeight: 800, fontSize: '1.05rem', color: 'var(--text-main)', lineHeight: 1.3 }}>
+                                        <Typography variant="h6" sx={{ fontWeight: 600, fontSize: '1.05rem', color: 'var(--text-main)', lineHeight: 1.3 }}>
                                             {event.name}
                                         </Typography>
 
                                         <Stack spacing={1}>
                                             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, color: 'var(--text-secondary)' }}>
-                                                <CalendarToday sx={{ fontSize: '1rem', color: 'var(--primary)' }} />
+                                                <CalendarToday sx={{ fontSize: '1rem', color: 'var(--accent-text)' }} />
                                                 <Typography variant="body2" sx={{ fontSize: '0.8rem', fontWeight: 500 }}>
                                                     {formattedDate}
                                                 </Typography>
                                             </Box>
                                             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, color: 'var(--text-secondary)' }}>
-                                                <LocationOn sx={{ fontSize: '1rem', color: 'var(--primary)' }} />
+                                                <LocationOn sx={{ fontSize: '1rem', color: 'var(--accent-text)' }} />
                                                 <Typography variant="body2" sx={{ fontSize: '0.8rem', fontWeight: 500 }}>
                                                     {venueLabel(event, 'Online / TBA', { staff: true })}
                                                 </Typography>
@@ -282,7 +284,7 @@ export const EventManagement: React.FC = () => {
                                                     <People sx={{ fontSize: '0.9rem' }} />
                                                     <Typography variant="caption" sx={{ fontWeight: 600 }}>Capacity</Typography>
                                                 </Box>
-                                                <Typography variant="caption" sx={{ fontWeight: 700, color: 'var(--text-main)' }}>
+                                                <Typography variant="caption" sx={{ fontWeight: 600, color: 'var(--text-main)' }}>
                                                     {event.registeredCount || 0} / {event.capacity || 50} ({fillPercent}%)
                                                 </Typography>
                                             </Box>
@@ -304,7 +306,7 @@ export const EventManagement: React.FC = () => {
                                                 variant="contained"
                                                 startIcon={<People />}
                                                 onClick={() => setRegsEvent(event)}
-                                                sx={{ mt: 1.5, textTransform: 'none', fontWeight: 800, whiteSpace: 'nowrap' }}
+                                                sx={{ mt: 1.5, textTransform: 'none', fontWeight: 600, whiteSpace: 'nowrap' }}
                                             >
                                                 View registered students
                                             </Button>
@@ -329,7 +331,7 @@ export const EventManagement: React.FC = () => {
                                                 textTransform: 'none', 
                                                 borderRadius: '6px', 
                                                 fontSize: '0.75rem',
-                                                fontWeight: 700,
+                                                fontWeight: 600,
                                                 borderColor: 'var(--accent-gold)',
                                                 color: 'var(--accent-gold)',
                                                 '&:hover': {
@@ -345,7 +347,7 @@ export const EventManagement: React.FC = () => {
                                             <IconButton 
                                                 size="small" 
                                                 onClick={() => openEdit(event)} 
-                                                sx={{ color: 'var(--primary)', bgcolor: 'rgba(30,60,114,0.05)', '&:hover': { bgcolor: 'rgba(30,60,114,0.1)' } }} 
+                                                sx={{ color: 'var(--accent-text)', bgcolor: 'rgba(30,60,114,0.05)', '&:hover': { bgcolor: 'rgba(30,60,114,0.1)' } }} 
                                                 title="Edit Event"
                                             >
                                                 <Edit fontSize="small" />
@@ -353,7 +355,7 @@ export const EventManagement: React.FC = () => {
                                             <IconButton 
                                                 size="small" 
                                                 onClick={() => setDeleteTarget(event)} 
-                                                sx={{ color: '#ef4444', bgcolor: 'rgba(239,68,68,0.05)', '&:hover': { bgcolor: 'rgba(239,68,68,0.1)' } }} 
+                                                sx={{ color: '#B42318', bgcolor: 'rgba(239,68,68,0.05)', '&:hover': { bgcolor: 'rgba(239,68,68,0.1)' } }} 
                                                 title="Delete Event"
                                             >
                                                 <Delete fontSize="small" />
@@ -383,7 +385,7 @@ export const EventManagement: React.FC = () => {
                 onClose={() => setDeleteTarget(null)}
                 PaperProps={{ sx: { background: 'var(--bg-main)', border: '1px solid var(--border-glass)', borderRadius: 4, color: 'var(--text-main)', minWidth: 340 } }}
             >
-                <DialogTitle sx={{ fontWeight: 800 }}>Delete Event?</DialogTitle>
+                <DialogTitle sx={{ fontWeight: 600 }}>Delete Event?</DialogTitle>
                 <DialogContent>
                     <Typography sx={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
                         Are you sure you want to permanently delete <strong>"{deleteTarget?.name}"</strong>?
@@ -396,7 +398,7 @@ export const EventManagement: React.FC = () => {
                         variant="contained"
                         onClick={handleDeleteConfirm}
                         disabled={deleting}
-                        sx={{ bgcolor: '#dc2626', '&:hover': { bgcolor: '#b91c1c' }, textTransform: 'none', fontWeight: 600, borderRadius: '8px' }}
+                        sx={{ bgcolor: '#B42318', '&:hover': { bgcolor: '#B42318' }, textTransform: 'none', fontWeight: 600, borderRadius: '8px' }}
                     >
                         {deleting ? <CircularProgress size={16} color="inherit" sx={{ mr: 1 }} /> : null}
                         Delete

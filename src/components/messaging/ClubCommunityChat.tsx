@@ -27,7 +27,7 @@ const dayLabel = (d: Date) => {
     return d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
 };
 const fmtSize = (b: number) => (!b ? '' : b > 1024 * 1024 ? `${(b / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
-const PALETTE = ['#5b3fff', '#ff6b5c', '#1fa89f', '#f5a524', '#e5484d', '#7c66ff'];
+const PALETTE = ['#A3133F', '#E891A8', '#2F7A52', '#B07A12', '#B42318', '#BC2A52'];
 const colorFor = (id: string) => PALETTE[[...id].reduce((a, c) => a + c.charCodeAt(0), 0) % PALETTE.length];
 
 /** Renders a photo / video / document attached to a message. */
@@ -47,7 +47,7 @@ const AttachmentView: React.FC<{ a: ChatAttachment; mine: boolean; onOpenImage: 
                 background: mine ? 'rgba(255,255,255,0.15)' : 'var(--paper)', border: mine ? '1px solid rgba(255,255,255,0.3)' : '1px solid var(--border-light)' }}>
             <Description sx={{ fontSize: 32, color: mine ? '#fff' : 'var(--indigo)' }} />
             <Box sx={{ minWidth: 0, flex: 1 }}>
-                <Typography noWrap sx={{ fontWeight: 700, fontSize: '0.85rem' }}>{a.name || 'Document'}</Typography>
+                <Typography noWrap sx={{ fontWeight: 600, fontSize: '0.85rem' }}>{a.name || 'Document'}</Typography>
                 <Typography sx={{ fontSize: '0.7rem', opacity: 0.75 }}>{fmtSize(a.size)} · Tap to open</Typography>
             </Box>
             <OpenInNew sx={{ fontSize: 16, opacity: 0.7 }} />
@@ -194,10 +194,10 @@ export const ClubCommunityChat: React.FC<{ user: User; clubs: Club[] }> = ({ use
 
     if (clubs.length === 0) {
         return (
-            <Box sx={{ flex: 1, display: 'grid', placeItems: 'center', background: 'var(--bg-card)', border: '2px solid var(--ink)', borderRadius: '18px', boxShadow: 'var(--pop-shadow)', p: 4, textAlign: 'center' }}>
+            <Box sx={{ flex: 1, display: 'grid', placeItems: 'center', background: 'var(--bg-card)', border: '1px solid var(--line-strong)', borderRadius: '18px', boxShadow: 'var(--pop-shadow)', p: 4, textAlign: 'center' }}>
                 <Box>
                     <Groups sx={{ fontSize: 48, color: 'var(--text-dim)' }} />
-                    <Typography sx={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: '1.3rem', mt: 1 }}>Join a club to start chatting</Typography>
+                    <Typography sx={{ fontFamily: 'var(--font-display)', fontWeight: 600, fontSize: '1.3rem', mt: 1 }}>Join a club to start chatting</Typography>
                     <Typography sx={{ color: 'var(--text-muted)', mb: 2 }}>Each club has its own community chat for its members.</Typography>
                     <Button variant="contained" onClick={() => navigate('/clubs')}>Find clubs</Button>
                 </Box>
@@ -219,7 +219,7 @@ export const ClubCommunityChat: React.FC<{ user: User; clubs: Club[] }> = ({ use
                     const meToo = m.reactions?.[uid] === e;
                     return (
                         <Box key={e} component="button" type="button" onClick={() => react(m, e)} aria-label={`${e} ${n}${meToo ? ', you reacted' : ''}`}
-                            sx={{ border: '1.5px solid var(--ink)', background: meToo ? 'var(--indigo-soft)' : 'var(--bg-card)', color: 'var(--ink)', borderRadius: '999px', px: 0.8, py: 0, fontSize: '0.78rem', cursor: 'pointer', lineHeight: 1.6 }}>
+                            sx={{ border: '1px solid var(--line-strong)', background: meToo ? 'var(--indigo-soft)' : 'var(--bg-card)', color: 'var(--ink)', borderRadius: '999px', px: 0.8, py: 0, fontSize: '0.78rem', cursor: 'pointer', lineHeight: 1.6 }}>
                             {e}{n > 1 ? ` ${n}` : ''}
                         </Box>
                     );
@@ -239,16 +239,16 @@ export const ClubCommunityChat: React.FC<{ user: User; clubs: Club[] }> = ({ use
     const replyQuote = (m: ClubChatMessage, mine: boolean) => m.replyTo && (
         <Box onClick={() => jumpTo(m.replyTo!.id)} role="button" tabIndex={0}
             sx={{ cursor: 'pointer', mb: 0.6, px: 1, py: 0.5, borderRadius: '8px', borderLeft: `4px solid ${mine ? '#fff' : 'var(--indigo)'}`, background: mine ? 'rgba(255,255,255,0.15)' : 'var(--paper)' }}>
-            <Typography sx={{ fontSize: '0.72rem', fontWeight: 800 }}>{m.replyTo.senderName}</Typography>
+            <Typography sx={{ fontSize: '0.72rem', fontWeight: 600 }}>{m.replyTo.senderName}</Typography>
             <Typography noWrap sx={{ fontSize: '0.78rem', opacity: 0.85 }}>{m.replyTo.text}</Typography>
         </Box>
     );
 
     return (
-        <Box sx={{ flex: 1, minHeight: 0, display: 'flex', background: 'var(--bg-card)', border: '2px solid var(--ink)', borderRadius: '18px', boxShadow: 'var(--pop-shadow)', overflow: 'hidden' }}>
+        <Box sx={{ flex: 1, minHeight: 0, display: 'flex', background: 'var(--bg-card)', border: '1px solid var(--line-strong)', borderRadius: '18px', boxShadow: 'var(--pop-shadow)', overflow: 'hidden' }}>
             {showList && (
-                <Box sx={{ width: { xs: '100%', md: 280 }, flexShrink: 0, borderRight: { md: '2px solid var(--ink)' }, display: 'flex', flexDirection: 'column', background: 'var(--paper)' }}>
-                    <Typography sx={{ px: 2, pt: 2, pb: 1, fontSize: '0.72rem', fontWeight: 800, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--text-muted)' }}>
+                <Box sx={{ width: { xs: '100%', md: 280 }, flexShrink: 0, borderRight: { md: '1px solid var(--line-strong)' }, display: 'flex', flexDirection: 'column', background: 'var(--paper)' }}>
+                    <Typography sx={{ px: 2, pt: 2, pb: 1, fontSize: '0.72rem', fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--text-muted)' }}>
                         Your clubs
                     </Typography>
                     <Box sx={{ overflowY: 'auto', flex: 1, px: 1, pb: 1 }}>
@@ -259,15 +259,15 @@ export const ClubCommunityChat: React.FC<{ user: User; clubs: Club[] }> = ({ use
                                     onKeyDown={(e) => { if (e.key === 'Enter') setActiveId(c.clubId); }}
                                     sx={{
                                         display: 'flex', alignItems: 'center', gap: 1.2, p: 1.2, mb: 0.6, borderRadius: '12px', cursor: 'pointer',
-                                        border: sel ? '2px solid var(--ink)' : '2px solid transparent',
+                                        border: sel ? '1px solid var(--line-strong)' : '2px solid transparent',
                                         background: sel ? 'var(--sun)' : 'transparent',
                                         '&:hover': { background: sel ? 'var(--sun)' : 'var(--sun-soft)' },
                                     }}>
-                                    <Avatar sx={{ width: 36, height: 36, bgcolor: colorFor(c.clubId), color: '#fff', fontWeight: 800, border: '2px solid var(--ink)', fontSize: '0.9rem' }}>
+                                    <Avatar sx={{ width: 36, height: 36, bgcolor: colorFor(c.clubId), color: '#fff', fontWeight: 600, border: '1px solid var(--line-strong)', fontSize: '0.9rem' }}>
                                         {c.name?.[0] || '?'}
                                     </Avatar>
                                     <Box sx={{ minWidth: 0 }}>
-                                        <Typography noWrap sx={{ fontWeight: 800, fontSize: '0.9rem' }}>{c.name}</Typography>
+                                        <Typography noWrap sx={{ fontWeight: 600, fontSize: '0.9rem' }}>{c.name}</Typography>
                                         <Typography noWrap sx={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>{(c.memberIds || []).length} members · {c.category}</Typography>
                                     </Box>
                                 </Box>
@@ -281,11 +281,11 @@ export const ClubCommunityChat: React.FC<{ user: User; clubs: Club[] }> = ({ use
                 <Box sx={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
                     {active ? (
                         <>
-                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.2, px: 2, py: 1.4, borderBottom: '2px solid var(--ink)' }}>
+                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.2, px: 2, py: 1.4, borderBottom: '1px solid var(--line-strong)' }}>
                                 {isMobile && <IconButton aria-label="Back to clubs" onClick={() => setActiveId(null)} size="small"><ArrowBack /></IconButton>}
-                                <Avatar sx={{ width: 36, height: 36, bgcolor: colorFor(active.clubId), color: '#fff', fontWeight: 800, border: '2px solid var(--ink)' }}>{active.name?.[0]}</Avatar>
+                                <Avatar sx={{ width: 36, height: 36, bgcolor: colorFor(active.clubId), color: '#fff', fontWeight: 600, border: '1px solid var(--line-strong)' }}>{active.name?.[0]}</Avatar>
                                 <Box sx={{ minWidth: 0, flex: 1 }}>
-                                    <Typography noWrap sx={{ fontWeight: 800 }}>{active.name}</Typography>
+                                    <Typography noWrap sx={{ fontWeight: 600 }}>{active.name}</Typography>
                                     <Typography noWrap sx={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Community chat · {(active.memberIds || []).length} members</Typography>
                                 </Box>
                                 <Tooltip title="Media, links and docs">
@@ -296,11 +296,11 @@ export const ClubCommunityChat: React.FC<{ user: User; clubs: Club[] }> = ({ use
                             </Box>
 
                             {currentPin && (
-                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, px: 2, py: 0.8, borderBottom: '2px solid var(--ink)', background: 'var(--sun-soft)' }}>
+                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, px: 2, py: 0.8, borderBottom: '1px solid var(--line-strong)', background: 'var(--sun-soft)' }}>
                                     <PushPin sx={{ fontSize: 18, transform: 'rotate(30deg)' }} />
                                     <Box role="button" tabIndex={0} sx={{ flex: 1, minWidth: 0, cursor: 'pointer' }}
                                         onClick={() => { jumpTo(currentPin.id); if (pinned.length > 1) setPinIdx((i) => i + 1); }}>
-                                        <Typography sx={{ fontSize: '0.7rem', fontWeight: 800, color: 'var(--text-secondary)' }}>
+                                        <Typography sx={{ fontSize: '0.7rem', fontWeight: 600, color: 'var(--text-secondary)' }}>
                                             Pinned{pinned.length > 1 ? ` · ${(pinIdx % pinned.length) + 1} of ${pinned.length} (tap for next)` : ''}
                                         </Typography>
                                         <Typography noWrap sx={{ fontSize: '0.84rem' }}><b>{currentPin.senderName}:</b> {previewOf(currentPin)}</Typography>
@@ -322,7 +322,7 @@ export const ClubCommunityChat: React.FC<{ user: User; clubs: Club[] }> = ({ use
                                     if (r.type === 'day') {
                                         return (
                                             <Box key={`d${i}`} sx={{ textAlign: 'center', my: 1.5 }}>
-                                                <Typography component="span" sx={{ fontSize: '0.7rem', fontWeight: 800, background: 'var(--bg-card)', border: '1.5px solid var(--ink)', borderRadius: '999px', px: 1.2, py: 0.3 }}>{r.label}</Typography>
+                                                <Typography component="span" sx={{ fontSize: '0.7rem', fontWeight: 600, background: 'var(--bg-card)', border: '1px solid var(--line-strong)', borderRadius: '999px', px: 1.2, py: 0.3 }}>{r.label}</Typography>
                                             </Box>
                                         );
                                     }
@@ -332,10 +332,10 @@ export const ClubCommunityChat: React.FC<{ user: User; clubs: Club[] }> = ({ use
                                     if (m.kind === 'announcement') {
                                         return (
                                             <Box key={m.id} id={`ccm-${m.id}`} sx={{ my: 1.5, mx: 'auto', maxWidth: 560, '&:hover .msg-actions': { opacity: 1 } }}>
-                                                <Box sx={{ background: 'var(--sun-soft)', border: '2px solid var(--ink)', borderRadius: '14px', p: 1.5, boxShadow: flash ? '0 0 0 4px var(--indigo)' : 'var(--pop-shadow-sm)', transition: 'box-shadow 0.3s' }}>
+                                                <Box sx={{ background: 'var(--sun-soft)', border: '1px solid var(--line-strong)', borderRadius: '14px', p: 1.5, boxShadow: flash ? '0 0 0 4px var(--indigo)' : 'var(--pop-shadow-sm)', transition: 'box-shadow 0.3s' }}>
                                                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8, mb: 0.5 }}>
                                                         <Campaign sx={{ fontSize: 18 }} />
-                                                        <Typography sx={{ fontSize: '0.75rem', fontWeight: 800 }}>Announcement · {m.senderName}</Typography>
+                                                        <Typography sx={{ fontSize: '0.75rem', fontWeight: 600 }}>Announcement · {m.senderName}</Typography>
                                                         {m.pinned && <PushPin sx={{ fontSize: 14 }} />}
                                                         <Typography sx={{ fontSize: '0.7rem', color: 'var(--text-muted)', ml: 'auto' }}>{timeLabel(toDate(m.createdAt))}</Typography>
                                                         {actions(m, false)}
@@ -351,7 +351,7 @@ export const ClubCommunityChat: React.FC<{ user: User; clubs: Club[] }> = ({ use
                                         <Box key={m.id} id={`ccm-${m.id}`} sx={{ display: 'flex', justifyContent: mine ? 'flex-end' : 'flex-start', mt: r.grouped ? 0.4 : 1.2, '&:hover .msg-actions': { opacity: 1 } }}>
                                             <Box sx={{ maxWidth: { xs: '88%', sm: '70%' } }}>
                                                 {!mine && !r.grouped && (
-                                                    <Typography sx={{ fontSize: '0.72rem', fontWeight: 800, color: colorFor(m.senderId), ml: 1, mb: 0.2 }}>
+                                                    <Typography sx={{ fontSize: '0.72rem', fontWeight: 600, color: colorFor(m.senderId), ml: 1, mb: 0.2 }}>
                                                         {m.senderName}{m.senderRole !== UserRole.STUDENT ? ' · officer' : ''}
                                                     </Typography>
                                                 )}
@@ -360,7 +360,7 @@ export const ClubCommunityChat: React.FC<{ user: User; clubs: Club[] }> = ({ use
                                                         px: m.attachment && !m.text ? 0.6 : 1.5, py: m.attachment && !m.text ? 0.6 : 0.9,
                                                         borderRadius: mine ? '14px 14px 4px 14px' : '14px 14px 14px 4px',
                                                         background: mine ? 'var(--indigo)' : 'var(--bg-card)', color: mine ? '#fff' : 'var(--ink)',
-                                                        border: '2px solid var(--ink)', fontSize: '0.9rem', whiteSpace: 'pre-wrap', wordBreak: 'break-word', minWidth: 0,
+                                                        border: '1px solid var(--line-strong)', fontSize: '0.9rem', whiteSpace: 'pre-wrap', wordBreak: 'break-word', minWidth: 0,
                                                         width: m.attachment?.type === 'file' ? 270 : 'auto', maxWidth: '100%', boxSizing: 'border-box',
                                                         boxShadow: flash ? '0 0 0 4px var(--sun)' : 'none', transition: 'box-shadow 0.3s',
                                                     }}>
@@ -382,19 +382,19 @@ export const ClubCommunityChat: React.FC<{ user: User; clubs: Club[] }> = ({ use
                             </Box>
 
                             {error && (
-                                <Box sx={{ px: 2, py: 0.6, background: 'var(--coral-soft)', borderTop: '2px solid var(--ink)', display: 'flex', alignItems: 'center' }}>
+                                <Box sx={{ px: 2, py: 0.6, background: 'var(--coral-soft)', borderTop: '1px solid var(--line-strong)', display: 'flex', alignItems: 'center' }}>
                                     <Typography sx={{ flex: 1, fontSize: '0.82rem', fontWeight: 600 }}>{error}</Typography>
                                     <IconButton aria-label="Dismiss" size="small" onClick={() => setError('')}><Close fontSize="small" /></IconButton>
                                 </Box>
                             )}
 
                             {(replyTo || file) && (
-                                <Box sx={{ px: 1.5, pt: 1, background: 'var(--bg-card)', borderTop: '2px solid var(--ink)', display: 'flex', flexDirection: 'column', gap: 0.8 }}>
+                                <Box sx={{ px: 1.5, pt: 1, background: 'var(--bg-card)', borderTop: '1px solid var(--line-strong)', display: 'flex', flexDirection: 'column', gap: 0.8 }}>
                                     {replyTo && (
                                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, px: 1, py: 0.6, borderRadius: '10px', borderLeft: '4px solid var(--indigo)', background: 'var(--paper)' }}>
-                                            <Reply sx={{ fontSize: 18, color: 'var(--indigo)' }} />
+                                            <Reply sx={{ fontSize: 18, color: 'var(--accent-text)' }} />
                                             <Box sx={{ flex: 1, minWidth: 0 }}>
-                                                <Typography sx={{ fontSize: '0.72rem', fontWeight: 800 }}>Replying to {replyTo.senderId === uid ? 'yourself' : replyTo.senderName}</Typography>
+                                                <Typography sx={{ fontSize: '0.72rem', fontWeight: 600 }}>Replying to {replyTo.senderId === uid ? 'yourself' : replyTo.senderName}</Typography>
                                                 <Typography noWrap sx={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{previewOf(replyTo)}</Typography>
                                             </Box>
                                             <IconButton aria-label="Cancel reply" size="small" onClick={() => setReplyTo(null)}><Close fontSize="small" /></IconButton>
@@ -404,9 +404,9 @@ export const ClubCommunityChat: React.FC<{ user: User; clubs: Club[] }> = ({ use
                                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, px: 1, py: 0.6, borderRadius: '10px', background: 'var(--paper)', border: '1.5px dashed var(--border-strong)' }}>
                                             {filePreview
                                                 ? <Box component="img" src={filePreview} alt="" sx={{ width: 44, height: 44, objectFit: 'cover', borderRadius: '6px' }} />
-                                                : file.type.startsWith('video/') ? <PermMedia sx={{ color: 'var(--indigo)' }} /> : <Description sx={{ color: 'var(--indigo)' }} />}
+                                                : file.type.startsWith('video/') ? <PermMedia sx={{ color: 'var(--accent-text)' }} /> : <Description sx={{ color: 'var(--accent-text)' }} />}
                                             <Box sx={{ flex: 1, minWidth: 0 }}>
-                                                <Typography noWrap sx={{ fontSize: '0.82rem', fontWeight: 700 }}>{file.name}</Typography>
+                                                <Typography noWrap sx={{ fontSize: '0.82rem', fontWeight: 600 }}>{file.name}</Typography>
                                                 <Typography sx={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{fmtSize(file.size)} · add a caption below (optional)</Typography>
                                             </Box>
                                             <IconButton aria-label="Remove attachment" size="small" onClick={() => setFile(null)} disabled={sending}><Close fontSize="small" /></IconButton>
@@ -415,7 +415,7 @@ export const ClubCommunityChat: React.FC<{ user: User; clubs: Club[] }> = ({ use
                                 </Box>
                             )}
 
-                            <Box sx={{ display: 'flex', gap: 0.5, alignItems: 'flex-end', p: 1.2, borderTop: replyTo || file ? 'none' : '2px solid var(--ink)', background: 'var(--bg-card)' }}>
+                            <Box sx={{ display: 'flex', gap: 0.5, alignItems: 'flex-end', p: 1.2, borderTop: replyTo || file ? 'none' : '1px solid var(--line-strong)', background: 'var(--bg-card)' }}>
                                 <EmojiPicker onPick={(em) => { setText((t) => t + em); inputRef.current?.focus(); }} />
                                 {isOfficerHere && (
                                     <>
@@ -439,13 +439,13 @@ export const ClubCommunityChat: React.FC<{ user: User; clubs: Club[] }> = ({ use
                                     multiline
                                     maxRows={4}
                                     inputProps={{ maxLength: 2000, 'aria-label': `Message ${active.name}` }}
-                                    sx={{ flex: 1, border: '2px solid var(--ink)', borderRadius: '14px', px: 1.5, py: 0.9, fontSize: '0.92rem', mx: 0.5 }}
+                                    sx={{ flex: 1, border: '1px solid var(--line-strong)', borderRadius: '14px', px: 1.5, py: 0.9, fontSize: '0.92rem', mx: 0.5 }}
                                 />
                                 <IconButton
                                     aria-label="Send message"
                                     onClick={send}
                                     disabled={(!text.trim() && !file) || sending}
-                                    sx={{ width: 44, height: 44, background: 'var(--indigo)', color: '#fff', border: '2px solid var(--ink)', '&:hover': { background: 'var(--indigo-light)' }, '&.Mui-disabled': { background: 'var(--paper-deep)', color: 'var(--text-dim)' } }}
+                                    sx={{ width: 44, height: 44, background: 'var(--indigo)', color: '#fff', border: '1px solid var(--line-strong)', '&:hover': { background: 'var(--indigo-light)' }, '&.Mui-disabled': { background: 'var(--paper-deep)', color: 'var(--text-dim)' } }}
                                 >
                                     {sending ? <CircularProgress size={18} color="inherit" /> : <Send fontSize="small" />}
                                 </IconButton>
@@ -460,7 +460,7 @@ export const ClubCommunityChat: React.FC<{ user: User; clubs: Club[] }> = ({ use
             {/* Quick reactions */}
             <Popover open={!!reactFor} anchorEl={reactFor?.el} onClose={() => setReactFor(null)}
                 anchorOrigin={{ vertical: 'top', horizontal: 'center' }} transformOrigin={{ vertical: 'bottom', horizontal: 'center' }}
-                slotProps={{ paper: { sx: { borderRadius: '999px', border: '2px solid var(--ink)', background: 'var(--bg-card)', px: 0.5 } } }}>
+                slotProps={{ paper: { sx: { borderRadius: '999px', border: '1px solid var(--line-strong)', background: 'var(--bg-card)', px: 0.5 } } }}>
                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
                     {QUICK_REACTIONS.map((e) => (
                         <Box key={e} component="button" type="button" aria-label={`React ${e}`}
@@ -480,7 +480,7 @@ export const ClubCommunityChat: React.FC<{ user: User; clubs: Club[] }> = ({ use
                     msgMenu.m.text && <MenuItem key="copy" onClick={() => { navigator.clipboard?.writeText(msgMenu.m.text).catch(() => undefined); setMsgMenu(null); }}><ListItemIcon><ContentCopy fontSize="small" /></ListItemIcon>Copy text</MenuItem>,
                     msgMenu.m.attachment && <MenuItem key="open" component="a" href={msgMenu.m.attachment.url} target="_blank" rel="noopener noreferrer" onClick={(e: React.MouseEvent) => { const u = msgMenu.m.attachment!.url; setMsgMenu(null); fileClick(u, setError)(e); }}><ListItemIcon><OpenInNew fontSize="small" /></ListItemIcon>Open / download</MenuItem>,
                     isOfficerHere && <MenuItem key="pin" onClick={() => { togglePin(msgMenu.m); setMsgMenu(null); }}><ListItemIcon><PushPin fontSize="small" /></ListItemIcon>{msgMenu.m.pinned ? 'Unpin' : 'Pin for everyone'}</MenuItem>,
-                    (msgMenu.m.senderId === uid || isOfficerHere) && <MenuItem key="del" onClick={() => { const m = msgMenu.m; setMsgMenu(null); remove(m); }} sx={{ color: 'var(--coral)' }}><ListItemIcon><DeleteOutline fontSize="small" /></ListItemIcon>Delete for everyone</MenuItem>,
+                    (msgMenu.m.senderId === uid || isOfficerHere) && <MenuItem key="del" onClick={() => { const m = msgMenu.m; setMsgMenu(null); remove(m); }} sx={{ color: 'var(--coral-ink)' }}><ListItemIcon><DeleteOutline fontSize="small" /></ListItemIcon>Delete for everyone</MenuItem>,
                 ].filter(Boolean)}
             </Menu>
 
@@ -492,7 +492,7 @@ export const ClubCommunityChat: React.FC<{ user: User; clubs: Club[] }> = ({ use
 
             {/* Media & docs */}
             <Dialog open={mediaOpen} onClose={() => setMediaOpen(false)} fullWidth maxWidth="sm">
-                <DialogTitle sx={{ display: 'flex', alignItems: 'center', fontWeight: 800 }}>
+                <DialogTitle sx={{ display: 'flex', alignItems: 'center', fontWeight: 600 }}>
                     <Box sx={{ flex: 1 }}>{active?.name}: media & docs</Box>
                     <IconButton aria-label="Close" onClick={() => setMediaOpen(false)}><Close /></IconButton>
                 </DialogTitle>
@@ -527,7 +527,7 @@ export const ClubCommunityChat: React.FC<{ user: User; clubs: Club[] }> = ({ use
                             {pinned.map((m) => (
                                 <Box key={m.id} role="button" tabIndex={0} onClick={() => { setMediaOpen(false); setTimeout(() => jumpTo(m.id), 150); }}
                                     sx={{ p: 1.2, border: '1.5px solid var(--border-light)', borderRadius: '10px', cursor: 'pointer', '&:hover': { background: 'var(--sun-soft)' } }}>
-                                    <Typography sx={{ fontSize: '0.75rem', fontWeight: 800 }}>{m.senderName}</Typography>
+                                    <Typography sx={{ fontSize: '0.75rem', fontWeight: 600 }}>{m.senderName}</Typography>
                                     <Typography sx={{ fontSize: '0.85rem' }}>{previewOf(m)}</Typography>
                                 </Box>
                             ))}
