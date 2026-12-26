@@ -305,5 +305,16 @@
       ]
     }
   ],
-  "fieldOverrides": []
+  "fieldOverrides": [
+    {
+      "collectionGroup": "responses",
+      "fieldPath": "answers",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "forms",
+      "fieldPath": "items",
+      "indexes": []
+    }
+  ]
 }

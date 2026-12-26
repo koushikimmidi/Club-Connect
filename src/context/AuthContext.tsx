@@ -137,6 +137,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             'officerEngagementRate', 'officerRecentActivities', 'clubSettings'].forEach((k) => {
             try { localStorage.removeItem(k); } catch { /* ignore */ }
         });
+        // Half-filled forms are personal too.
+        try { Object.keys(localStorage).filter((k) => k.startsWith('cc_form_draft_')).forEach((k) => localStorage.removeItem(k)); } catch { /* ignore */ }
         // Forget any "return to" page from this session, then reload.
         try { window.history.replaceState(null, '', '/login'); } catch { /* ignore */ }
         window.location.replace('/login');

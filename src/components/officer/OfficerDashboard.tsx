@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { FormsNotice } from '../forms/FormsNotice';
 import { useAuth } from '../../context/AuthContext';
 import { clubRepository } from '../../repositories/clubRepository';
 import { eventRepository } from '../../repositories/eventRepository';
@@ -618,6 +619,8 @@ export const OfficerDashboard: React.FC = () => {
                         </button>
                     </div>
                 </div>
+
+                <FormsNotice />
 
                 {/* Summary Cards */}
                 <div className="dashboard-cards">

@@ -26,6 +26,7 @@ export async function processBroadcasts(fs: FirestoreRest, maxMessages: number, 
   for (const a of pending) {
     if (messages.length >= maxMessages) break;
     const d = a.data;
+    const link = /^\/[A-Za-z0-9/_-]+$/.test(String(d.link || '')) ? String(d.link) : '/dashboard';
     if (d.status === 'SCHEDULED' && msOf(d.sendAt) > now) continue;
 
     // Publish (visible on dashboards immediately)
@@ -49,7 +50,7 @@ export async function processBroadcasts(fs: FirestoreRest, maxMessages: number, 
           if (audience.type === 'branch' && u.profile?.branch !== audience.value) continue;
         }
         for (const token of ((t.data.tokens || []) as string[]).slice(-5)) {
-          messages.push({ uid: t.id, token, title: d.title || 'Campus announcement', body: String(d.body || '').slice(0, 200), link: '/dashboard' });
+          messages.push({ uid: t.id, token, title: d.title || 'Campus announcement', body: String(d.body || '').slice(0, 200), link });
         }
       }
       sentCount += page.docs.length;

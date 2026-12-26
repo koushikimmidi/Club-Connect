@@ -92,6 +92,7 @@ It is built to run for a campus of about **5,000 students at zero cost**, entire
 - **Events:** create, edit (with venue re-approval), and manage ongoing events; multi-day events supported.
 - **Venue booking** with conflict detection and admin approval.
 - **Attendance:** QR scanner or manual marking; certificates are issued automatically.
+- **Forms (admins):** build surveys, sign-ups and quizzes like in Microsoft Forms (eight question types, sections, branching, opening and closing times, time limit), publish them to every student and club manager, close them at any time, and see charts, single responses and an Excel download. Students see the totals without names.
 - **Live quiz studio:** build quizzes with text or image questions and options, a timer and points per question, then host them on a projector with a QR join code.
 - **Badges:** design your own (shapes, colours, emoji or image) for tasks such as "attend 3 events", or special awards.
 - **Members, approvals, documents, gallery, reports**, and manager-specific notification and privacy settings.

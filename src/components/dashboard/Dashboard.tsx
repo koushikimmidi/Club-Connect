@@ -1,4 +1,5 @@
 import { CampusAnnouncements } from './CampusAnnouncements';
+import { FormsNotice } from '../forms/FormsNotice';
 import { ChallengeProgress } from './ChallengeProgress';
 import { PushOptIn } from '../notifications/PushOptIn';
 import { RecommendedEvents } from './RecommendedEvents';
@@ -323,6 +324,7 @@ export const Dashboard: React.FC = () => {
     return (
         <Box>
             <PointsBreakdownDialog open={pointsOpen} onClose={() => setPointsOpen(false)} data={breakdown} loading={loading && !breakdown} />
+            <FormsNotice />
             {/* Page Heading */}
             <Grid container spacing={2.5} sx={{ mb: 3 }}>
                 <Grid item xs={12} lg={user?.role === UserRole.STUDENT ? 8 : 12}>

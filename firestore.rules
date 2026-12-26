@@ -351,6 +351,86 @@ service cloud.firestore {
       allow create, update: if isClubOfficer(request.resource.data.get('clubId', ''));
     }
 
+    // ───────────────────────── Forms ─────────────────────────
+    // Admins build forms (Admin → Forms). Students and club managers can open one once it is published and has
+    // started, and answer it while it is open. Closing it stops new answers at once. People read only their own
+    // answers; the totals everyone may see come from the Worker, without names.
+    function formDoc(formId) {
+      return get(/databases/$(database)/documents/forms/$(formId)).data;
+    }
+    function formStarted(f) {
+      return f.get('startAt', null) == null || request.time >= f.startAt;
+    }
+    // One minute of grace after the end date, so answers sent in the last second still arrive.
+    function formTakesAnswers(f) {
+      return f.status == 'OPEN' && formStarted(f)
+        && (f.get('endAt', null) == null || request.time < f.endAt + duration.value(1, 'm'));
+    }
+    function inFormTimeLimit(formId, f) {
+      return f.get('timeLimit', 0) == 0
+        || request.time < get(/databases/$(database)/documents/forms/$(formId)/starts/$(request.auth.uid)).data.at + duration.value(f.timeLimit + 1, 'm');
+    }
+    function validFormAnswers() {
+      let d = request.resource.data;
+      return d.answers is map && d.answers.size() <= 100
+        && d.tally is list && d.tally.size() <= 5000
+        && d.updatedAt == request.time;
+    }
+    // Name, email, college ID and role must be the person's real ones.
+    function validFormResponse(formId, responseId) {
+      let d = request.resource.data;
+      let f = formDoc(formId);
+      let me = userDoc().data;
+      return d.keys().hasOnly(['uid', 'name', 'email', 'collegeId', 'branch', 'role', 'answers', 'tally', 'seconds', 'submittedAt', 'updatedAt'])
+        && d.uid == request.auth.uid
+        && d.email == request.auth.token.email
+        && d.role == me.role && d.role in ['STUDENT', 'CLUB_OFFICER']
+        && d.name == (me.profile.get('firstName', '') + ' ' + me.profile.get('lastName', '')).trim()
+        && d.collegeId == me.profile.get('collegeId', '')
+        && d.branch is string && d.branch.size() <= 80
+        && d.seconds is int && d.seconds >= 0
+        && d.submittedAt == request.time
+        && validFormAnswers()
+        && (responseId == request.auth.uid || f.get('onePerPerson', true) == false)
+        && formTakesAnswers(f)
+        && inFormTimeLimit(formId, f);
+    }
+    match /forms/{formId} {
+      allow get: if (signedIn() && resource.data.status in ['OPEN', 'CLOSED'] && formStarted(resource.data)) || isAdmin();
+      allow list, create, update, delete: if isAdmin();
+
+      // One response per person: {uid}. When the form allows more: {uid}_2 … {uid}_20.
+      match /responses/{responseId} {
+        function isMine() {
+          return signedIn() && (responseId == request.auth.uid || responseId.matches(request.auth.uid + '_([2-9]|1[0-9]|20)'));
+        }
+        allow get: if isMine() || isAdmin();
+        allow list: if ownsExisting('uid') || isAdmin();
+        allow create: if isMine() && validFormResponse(formId, responseId);
+        allow update: if isMine() && ownsExisting('uid')
+          && onlyChanges(['answers', 'tally', 'updatedAt'])
+          && validFormAnswers()
+          && formDoc(formId).get('allowEdit', false) == true
+          && formTakesAnswers(formDoc(formId));
+        allow delete: if isAdmin();
+      }
+      // When someone pressed Start on a form with a time limit. It can't be restarted.
+      match /starts/{uid} {
+        allow get: if isSelf(uid) || isAdmin();
+        allow create: if isSelf(uid)
+          && request.resource.data.keys().hasOnly(['at']) && request.resource.data.at == request.time
+          && formTakesAnswers(formDoc(formId));
+        allow list, delete: if isAdmin();
+      }
+      // private/key: a quiz's right answers. A student gets them only after submitting, if the admin shows marks.
+      match /private/{docId} {
+        allow read, write: if isAdmin();
+        allow get: if signedIn() && docId == 'key'
+          && formDoc(formId).get('showMarks', false) == true
+          && exists(/databases/$(database)/documents/forms/$(formId)/responses/$(request.auth.uid));
+      }
+    }
+
     // Admin → Documents: an admin's own files about a club. Only admins can see or change them.
     match /adminClubDocs/{docId} {
       allow read, delete: if isAdmin();

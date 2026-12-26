@@ -8,6 +8,7 @@
  *   POST /upload/sign            Cloudinary signed-upload parameters
  *   POST /files/open             short-lived signed link to open an uploaded file (PDFs etc.)
  *   GET  /files/stream           joins a big file that was uploaded in parts (signed link from /files/open)
+ *   POST /forms/summary          everyone's answers to a form, added up without names (admins: reset)
  *   POST /leaderboard/rebuild    rebuild leaderboard now (admins)
  *   POST /attendance/checkin     student self check-in with a rotating signed QR code
  *   POST /admin/run              admins: run a scheduled job now
@@ -25,6 +26,8 @@ import type { PushMessage } from './jobs.ts';
 import { runDailyGamification } from './incremental.ts';
 import { buildWeeklyDigest, runDailyAnalytics } from './analytics.ts';
 import { getUsage, processBroadcasts } from './broadcast.ts';
+import { COUNTS_PER_RUN, FormSummaryError, buildFormSummary, countCodes, formTakesFiles } from './forms.ts';
+import type { FormSummary } from './forms.ts';
 import { getAccessToken, parseServiceAccount } from './google.ts';
 import {
   buildCatalog,
@@ -39,6 +42,7 @@ import {
   signCloudinaryUpload,
   parseCloudinaryUrl,
   canOpenFolder,
+  FORM_FOLDER,
   signedDownloadUrl,
   isManifest,
   MANIFEST_SUFFIX,
@@ -356,6 +360,8 @@ async function handleUploadSign(request: Request, env: Env): Promise<Response> {
   const folder = String(body?.folder || '');
   const role = await getRole(env, user.uid);
   if (!isAllowedUploadFolder(folder, user.uid, role)) throw new HttpError(403, 'You cannot upload to this folder');
+  const form = FORM_FOLDER.exec(folder);
+  if (form && role !== 'ADMINISTRATOR' && !(await formTakesFiles(firestore(env), form[1]))) throw new HttpError(403, 'This form is not accepting files right now.');
 
   const timestamp = String(Math.floor(Date.now() / 1000));
   // The manifest of a big split upload gets a recognisable name so /files/open knows to join its parts.
@@ -429,6 +435,53 @@ async function handleFileStream(request: Request, env: Env, ctx: ExecutionContex
   };
   if (manifest.size) headers['Content-Length'] = String(manifest.size);
   return new Response(readable, { headers });
+}
+
+// ───────────────────────── forms ─────────────────────────
+
+interface SavedSummary { until: number; summary: FormSummary }
+const summaryMemory = new Map<string, { at: number; saved: SavedSummary }>();
+
+/** Counting many answer codes is split over several runs of this Worker (free plan: 50 outgoing requests per run). */
+async function countFormCodes(env: Env, formId: string, codes: string[]): Promise<number[]> {
+  if (codes.length <= COUNTS_PER_RUN || !env.SELF || !env.INTERNAL_KEY) return countCodes(firestore(env), formId, codes);
+  const groups: string[][] = [];
+  for (let i = 0; i < codes.length; i += COUNTS_PER_RUN) groups.push(codes.slice(i, i + COUNTS_PER_RUN));
+  const parts = await Promise.all(groups.map(async (group) => {
+    const res = await env.SELF!.fetch('https://internal/internal/form-counts', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Internal-Key': env.INTERNAL_KEY! },
+      body: JSON.stringify({ formId, codes: group }),
+    });
+    if (!res.ok) throw new Error(`form counts failed (${res.status})`);
+    return ((await res.json()) as { result: number[] }).result;
+  }));
+  return parts.flat();
+}
+
+async function handleFormSummary(request: Request, env: Env): Promise<Response> {
+  const user = await requireUser(request, env.FIREBASE_PROJECT_ID);
+  const body = await readBody(request);
+  const formId = String(body?.formId || '');
+  if (!/^[A-Za-z0-9_-]{1,60}$/.test(formId)) throw new HttpError(400, 'Invalid form');
+  const key = `form:${formId}`;
+  if (body?.reset === true) {
+    if ((await getRole(env, user.uid)) !== 'ADMINISTRATOR') throw new HttpError(403, 'Admins only');
+    summaryMemory.delete(formId);
+    await env.CACHE.delete(key);
+    return json({ ok: true });
+  }
+  const now = Date.now();
+  const recent = summaryMemory.get(formId);
+  if (recent && now - recent.at < 60_000) return json(recent.saved.summary);
+  let saved = await env.CACHE.get<SavedSummary>(key, 'json');
+  if (!saved || now >= saved.until) {
+    const { summary, waitMs } = await buildFormSummary(firestore(env), formId, (codes) => countFormCodes(env, formId, codes), now);
+    saved = { until: now + waitMs, summary };
+    await env.CACHE.put(key, JSON.stringify(saved), { expirationTtl: 2 * 86_400 });
+  }
+  summaryMemory.set(formId, { at: now, saved });
+  return json(saved.summary);
 }
 
 // ───────────────────────── leaderboard ─────────────────────────
@@ -539,6 +592,8 @@ async function runInternal(env: Env, path: string, body: any): Promise<unknown> 
       if (d.getUTCHours() === 20 && d.getUTCMinutes() >= 20 && d.getUTCMinutes() < 50) return { skipped: 'nightly window' };
       return runDailyGamification(fs, Date.now(), false, true);
     }
+    case '/internal/form-counts':
+      return countCodes(fs, String(body?.formId), (body?.codes || []) as string[]);
     case '/internal/certificates':
       return issueCertificates(env, fs);
     case '/internal/counts':
@@ -627,6 +682,7 @@ export default {
       else if (request.method === 'POST' && pathname === '/upload/sign') res = await handleUploadSign(request, env);
       else if (request.method === 'POST' && pathname === '/files/open') res = await handleFileOpen(request, env);
       else if (request.method === 'GET' && pathname === '/files/stream') res = await handleFileStream(request, env, ctx);
+      else if (request.method === 'POST' && pathname === '/forms/summary') res = await handleFormSummary(request, env);
       else if (request.method === 'POST' && pathname === '/leaderboard/rebuild') res = await handleLeaderboardRebuild(request, env);
       else if (request.method === 'POST' && pathname === '/attendance/checkin') res = await handleCheckIn(request, env);
       else if (request.method === 'POST' && pathname === '/admin/run') res = await handleAdminRun(request, env);

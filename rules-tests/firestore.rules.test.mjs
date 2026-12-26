@@ -7,7 +7,7 @@ import {
   assertSucceeds,
   assertFails,
 } from '@firebase/rules-unit-testing';
-import { doc, getDoc, setDoc, updateDoc, addDoc, deleteDoc, collection, getDocs, query, where, runTransaction, writeBatch } from 'firebase/firestore';
+import { doc, getDoc, setDoc, updateDoc, addDoc, deleteDoc, collection, getDocs, query, where, runTransaction, writeBatch, serverTimestamp } from 'firebase/firestore';
 
 let env;
 
@@ -745,4 +745,157 @@ test('nobody can create a club with the reserved Student Affairs ID', async () =
   await assertFails(setDoc(doc(as('officer'), 'clubs/campus'), club('officer')));
   await assertFails(setDoc(doc(as('admin'), 'clubs/campus'), club('admin')));
   await assertSucceeds(setDoc(doc(as('officer'), 'clubs/another'), club('officer')));
+});
+
+// ── Forms ──
+const HOUR = 3600_000;
+const person = {
+  student: { uid: 'student', name: 'Kiran Rao', email: 'kiran@campus.test', collegeId: 'STU1', role: 'STUDENT' },
+  officer: { uid: 'officer', name: 'Ravi', email: 'ravi@campus.test', collegeId: '', role: 'CLUB_OFFICER' },
+  other: { uid: 'other', name: 'Meera S', email: 'meera@campus.test', collegeId: 'STU2', role: 'STUDENT' },
+  admin: { uid: 'admin', name: 'Asha', email: 'asha@campus.test', collegeId: '', role: 'ADMINISTRATOR' },
+};
+const me = (uid) => env.authenticatedContext(uid, { email: person[uid].email }).firestore();
+const response = (uid, more = {}) => ({
+  ...person[uid], branch: 'CSE', answers: { q1: { o: ['a'] } }, tally: ['q1.a'], seconds: 40, submittedAt: serverTimestamp(), updatedAt: serverTimestamp(), ...more,
+});
+const seedForm = (more = {}, id = 'f1') => env.withSecurityRulesDisabled(async (ctx) => {
+  const db = ctx.firestore();
+  await setDoc(doc(db, 'users/student'), { role: 'STUDENT', profile: { firstName: 'Kiran', lastName: 'Rao', collegeId: 'STU1' } });
+  await setDoc(doc(db, 'users/officer'), { role: 'CLUB_OFFICER', profile: { firstName: 'Ravi', lastName: '' } });
+  await setDoc(doc(db, 'users/other'), { role: 'STUDENT', profile: { firstName: 'Meera', lastName: 'S', collegeId: 'STU2' } });
+  await setDoc(doc(db, 'users/admin'), { role: 'ADMINISTRATOR', profile: { firstName: 'Asha', lastName: '' } });
+  await setDoc(doc(db, `forms/${id}`), {
+    title: 'Canteen', status: 'OPEN', startAt: null, endAt: null, timeLimit: 0, onePerPerson: true, allowEdit: false, showMarks: true, items: [], ...more,
+  });
+});
+const at = (msFromNow) => new Date(Date.now() + msFromNow);
+
+test('forms: only admins create, change, list and delete them', async () => {
+  await seedForm();
+  await assertSucceeds(setDoc(doc(me('admin'), 'forms/f2'), { title: 'New', status: 'DRAFT' }));
+  await assertSucceeds(getDocs(collection(me('admin'), 'forms')));
+  await assertSucceeds(setDoc(doc(me('admin'), 'publicStats/forms'), { forms: { f1: { title: 'Canteen', status: 'OPEN' } } }, { merge: true }));
+  for (const uid of ['student', 'officer']) {
+    await assertFails(setDoc(doc(me(uid), 'forms/f3'), { title: 'Mine', status: 'OPEN' }));
+    await assertFails(updateDoc(doc(me(uid), 'forms/f1'), { status: 'CLOSED' }));
+    await assertFails(deleteDoc(doc(me(uid), 'forms/f1')));
+    await assertFails(getDocs(collection(me(uid), 'forms')));
+    await assertFails(setDoc(doc(me(uid), 'publicStats/forms'), { forms: {} }));
+    await assertSucceeds(getDoc(doc(me(uid), 'publicStats/forms')));
+  }
+});
+
+test('forms: drafts and forms that have not started stay hidden; closed ones can still be opened', async () => {
+  await seedForm({ status: 'DRAFT' }, 'draft');
+  await seedForm({ startAt: at(HOUR) }, 'later');
+  await seedForm({ status: 'CLOSED' }, 'closed');
+  await seedForm({}, 'open');
+  for (const uid of ['student', 'officer']) {
+    await assertFails(getDoc(doc(me(uid), 'forms/draft')));
+    await assertFails(getDoc(doc(me(uid), 'forms/later')));
+    await assertSucceeds(getDoc(doc(me(uid), 'forms/closed')));
+    await assertSucceeds(getDoc(doc(me(uid), 'forms/open')));
+  }
+  await assertFails(getDoc(doc(anon(), 'forms/open')));
+});
+
+test('forms: students and club managers each answer once, as themselves', async () => {
+  await seedForm();
+  await assertSucceeds(setDoc(doc(me('student'), 'forms/f1/responses/student'), response('student')));
+  await assertSucceeds(setDoc(doc(me('officer'), 'forms/f1/responses/officer'), response('officer')));
+  // no second answer, neither over the first nor beside it
+  await assertFails(setDoc(doc(me('student'), 'forms/f1/responses/student'), response('student', { answers: {} })));
+  await assertFails(setDoc(doc(me('student'), 'forms/f1/responses/student_2'), response('student')));
+  // not as someone else, and not with a made-up name, college ID, email or role
+  await assertFails(setDoc(doc(me('other'), 'forms/f1/responses/student_3'), response('student')));
+  await assertFails(setDoc(doc(me('other'), 'forms/f1/responses/x'), response('other')));
+  for (const fake of [{ name: 'Kiran Rao' }, { collegeId: 'STU1' }, { email: 'kiran@campus.test' }, { role: 'CLUB_OFFICER' }, { uid: 'student' }, { note: 'extra' }, { submittedAt: at(-HOUR) }]) {
+    await assertFails(setDoc(doc(me('other'), 'forms/f1/responses/other'), response('other', fake)));
+  }
+  await assertSucceeds(setDoc(doc(me('other'), 'forms/f1/responses/other'), response('other')));
+  // admins manage forms, they don't answer them
+  await assertFails(setDoc(doc(me('admin'), 'forms/f1/responses/admin'), response('admin')));
+});
+
+test('forms: people read only their own answers; admins read and delete all', async () => {
+  await seedForm();
+  await assertSucceeds(setDoc(doc(me('student'), 'forms/f1/responses/student'), response('student')));
+  await assertSucceeds(getDoc(doc(me('student'), 'forms/f1/responses/student')));
+  await assertSucceeds(getDoc(doc(me('other'), 'forms/f1/responses/other'))); // asking "did I answer?" is allowed
+  await assertSucceeds(getDocs(query(collection(me('student'), 'forms/f1/responses'), where('uid', '==', 'student'))));
+  for (const uid of ['other', 'officer']) {
+    await assertFails(getDoc(doc(me(uid), 'forms/f1/responses/student')));
+    await assertFails(getDocs(collection(me(uid), 'forms/f1/responses')));
+    await assertFails(getDocs(query(collection(me(uid), 'forms/f1/responses'), where('tally', 'array-contains', 'q1.a'))));
+    await assertFails(deleteDoc(doc(me(uid), 'forms/f1/responses/student')));
+  }
+  await assertFails(deleteDoc(doc(me('student'), 'forms/f1/responses/student')));
+  await assertSucceeds(getDocs(collection(me('admin'), 'forms/f1/responses')));
+  await assertSucceeds(deleteDoc(doc(me('admin'), 'forms/f1/responses/student')));
+});
+
+test('forms: closing stops answers at once; dates are kept too', async () => {
+  const answer = (id) => setDoc(doc(me('student'), `forms/${id}/responses/student`), response('student'));
+  await seedForm({ status: 'CLOSED' }, 'closed');
+  await seedForm({ status: 'DRAFT' }, 'draft');
+  await seedForm({ startAt: at(HOUR) }, 'later');
+  await seedForm({ endAt: at(-HOUR) }, 'ended');
+  for (const id of ['closed', 'draft', 'later', 'ended']) await assertFails(answer(id));
+  await seedForm({ endAt: at(-20_000) }, 'justEnded'); // one minute of grace for slow connections
+  await seedForm({ startAt: at(-HOUR), endAt: at(HOUR) }, 'running');
+  for (const id of ['justEnded', 'running']) await assertSucceeds(answer(id));
+});
+
+test('forms: answers can be edited only if the admin allows it, and only while open', async () => {
+  const edit = { answers: { q1: { o: ['b'] } }, tally: ['q1.b'], updatedAt: serverTimestamp() };
+  await seedForm();
+  const mine = doc(me('student'), 'forms/f1/responses/student');
+  await assertSucceeds(setDoc(mine, response('student')));
+  await assertFails(updateDoc(mine, edit));
+  await seedForm({ allowEdit: true });
+  await assertSucceeds(updateDoc(mine, edit));
+  await assertFails(updateDoc(mine, { ...edit, name: 'Someone' }));
+  await assertFails(updateDoc(mine, { ...edit, seconds: 1 }));
+  await assertFails(updateDoc(doc(me('other'), 'forms/f1/responses/student'), edit));
+  await seedForm({ allowEdit: true, status: 'CLOSED' });
+  await assertFails(updateDoc(mine, edit));
+});
+
+test('forms: several responses only when the admin allows them', async () => {
+  await seedForm({ onePerPerson: false });
+  await assertSucceeds(setDoc(doc(me('student'), 'forms/f1/responses/student'), response('student')));
+  await assertSucceeds(setDoc(doc(me('student'), 'forms/f1/responses/student_2'), response('student')));
+  await assertFails(setDoc(doc(me('student'), 'forms/f1/responses/student_21'), response('student')));
+  await assertFails(setDoc(doc(me('student'), 'forms/f1/responses/student_02'), response('student')));
+  await assertFails(setDoc(doc(me('student'), 'forms/f1/responses/other_2'), response('student')));
+});
+
+test('forms with a time limit: the clock is the server’s and cannot be restarted', async () => {
+  await seedForm({ timeLimit: 10 });
+  const mine = (id) => doc(me('student'), `forms/${id}/responses/student`);
+  await assertFails(setDoc(mine('f1'), response('student'))); // never pressed Start
+  const start = doc(me('student'), 'forms/f1/starts/student');
+  await assertFails(setDoc(start, { at: at(HOUR) }));
+  await assertSucceeds(setDoc(start, { at: serverTimestamp() }));
+  await assertFails(setDoc(start, { at: serverTimestamp() }));
+  await assertFails(deleteDoc(start));
+  await assertFails(getDoc(doc(me('other'), 'forms/f1/starts/student')));
+  await assertSucceeds(setDoc(mine('f1'), response('student')));
+  await seedForm({ timeLimit: 10 }, 'late');
+  await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), 'forms/late/starts/student'), { at: at(-15 * 60_000) }));
+  await assertFails(setDoc(mine('late'), response('student')));
+});
+
+test('quizzes: the right answers stay secret until you submit, and only if marks are shown', async () => {
+  await seedForm({ kind: 'QUIZ' });
+  await assertSucceeds(setDoc(doc(me('admin'), 'forms/f1/private/key'), { q1: ['a'] }));
+  const key = () => getDoc(doc(me('student'), 'forms/f1/private/key'));
+  await assertFails(key());
+  await assertSucceeds(setDoc(doc(me('student'), 'forms/f1/responses/student'), response('student')));
+  await assertSucceeds(key());
+  await assertFails(getDoc(doc(me('other'), 'forms/f1/private/key')));
+  await assertFails(setDoc(doc(me('student'), 'forms/f1/private/key'), { q1: ['b'] }));
+  await seedForm({ kind: 'QUIZ', showMarks: false });
+  await assertFails(key());
 });

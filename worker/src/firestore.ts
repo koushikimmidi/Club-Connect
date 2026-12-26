@@ -141,9 +141,9 @@ export class FirestoreRest {
     return out;
   }
 
-  /** Run a structured query on a top-level collection. */
-  async runQuery(structuredQuery: Record<string, any>): Promise<FsDoc[]> {
-    const rows = (await this.request(`${this.base}:runQuery`, {
+  /** Run a structured query on a top-level collection, or on one inside the document `parent` ("forms/abc"). */
+  async runQuery(structuredQuery: Record<string, any>, parent = ''): Promise<FsDoc[]> {
+    const rows = (await this.request(`${this.base}${parent && `/${parent}`}:runQuery`, {
       method: 'POST',
       body: JSON.stringify({ structuredQuery }),
     })) as any[];
@@ -156,8 +156,8 @@ export class FirestoreRest {
   }
 
   /** COUNT aggregation (about 1 read per 1,000 matching documents). */
-  async count(structuredQuery: Record<string, any>): Promise<number> {
-    const rows = (await this.request(`${this.base}:runAggregationQuery`, {
+  async count(structuredQuery: Record<string, any>, parent = ''): Promise<number> {
+    const rows = (await this.request(`${this.base}${parent && `/${parent}`}:runAggregationQuery`, {
       method: 'POST',
       body: JSON.stringify({ structuredAggregationQuery: { structuredQuery, aggregations: [{ alias: 'n', count: {} }] } }),
     })) as any[];

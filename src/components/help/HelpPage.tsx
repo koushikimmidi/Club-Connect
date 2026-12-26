@@ -16,6 +16,7 @@ const AppFeedbackPanel = React.lazy(() => import('../admin/AppFeedbackPanel').th
 type Guide = { q: string; a: string[] };
 
 const STUDENT: Guide[] = [
+    { q: 'Fill in a form', a: ['Open Forms in the menu. New forms also show on your dashboard.', 'Answer the questions and tap Submit. Your answers are kept on your device until you send them.', 'After submitting you can see your own answers, and everyone’s totals if Student Affairs shares them. When a form is closed, it says so and no longer takes answers.'] },
     { q: 'Install ClubConnect on your phone', a: ['Android (Chrome): open the site → ⋮ menu → "Add to Home screen" / "Install app".', 'iPhone (Safari): tap Share → "Add to Home Screen".', 'It opens like an app. Turn on notifications from the banner on your dashboard to get event reminders.'] },
     { q: 'Join a club', a: ['Go to Clubs, open a club and tap Join. Joining is instant and free.', 'You can join as many clubs as you like and leave any time.'] },
     { q: 'Register (RSVP) for an event', a: ['Open the event and tap RSVP Now. You must be a member of the club that runs it.', 'If seats are full you join the waitlist automatically and see your position. When someone cancels, the first person on the waitlist gets the seat and a notification.', "Can't make it? Cancel your RSVP so someone else gets the seat."] },
@@ -27,6 +28,7 @@ const STUDENT: Guide[] = [
 ];
 
 const OFFICER: Guide[] = [
+    { q: 'Fill in a form', a: ['Open Forms in the menu, or tap Fill in on your dashboard. Club managers answer forms just like every student.'] },
     { q: 'Create an event (President / Vice President)', a: ['Create content → Event. Use "Write with AI" to draft the title, description and tags from a one-line idea.', 'Pick a venue and tap Check Availability. If it’s taken you get free alternative venues and times.', 'Creating the event sends the venue request to an admin. You’re notified when it’s approved or declined.'] },
     { q: 'Check students in', a: ['Event management → your event → Attendance → Launch Live Scanner.', 'Each student shows "My attendance QR" from their dashboard; point your phone camera at it. You see their name when they are checked in.', 'No phone or camera? Search by email or college ID and check them in manually.', 'Students only get the event in their Feedback list after they are checked in.'] },
     { q: 'Certificates', a: ['Certificates are issued automatically the night after the event for everyone checked in.', 'Need them sooner? Attendance screen → "Issue certificates".'] },
@@ -37,6 +39,7 @@ const OFFICER: Guide[] = [
 ];
 
 const ADMIN: Guide[] = [
+    { q: 'Forms', a: ['Forms → New form (or New quiz). Add questions, check it with Preview and tap Publish. Every student and club manager can then fill it in.', 'Settings: opening and closing time, time limit, one response per person, and what students see of everyone’s responses.', 'Close form stops new answers at once and tells students it is closed. Reopen it any time.', 'Responses: charts, each person’s answers, and a download for Excel.'] },
     { q: 'Daily routine (5 minutes)', a: ['Dashboard: check the numbers and pending requests.', 'Requests: approve or reject club officer applications (rejected ones are kept under Rejected).', 'Help → Reports & feedback: read bug reports from students and review reported messages.', 'Settings → System health: make sure Firestore reads stay under ~85% of the free limit and jobs ran overnight.'] },
     { q: 'Events monitoring', a: ['See every club’s events as a calendar or as Happening now / Upcoming / Completed lists. Edit or remove any event.'] },
     { q: 'Users and roles', a: ['Users: filter by role, branch, club or status, search by email, change roles, send password resets, disable accounts.'] },

@@ -10,7 +10,7 @@ import { audit } from '../repositories/auditRepository';
 
 const WORKER_URL = (import.meta.env.VITE_WORKER_URL as string | undefined)?.replace(/\/$/, '');
 
-async function workerPost(path: string, body: unknown = {}): Promise<any> {
+export async function workerPost(path: string, body: unknown = {}): Promise<any> {
   if (!WORKER_URL) throw new Error('The Cloudflare Worker is not configured (VITE_WORKER_URL).');
   const user = auth.currentUser;
   if (!user) throw new Error('Please sign in.');
@@ -103,6 +103,8 @@ export interface Announcement {
   body: string;
   audience: { type: 'all' | 'role' | 'branch'; value?: string };
   push: boolean;
+  /** Page the phone notification opens (default: the dashboard). */
+  link?: string;
   status: 'SCHEDULED' | 'SENDING' | 'SENT';
   sendAt: Timestamp;
   sentAt?: Timestamp;
@@ -140,6 +142,7 @@ export async function getMyAnnouncements(user: User, max = 3): Promise<Announcem
   return snap.docs
     .map((d) => ({ ...d.data(), id: d.id } as Announcement))
     .filter((a) => {
+      if (a.link?.startsWith('/forms/')) return false; // the dashboard's forms notice already shows these
       const t = a.audience?.type || 'all';
       if (t === 'role') return a.audience.value === user.role;
       if (t === 'branch') return a.audience.value === user.profile?.branch;

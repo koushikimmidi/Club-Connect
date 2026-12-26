@@ -47,6 +47,10 @@ const Dashboard = React.lazy(() => import('../dashboard/Dashboard').then((m) => 
 const VerifyCertificatePage = React.lazy(() => import('../certificates/VerifyCertificatePage').then((m) => ({ default: m.VerifyCertificatePage })));
 const AdminCertificatesPage = React.lazy(() => import('../admin/AdminCertificatesPage').then((m) => ({ default: m.AdminCertificatesPage })));
 const AdminDocumentsPage = React.lazy(() => import('../admin/AdminDocumentsPage').then((m) => ({ default: m.AdminDocumentsPage })));
+const FormsPage = React.lazy(() => import('../forms/FormsPage').then((m) => ({ default: m.FormsPage })));
+const FormPage = React.lazy(() => import('../forms/FormPage').then((m) => ({ default: m.FormPage })));
+const AdminFormsPage = React.lazy(() => import('../admin/AdminFormsPage').then((m) => ({ default: m.AdminFormsPage })));
+const AdminFormEditor = React.lazy(() => import('../admin/AdminFormEditor').then((m) => ({ default: m.AdminFormEditor })));
 
 // Role-aware Home Redirection
 const Home: React.FC = () => {
@@ -169,6 +173,8 @@ export const AppRouter: React.FC = () => {
                     <Route path="/clubs/:clubId" element={<ClubDetails />} />
                     <Route path="/certificates" element={<StudentAwardsPage />} />
                     <Route path="/feedback" element={<StudentFeedback />} />
+                    <Route path="/forms" element={<FormsPage />} />
+                    <Route path="/forms/:formId" element={<FormPage />} />
                     <Route path="/leaderboard" element={<StudentLeaderboard />} />
                     <Route path="/events" element={<EventDiscovery />} />
                     <Route path="/events/:eventId" element={<EventDetails />} />
@@ -206,6 +212,8 @@ export const AppRouter: React.FC = () => {
                         <Route path="/admin/venues" element={<VenueManagement />} />
                         <Route path="/admin/certificates" element={<AdminCertificatesPage />} />
                         <Route path="/admin/documents" element={<AdminDocumentsPage />} />
+                        <Route path="/admin/forms" element={<AdminFormsPage />} />
+                        <Route path="/admin/forms/:formId" element={<AdminFormEditor />} />
                     </Route>
                 </Route>
             </Route>

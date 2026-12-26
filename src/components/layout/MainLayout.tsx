@@ -13,7 +13,7 @@ import {
     Search as SearchIcon, Notifications as NotificationsIcon,
     PendingActions, Business, MeetingRoom,
     AddCircle, CardMembership, Comment, Leaderboard, Folder, WorkspacePremium
-, HelpOutline, ChevronLeft, ChevronRight, LightMode, DarkMode } from '@mui/icons-material';
+, HelpOutline, AssignmentOutlined, ChevronLeft, ChevronRight, LightMode, DarkMode } from '@mui/icons-material';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useDarkMode } from '../shared/ThemeSync';
@@ -65,6 +65,7 @@ export const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }
                 { text: 'Clubs', icon: <Business />, path: '/admin/clubs' },
                 { text: 'Users', icon: <Groups />, path: '/admin/users' },
                 { text: 'Create content', icon: <AddCircle />, path: '/officer/create-content' },
+                { text: 'Forms', icon: <AssignmentOutlined />, path: '/admin/forms' },
                 { text: 'Reports', icon: <Assessment />, path: '/reports' },
                 { text: 'Messages', icon: <Message />, path: '/messages' },
                 { text: 'Help', icon: <HelpOutline />, path: '/help' },
@@ -81,6 +82,7 @@ export const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }
                 ...(clubRole === 'PRESIDENT' ? [{ text: 'Approvals', icon: <PendingActions />, path: '/officer/approvals' }] : []),
                 { text: 'Documents', icon: <Folder />, path: '/officer/documents' },
                 { text: 'Certificates & Badges', icon: <WorkspacePremium />, path: '/officer/certificates' },
+                { text: 'Forms', icon: <AssignmentOutlined />, path: '/forms' },
                 { text: 'Reports', icon: <Assessment />, path: '/reports' },
                 { text: 'Messages', icon: <Message />, path: '/messages' },
                 { text: 'Help', icon: <HelpOutline />, path: '/help' },
@@ -94,6 +96,7 @@ export const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }
             { text: 'Events', icon: <Event />, path: '/events' },
             { text: 'Clubs', icon: <Groups />, path: '/clubs' },
             { text: 'Badges & Certificates', icon: <CardMembership />, path: '/certificates' },
+            { text: 'Forms', icon: <AssignmentOutlined />, path: '/forms' },
             { text: 'Feedback', icon: <Comment />, path: '/feedback' },
             { text: 'Leaderboard', icon: <Leaderboard />, path: '/leaderboard' },
             { text: 'Messages', icon: <Message />, path: '/messages' },
@@ -111,7 +114,8 @@ export const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }
             .catch(() => { });
     }, [isAdmin]);
 
-    const isActive = (path: string) => location.pathname === path || location.pathname.startsWith(path + '?');
+    const isActive = (path: string) => location.pathname === path || location.pathname.startsWith(path + '?')
+        || (path.endsWith('/forms') && location.pathname.startsWith(path + '/'));
 
     const navItem = (item: { text: string; icon: React.ReactNode; path: string; badge?: number }, small = false) => {
         const active = small ? location.pathname === item.path : isActive(item.path);

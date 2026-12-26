@@ -174,11 +174,17 @@ export async function callGemini(apiKey: string, model: string, prompt: string, 
 
 // ───────────────────────────── Uploads ─────────────────────────────
 
+/** forms/{formId}/{uid}: files someone uploaded as an answer. forms/{formId}/media: pictures in the form itself. */
+export const FORM_FOLDER = /^forms\/([A-Za-z0-9_-]+)\/([A-Za-z0-9_-]+)$/;
+
 /** Folders a user may upload into. Officers/admins may upload club files. */
 export function isAllowedUploadFolder(folder: string, uid: string, role: Role): boolean {
   if (!/^[A-Za-z0-9_\-/]{1,120}$/.test(folder) || folder.includes('..')) return false;
   if (folder === `users/${uid}`) return true;
   const isStaff = role === 'CLUB_OFFICER' || role === 'ADMINISTRATOR';
+  // Forms: admins add pictures to the questions; people answering upload into their own folder.
+  const form = FORM_FOLDER.exec(folder);
+  if (form) return role === 'ADMINISTRATOR' ? form[2] === 'media' : form[2] === uid;
   // An admin's own files about a club (Admin → Documents): admins only.
   if (/^clubs\/[A-Za-z0-9_-]+\/admin$/.test(folder)) return role === 'ADMINISTRATOR';
   // club logo, club gallery, private officer documents, and per-event photo galleries
@@ -275,8 +281,10 @@ export function parseCloudinaryUrl(url: string): CloudinaryAsset | null {
   return { cloud, resourceType: resourceType as CloudinaryAsset['resourceType'], publicId, format: resourceType === 'raw' ? '' : ext, folder: path.slice(0, path.lastIndexOf('/')) };
 }
 
-/** Who may open a file: anyone signed in, except officer-only private club documents. */
+/** Who may open a file: anyone signed in, except officer-only private club documents and files in people's form answers. */
 export function canOpenFolder(folder: string, uid: string, role: Role): boolean {
+  const form = FORM_FOLDER.exec(folder);
+  if (form) return role === 'ADMINISTRATOR' || form[2] === uid || form[2] === 'media';
   if (/^clubs\/[A-Za-z0-9_-]+\/private$/.test(folder)) return role === 'CLUB_OFFICER' || role === 'ADMINISTRATOR';
   if (/^clubs\/[A-Za-z0-9_-]+\/admin$/.test(folder)) return role === 'ADMINISTRATOR';
   return true;

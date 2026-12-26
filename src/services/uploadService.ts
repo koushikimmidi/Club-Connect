@@ -80,8 +80,8 @@ async function getSignedParams(folder: string, resourceType: string, manifest = 
     body: JSON.stringify({ folder, resourceType, ...(manifest ? { manifest: true } : {}) }),
   });
   if (!res.ok) {
-    const msg = await res.text().catch(() => '');
-    throw new UploadError(msg || 'Upload not allowed.');
+    const data = await res.json().catch(() => ({}));
+    throw new UploadError(data?.error || 'Upload not allowed.');
   }
   return res.json();
 }
